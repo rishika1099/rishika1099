@@ -18,6 +18,15 @@ import { domainColor } from "@/data/projects";
 import { copyToHtml, detailsToHtml, hasDetails as entryHasDetails } from "@/lib/copyRender";
 import { richToText } from "@/lib/richHtml";
 
+// A display copy can be missing (a GIF keeps its animation, so has none).
+// Swap to the original once; false when there is nothing left to try.
+function retryOriginal(img: HTMLImageElement): boolean {
+  const at = img.src.indexOf("?s=");
+  if (at === -1) return false;
+  img.src = img.src.slice(0, at);
+  return true;
+}
+
 // full-screen viewer for an attachment (Esc or backdrop to close)
 function Lightbox({ attachment, onClose }: { attachment: Attachment; onClose: () => void }) {
   const url = `/api/attachment/${attachment.id}`;
@@ -93,10 +102,15 @@ function Attachments({ entry }: { entry: Entry }) {
             {a.kind === "image" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={`/api/attachment/${a.id}`}
+                src={`/api/attachment/${a.id}?s=480`}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
-                onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                onError={(e) => {
+                  // no display copy (a GIF keeps its animation): use the original
+                  if (!retryOriginal(e.currentTarget)) e.currentTarget.style.visibility = "hidden";
+                }}
               />
             ) : (
               <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
@@ -121,7 +135,7 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
   // A complete image with no intrinsic width is one that failed.
   useEffect(() => {
     const img = ref.current;
-    if (img && img.complete && img.naturalWidth === 0) setBroken(true);
+    if (img && img.complete && img.naturalWidth === 0 && !retryOriginal(img)) setBroken(true);
   }, []);
 
   if (hidden) return null;
@@ -141,10 +155,13 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={ref}
-        src={`/api/attachment/${entry.logo.id}`}
+        // a sharp display copy (logos sit in a ~56px tile), not the original
+        src={`/api/attachment/${entry.logo.id}?s=320`}
         alt={entry.logo.name}
         decoding="async"
-        onError={() => setBroken(true)}
+        onError={(e) => {
+          if (!retryOriginal(e.currentTarget)) setBroken(true);
+        }}
         // contain, not cover: a wordmark cropped square stops being a logo
         className="h-full w-full rounded-2xl bg-white/85 object-contain p-1.5 ring-1 ring-white/70"
       />

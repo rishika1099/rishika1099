@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
-import { deleteAttachment, kindForMime, saveAttachment } from "@/lib/attachments";
+import { deleteAttachment, kindForMime, saveAttachment, savePdfPreview } from "@/lib/attachments";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -18,7 +18,16 @@ export async function POST(request: Request) {
   const denied = guard(request);
   if (denied) return denied;
   try {
-    const body = (await request.json()) as { name?: string; mime?: string; dataBase64?: string };
+    const body = (await request.json()) as { name?: string; mime?: string; dataBase64?: string; previewFor?: string };
+    // a picture of a PDF's first page, so cards never load the whole PDF
+    if (body.previewFor) {
+      const picture = Buffer.from(body.dataBase64 ?? "", "base64");
+      if (!/^[a-z0-9]+$/i.test(body.previewFor) || !picture.length || picture.length > MAX) {
+        return NextResponse.json({ error: "bad preview" }, { status: 400 });
+      }
+      const ok = await savePdfPreview(body.previewFor, picture);
+      return NextResponse.json({ ok }, { status: ok ? 200 : 404 });
+    }
     const mime = (body.mime ?? "").toLowerCase();
     if (!kindForMime(mime)) {
       return NextResponse.json({ error: "images (jpg/png/webp/gif) or pdf only" }, { status: 400 });

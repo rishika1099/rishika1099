@@ -86,6 +86,14 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
   const timeLocation=gl.getUniformLocation(program,"time");
   const viewportLocation=gl.getUniformLocation(program,"viewport");
   let frame=0, previous=0, alive=true, ready=false;
+  // Work only when it shows. Starry Night (mode 0) and the Monet paintings
+  // (mode 5) have no motion of their own: once the water settles every frame
+  // is identical, so the loop sleeps until the pointer stirs it again. The
+  // others keep their gentle ambient motion but skip the water maths while it
+  // is calm. Nothing changes in what is drawn, or at what resolution.
+  const still = painting.mode < 0.5 || painting.mode > 4.5;
+  let lastFlow = new Uint8Array(0), calmFrames = 0, settled = false, drewSettled = false, scrolling = false;
+  let scrollTimer: ReturnType<typeof setTimeout> | undefined;
   const image=new Image();
   const originalImage=new Image();
   let extensionReady=false, originalReady=!painting.originalImage;
@@ -97,17 +105,42 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
     fluid=createWaterFlow(innerWidth,innerHeight);
     gl.activeTexture(gl.TEXTURE1);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,fluid.columns,fluid.rows,0,gl.RGBA,gl.UNSIGNED_BYTE,fluid.step(0));
+    wake();
+  };
+  // start the loop again after it slept (pointer stir, resize, scroll end)
+  const wake=()=>{
+    settled=false; drewSettled=false; calmFrames=0;
+    if(alive && ready && !document.hidden && !scrolling && !frame){ previous=performance.now(); frame=requestAnimationFrame(tick); }
+  };
+  const sameFlow=(next:Uint8Array)=>{
+    if(next.length!==lastFlow.length) return false;
+    for(let i=0;i<next.length;i++) if(next[i]!==lastFlow[i]) return false;
+    return true;
   };
   const tick=(now:number)=>{
-    if (!alive || !ready || document.hidden) return;
+    frame=0;
+    // paused while scrolling: the page moves over a fixed backdrop, so the
+    // scroll itself gets the whole frame budget
+    if (!alive || !ready || document.hidden || scrolling) return;
     frame=requestAnimationFrame(tick);
     if(now-previous<14) return;
     const dt=Math.min((now-previous)/16.667,2);
     previous=now;
-    gl.activeTexture(gl.TEXTURE1);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,fluid.columns,fluid.rows,gl.RGBA,gl.UNSIGNED_BYTE,fluid.step(dt));
+    if(!settled){
+      const flow=fluid.step(dt);
+      if(sameFlow(flow)) { if(++calmFrames>20) settled=true; }
+      else {
+        calmFrames=0;
+        if(lastFlow.length!==flow.length) lastFlow=new Uint8Array(flow.length);
+        lastFlow.set(flow);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,fluid.columns,fluid.rows,gl.RGBA,gl.UNSIGNED_BYTE,flow);
+      }
+    }
+    if(still && settled && drewSettled){ cancelAnimationFrame(frame); frame=0; return; }
     gl.uniform1f(timeLocation,now*.001);
     gl.drawArrays(gl.TRIANGLES,0,6);
+    if(settled) drewSettled=true;
   };
   let last: {x:number;y:number;id:number}|null=null;
   const overControl=(target:EventTarget|null)=>target instanceof Element&&target.closest("a,button,input,textarea,select,[role=dialog]");
@@ -117,15 +150,21 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
       const dx=e.clientX-last.x,dy=e.clientY-last.y;
       const steps=Math.min(24,Math.max(1,Math.ceil(Math.hypot(dx,dy)/8)));
       for(let step=1;step<=steps;step++) fluid.stir(last.x+dx*step/steps,last.y+dy*step/steps,Math.max(-8,Math.min(8,dx/steps)),Math.max(-8,Math.min(8,dy/steps)));
+      if(dx||dy) wake();
     }
     last={x:e.clientX,y:e.clientY,id:e.pointerId};
   };
   const down=(e:PointerEvent)=>{ if(!overControl(e.target)) {last={x:e.clientX,y:e.clientY,id:e.pointerId};} };
   const end=()=>{last=null;};
-  const visibility=()=>{cancelAnimationFrame(frame);previous=performance.now();if(!document.hidden&&ready)frame=requestAnimationFrame(tick);};
+  const visibility=()=>{cancelAnimationFrame(frame);frame=0;if(!document.hidden)wake();};
+  const scroll=()=>{
+    scrolling=true;
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>{scrolling=false;if(!still||!settled||!drewSettled)wake();},150);
+  };
   const start=()=>{
     if(!alive || !extensionReady || !originalReady)return;
-    resize(); ready=true; canvas.style.opacity="1"; previous=performance.now(); cancelAnimationFrame(frame); frame=requestAnimationFrame(tick);
+    ready=true; resize(); canvas.style.opacity="1"; cancelAnimationFrame(frame); frame=0; wake();
   };
   originalImage.onload=()=>{
     if(!alive)return;
@@ -141,7 +180,7 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
     gl.uniform2f(gl.getUniformLocation(program,"imageSize"),image.width,image.height);
     extensionReady=true;start();
   };
-  const lost=()=>{cancelAnimationFrame(frame);ready=false;canvas.style.opacity="0";};
+  const lost=()=>{cancelAnimationFrame(frame);frame=0;ready=false;canvas.style.opacity="0";};
   canvas.addEventListener("webglcontextlost",lost);
   if(painting.originalImage)originalImage.src=painting.originalImage;
   image.src=painting.originalImage ? painting.desktopImage! : innerWidth<768 ? `/art/${painting.slug}-mobile.webp` : painting.desktopImage ?? `/art/${painting.slug}.webp`;
@@ -150,14 +189,16 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
   window.addEventListener("pointerdown",down,{passive:true});
   window.addEventListener("pointerup",end); window.addEventListener("pointercancel",end);
   document.addEventListener("visibilitychange",visibility);
+  window.addEventListener("scroll",scroll,{passive:true});
   return {
-    stir:()=>{fluid.stir(innerWidth*.35,innerHeight*.3,8,3);fluid.stir(innerWidth*.7,innerHeight*.22,-8,3);},
+    stir:()=>{fluid.stir(innerWidth*.35,innerHeight*.3,8,3);fluid.stir(innerWidth*.7,innerHeight*.22,-8,3);wake();},
     dispose:()=>{
       canvas.removeEventListener("webglcontextlost",lost);
       alive=false;cancelAnimationFrame(frame);image.onload=null;originalImage.onload=null;canvas.style.opacity="0";
       window.removeEventListener("resize",resize);window.removeEventListener("pointermove",move);
       window.removeEventListener("pointerdown",down);window.removeEventListener("pointerup",end);
       window.removeEventListener("pointercancel",end);document.removeEventListener("visibilitychange",visibility);
+      window.removeEventListener("scroll",scroll);clearTimeout(scrollTimer);
       textures.forEach(t=>gl.deleteTexture(t));gl.deleteBuffer(buffer);gl.deleteProgram(program);shaders.forEach(s=>gl.deleteShader(s));
     },
   };

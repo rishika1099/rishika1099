@@ -20,6 +20,7 @@ import type { Attachment, Entry } from "@/data/about";
 import TagPicker from "@/components/TagPicker";
 import { categories as ALL_CATEGORIES, domains as ALL_DOMAINS, domainColor, type Domain } from "@/data/projects";
 import { webImage } from "@/lib/webImage";
+import { sendPdfPreview } from "@/lib/pdfPreview";
 
 
 
@@ -290,10 +291,13 @@ function Editor({ keyVal }: { keyVal: string }) {
     try {
       const file = await webImage(picked);
       const dataBase64 = await fileToBase64(file);
-      return await api<Attachment>("/api/admin/attachments", {
+      const meta = await api<Attachment>("/api/admin/attachments", {
         method: "POST",
         body: JSON.stringify({ name: file.name, mime: file.type, dataBase64 }),
       });
+      // a PDF also gets a picture of its first page, so cards never load the PDF
+      if (meta.kind === "pdf") await sendPdfPreview(api, meta.id, file);
+      return meta;
     } catch {
       return null;
     }

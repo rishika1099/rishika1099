@@ -130,7 +130,9 @@ function CaseStudyDialog({
           <figure className="mt-6 overflow-hidden rounded-2xl bg-white/70 ring-1 ring-white/70">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`/api/attachment/${image.id}`}
+              src={`/api/attachment/${image.id}?s=1600`}
+              srcSet={`/api/attachment/${image.id}?s=960 960w, /api/attachment/${image.id}?s=1600 1600w`}
+              sizes="(max-width: 768px) 100vw, 768px"
               alt={`${name} screenshot`}
               loading="lazy"
               decoding="async"
