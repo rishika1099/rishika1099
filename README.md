@@ -461,6 +461,7 @@ achievements = {
 | [Tool-Calling-Agent](https://github.com/rishika1099/Tool-Calling-Agent) | IEOR 4570 Project 1: a tool-calling agent deployed to Cloud Run | Python | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
 | [Layer-Lab](https://github.com/rishika1099/Layer-Lab) | Layer Lab: an agent that picks what to wear from your own closet, using the hourly forecast and real warmth math (IEOR 4570 Project 1) | Python, Agentic Ai | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
 | [Ghost-Trials-Autopsy](https://github.com/rishika1099/Ghost-Trials-Autopsy) | Deep research agent that investigates clinical trials that stopped early | Python | ![Healthcare](https://img.shields.io/badge/Healthcare-E91E63?style=flat-square) ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
+| [Doppelganger-AI-Email-Assistant](https://github.com/rishika1099/Doppelganger-AI-Email-Assistant) | 🧌 Doppelgänger: your AI email clone for Gmail and Outlook. Drafts replies in your voice with Graph RAG, never invents links, and learns from every edit you make (Thompson-sampling bandit + DPO). | Python, Chrome Extension, Email Assistant, Fastapi, Graph Rag | ![Generative AI](https://img.shields.io/badge/Generative_AI-8E24AA?style=flat-square) |
 
 ---
 
