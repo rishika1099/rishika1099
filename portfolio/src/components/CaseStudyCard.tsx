@@ -136,6 +136,12 @@ function CaseStudyDialog({
               alt={`${name} screenshot`}
               loading="lazy"
               decoding="async"
+              onError={(event) => {
+                const img = event.currentTarget;
+                if (!img.srcset && !img.src.includes("?s=")) return;
+                img.removeAttribute("srcset");
+                img.src = `/api/attachment/${image.id}`;
+              }}
               className="w-full"
             />
           </figure>
