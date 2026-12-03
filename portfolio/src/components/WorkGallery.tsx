@@ -427,6 +427,7 @@ export default function WorkGallery({
             <span className="text-ink-soft">
               showing{" "}
               <span
+                data-pastel-label
                 style={{ backgroundColor: domainColor[domain as Domain] ?? "#e6d7f5" }}
                 className="rounded-full px-2 py-0.5 font-semibold text-ink"
               >
@@ -476,6 +477,7 @@ export default function WorkGallery({
                   type="button"
                   role="tab"
                   aria-selected={on}
+                  data-pastel-label
                   aria-controls={areaId(sec.category)}
                   onClick={() => setPatch(sec.category)}
                   // unpicked chips are washed toward white rather than made

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import styles from "./GuestbookGarden.module.css";
 
 export const gardenMoods = {
@@ -35,6 +36,16 @@ export function FlowerSprig({ mood, x = 0, y = 0, scale = 1, lean = 0 }: { mood:
 }
 
 export function GardenScene() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(550);
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.height > 0) setWidth(entry.contentRect.width * 185 / entry.contentRect.height);
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
   const plants: [GardenMood,number,number,number,number][] = [
     ["kind",28,160,.65,-12],["sweet",62,170,.74,-7],["excited",103,166,1,-12],
     ["curious",144,169,.88,-5],["proud",184,167,.95,3],["funny",223,174,.65,-8],
@@ -42,10 +53,10 @@ export function GardenScene() {
     ["curious",389,168,.94,7],["proud",430,171,.72,-8],["funny",474,169,.78,10],
     ["kind",518,173,.65,-2],
   ];
-  return <svg className={styles.landscape} viewBox="0 0 550 185" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M5 180Q8 161 44 163Q100 147 145 165Q200 143 247 164Q308 146 355 164Q407 148 455 164Q509 151 545 180Z" fill="#8cab6e" opacity=".38"/>
+  return <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path transform={`scale(${width / 550} 1)`} d="M5 180Q8 161 44 163Q100 147 145 165Q200 143 247 164Q308 146 355 164Q407 148 455 164Q509 151 545 180Z" fill="#8cab6e" opacity=".38"/>
     <g fill="#749757" opacity=".65"><path d="M17 176Q6 149 4 143Q25 153 25 175M530 177Q543 148 549 146Q546 167 538 179M240 178Q237 142 229 128Q250 145 248 179"/></g>
-    {plants.map(([mood,x,y,scale,lean],i)=><FlowerSprig key={i} mood={mood} x={x} y={y} scale={scale} lean={lean}/>)}
+    {plants.map(([mood,x,y,scale,lean],i)=><FlowerSprig key={i} mood={mood} x={x * width / 550} y={y} scale={scale} lean={lean}/>)}
     <g fill="#86a65f"><path d="M75 178Q65 150 65 143Q82 160 80 179M365 179Q378 153 387 148Q382 168 374 180"/></g>
   </svg>;
 }

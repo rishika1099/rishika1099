@@ -79,6 +79,7 @@ export function DomainChips({ domains }: { domains?: Domain[] }) {
       {domains.map((d) => (
         <span
           key={d}
+          data-pastel-label
           style={{ backgroundColor: domainColor[d] ?? "#e6d7f5" }}
           className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
         >
@@ -95,6 +96,7 @@ export function TechChips({ categories }: { categories: Category[] }) {
       {categories.map((c) => (
         <span
           key={c}
+          data-pastel-label
           style={{ backgroundColor: categoryStyle[c]?.color ?? "#d8efe2" }}
           className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
         >

@@ -4,6 +4,7 @@
 // bio and every card are editable boxes with a sticky save bar. Work and
 // research live in their own sections, just like the real page.
 
+import FeatureCopyEditor from "@/components/FeatureCopyEditor";
 import { useEffect, useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
@@ -577,7 +578,7 @@ function Editor({ keyVal }: { keyVal: string }) {
 export default function AboutEdit() {
   return (
     <PageShell vibe="lilac">
-      <AdminGate>{(key) => <Editor keyVal={key} />}</AdminGate>
+      <AdminGate>{(key) => <><Editor keyVal={key} /><FeatureCopyEditor page="about" keyVal={key} /></>}</AdminGate>
     </PageShell>
   );
 }

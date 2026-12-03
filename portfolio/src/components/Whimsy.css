@@ -1,0 +1,120 @@
+body[data-whimsy] { isolation: isolate; background: #102849; }
+body[data-whimsy] #content > div > .fixed { display: none; }
+body[data-whimsy] footer { color: #fff5df; text-shadow: 0 2px 5px #102849; }
+.whimsy-toggle { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #82709c60; border-radius: 99px; padding: 7px 10px; font-size: 12px; font-weight: 700; background: #f1e7f8; color: #51465d; cursor: pointer; white-space: nowrap; }
+.whimsy-toggle[aria-pressed="true"] { background: #243c60; border-color: #e0c779; color: #ffe6a4; }
+.whimsy-toggle:focus-visible { outline: 3px solid #b88a46; outline-offset: 3px; }
+@media(max-width:767px) {
+  body[data-whimsy="light"] #content .page-rise,body[data-painting="rhone"] #content .page-rise { margin: 20px 10px; width: calc(100% - 20px); padding-left: 16px; padding-right: 16px; border-radius: 24px; }
+}
+
+/* Painting palettes apply only while Whimsy is active. */
+body[data-whimsy] {
+  --paint-panel: #102849bd;
+  --paint-hover: #183857dc;
+  --paint-text: #fff3d7;
+  --paint-muted: #dedbc7;
+  --paint-border: #eacb7a70;
+  --paint-button: #435579;
+  --paint-field: #102849a6;
+}
+body[data-painting="sunflowers"] { --paint-panel:#514b20bd; --paint-hover:#605625dc; --paint-text:#fff4cf; --paint-muted:#eee2b9; --paint-border:#e6bf617d; --paint-button:#806629; --paint-field:#373b1ca6; }
+body[data-painting="almond-blossom"] { --paint-panel:#d6ece3cf; --paint-hover:#e3f2e9e8; --paint-text:#173f43; --paint-muted:#31585a; --paint-border:#fff6d5a6; --paint-button:#bad7ce; --paint-field:#edf5e7c2; }
+body[data-painting="wheatfield"] { --paint-panel:#243e43c9; --paint-hover:#345152e0; --paint-text:#fff1bd; --paint-muted:#e1dfba; --paint-border:#d4b35380; --paint-button:#62643c; --paint-field:#1c343ba6; }
+body[data-painting="cafe-terrace"] { --paint-panel:#4d3924c9; --paint-hover:#60482cde; --paint-text:#fff0c6; --paint-muted:#ecd9af; --paint-border:#e4ac527d; --paint-button:#80602e; --paint-field:#342e28b3; }
+body[data-painting="rhone"] { --paint-panel:#112f43c9; --paint-hover:#20465bdd; --paint-text:#fff0c7; --paint-muted:#cfdfd9; --paint-border:#dab86280; --paint-button:#35606b; --paint-field:#10283cb3; }
+body[data-painting="irises"] { --paint-panel:#313c39c9; --paint-hover:#46534bdd; --paint-text:#f2edff; --paint-muted:#d9dfd0; --paint-border:#b6a4d580; --paint-button:#655a80; --paint-field:#292f3da6; }
+body[data-whimsy] #content .page-rise { background:transparent; border-color:transparent; box-shadow:none; color:var(--paint-text); }
+body[data-whimsy] .soft-card { --card-hover:var(--paint-hover); background:var(--paint-panel); color:var(--paint-text); border-color:var(--paint-border); backdrop-filter:blur(2px); }
+body[data-whimsy] #content .text-ink { color:var(--paint-text); }
+body[data-whimsy] #content .text-ink-soft { color:var(--paint-muted); }
+body[data-whimsy] #content h1,
+body[data-whimsy] #content .page-rise > .text-ink-soft { text-shadow:0 2px 6px #182522; }
+body[data-painting="almond-blossom"] #content h1,
+body[data-painting="almond-blossom"] #content .page-rise > .text-ink-soft { color:#fff9e9; }
+body[data-whimsy] nav a, body[data-whimsy] nav button { color:var(--paint-text); }
+body[data-whimsy] nav a[aria-current="page"], body[data-whimsy] nav button, body[data-whimsy] nav kbd { background:var(--paint-button); color:var(--paint-text); }
+body[data-whimsy] #content input, body[data-whimsy] #content textarea { background:var(--paint-field); color:var(--paint-text); border-color:var(--paint-border); }
+body[data-whimsy] #content input::placeholder, body[data-whimsy] #content textarea::placeholder { color:var(--paint-muted); opacity:1; }
+body[data-whimsy] #content button[type="submit"] { background:var(--paint-button); color:var(--paint-text); border:1px solid var(--paint-border); }
+
+body[data-painting="water-lilies"] { --paint-panel:#293e45d6; --paint-hover:#40545fe8; --paint-text:#f2edff; --paint-muted:#d9e4de; --paint-border:#b5b2d780; --paint-button:#645c81; --paint-field:#253942c9; }
+nav.soft-card button.whimsy-toggle { display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:24px;box-shadow:none; }
+nav.soft-card button.whimsy-toggle[aria-pressed="true"] { background:transparent;filter:drop-shadow(0 0 5px #ffe5a0); }
+nav.soft-card button.whimsy-toggle:hover { transform:rotate(-12deg); }
+body[data-whimsy] button[aria-controls="pebble-chat"],
+body[data-whimsy] #pebble-chat { color:var(--paint-text);border:1px solid var(--paint-border); }
+body[data-whimsy] #pebble-chat { background:var(--paint-hover); }
+body[data-whimsy] #pebble-chat > div:first-child,
+body[data-whimsy] #pebble-chat form { background:var(--paint-field);border-color:var(--paint-border); }
+body[data-whimsy] #pebble-chat :is(.text-ink,.text-ink-soft) { color:var(--paint-text); }
+body[data-whimsy] #pebble-chat [data-chat-role="bot"] { background:var(--paint-field);color:var(--paint-text); }
+body[data-whimsy] #pebble-chat [data-chat-role="user"],
+body[data-whimsy] #pebble-chat button,
+body[data-whimsy] #pebble-chat a { background:var(--paint-button);color:var(--paint-text);border-color:var(--paint-border); }
+body[data-whimsy] #pebble-chat input { background:var(--paint-field);color:var(--paint-text);border-color:var(--paint-border); }
+body[data-whimsy] #pebble-chat input::placeholder { color:var(--paint-muted); }
+
+/* Pastel chips need dark ink, independently of the surrounding dark card. */
+
+body[data-whimsy] #content .soft-card a[class*="bg-blush"],
+body[data-whimsy] #content .soft-card a[class*="bg-mint"],
+body[data-whimsy] #content .soft-card a[class*="bg-gold"] { color:#293441; text-shadow:none; }
+
+
+body[data-painting="monet-about"] { --paint-panel:#293d38e8; --paint-hover:#344b45f2; --paint-text:#fff6eb; --paint-muted:#e4ebe2; --paint-border:#d8b7c88c; --paint-button:#526554; --paint-field:#243630e8; }
+body[data-painting="monet-blog"] { --paint-panel:#493936e8; --paint-hover:#5a4540f2; --paint-text:#fff5e9; --paint-muted:#f0e0d5; --paint-border:#e7bca78c; --paint-button:#77574c; --paint-field:#3a2e2ce8; }
+body[data-painting="monet-technical"] { --paint-panel:#253d43e8; --paint-hover:#34515af2; --paint-text:#f4f6ef; --paint-muted:#d8e9e6; --paint-border:#a8c6c68c; --paint-button:#47636e; --paint-field:#1e3038e8; }
+body[data-painting="monet-photos"] { --paint-panel:#343c53e8; --paint-hover:#444d65f2; --paint-text:#faf3ff; --paint-muted:#e2e4f0; --paint-border:#bbb9db8c; --paint-button:#5e617f; --paint-field:#2a3045e8; }
+body[data-painting="monet-poems"] { --paint-panel:#282c48e8; --paint-hover:#363d5af2; --paint-text:#fff1e4; --paint-muted:#e0ddec; --paint-border:#c9afd28c; --paint-button:#595573; --paint-field:#20243be8; }
+body[data-painting="monet-contact"] { --paint-panel:#414631e8; --paint-hover:#555b3ff2; --paint-text:#fff7de; --paint-muted:#e9e7d6; --paint-border:#dec9978c; --paint-button:#6b704a; --paint-field:#303624e8; }
+body[data-painting^="monet-"] #content .soft-card { backdrop-filter:blur(1px); }
+
+/* The name is the only visual entrance to the secret palette. */
+nav.soft-card button.name-toggle { background:transparent; border:0; padding:4px; min-height:44px; cursor:pointer; border-radius:12px; }
+.name-toggle:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+
+
+body[data-whimsy] #content .photo-frame { background:var(--paint-panel); border:1px solid var(--paint-border); box-shadow:0 12px 30px #10172545; }
+body[data-whimsy] #content .photo-frame figcaption { color:var(--paint-text); }
+body[data-painting="monet-work"] { --paint-panel:#293d38eb; --paint-hover:#344b45f2; --paint-text:#fff6eb; --paint-muted:#e4ebe2; --paint-border:#d8b7c88c; --paint-button:#526554; --paint-field:#243630e8; }
+
+/* Include translucent ink utilities used by captions, notes and secondary actions. */
+body[data-whimsy] #content :is([class^="text-ink/"], [class*=" text-ink/"]) {
+  color:var(--paint-text);
+}
+body[data-whimsy] #content :is([class^="text-ink-soft/"], [class*=" text-ink-soft/"]) {
+  color:var(--paint-muted);
+}
+/* Small explanatory passages need a dependable surface over detailed paintings. */
+body[data-whimsy] #content p:is([class*="text-xs"], [class*="text-[11px]"]):is([class*="text-ink-soft"], [class*="text-ink/"]) {
+  color:var(--paint-text);
+  background:var(--paint-hover);
+  border-radius:8px;
+  padding:6px 10px;
+  width:fit-content;
+  max-width:100%;
+  line-height:1.6;
+  text-shadow:none;
+}
+
+/* Light surfaces own their text colour, even inside a painting palette.
+   Cover utility-based pills as well as data-driven pastel fills. */
+body #content .rounded-full:is([class*="text-ink"], [data-pastel-label]):is([class*="bg-white"], [class*="bg-blush"], [class*="bg-lavender"], [class*="bg-mint"], [class*="bg-gold"], [class*="bg-dawn"], [class*="bg-petal"], [class*="bg-cream"]):not(input):not([class*="bg-ink"]),
+body #content [data-pastel-label],
+body[data-whimsy] #content [data-pastel-label] {
+  color:#263342;
+  background-color:#ececf4;
+  text-shadow:none;
+}
+body #content [data-pastel-label] :is(span, svg) { color:inherit; }
+body #content [data-pastel-label] span { opacity:1; }
+body #content select[class*="bg-white"],
+body #content select[class*="bg-white"] option { color:#263342; background-color:#ececf4; }
+body[data-whimsy] #content [data-skill-graph] { background:var(--paint-panel); border-color:var(--paint-border); }
+body[data-whimsy] #content [data-skill-graph][data-fullscreen="true"] { background:var(--paint-hover); }
+body[data-whimsy] #content [data-skill-graph] > span:last-child { color:var(--paint-text); opacity:1; text-shadow:none; }
+body #content [data-mood-label],
+body[data-whimsy] #content [data-mood-label] { color:#17212b; text-shadow:none; }
+/* Selected pale mood filters also need dark ink in the night poems room. */
+body #content button.bg-cream { color:#263342; }

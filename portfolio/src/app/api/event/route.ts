@@ -1,15 +1,16 @@
+import { isAutomatedAgent } from "@/lib/analyticsTraffic";
 import { NextResponse } from "next/server";
 import { recordEvent, recordRead, recordVital } from "@/lib/analytics";
 
 export const runtime = "nodejs";
 
-const BOT_RE = /bot|crawl|spider|preview|headless|lighthouse|monitor/i;
+
 
 // Named events (outbound clicks, downloads, conversions, on-site searches) and
 // Core Web Vital samples. Aggregate-only; no identifiers.
 export async function POST(request: Request) {
   try {
-    if (BOT_RE.test(request.headers.get("user-agent") ?? "")) return NextResponse.json({ ok: true });
+    if (isAutomatedAgent(request.headers.get("user-agent") ?? "")) return NextResponse.json({ ok: true });
     if (request.headers.get("x-no-track")) return NextResponse.json({ ok: true });
     const body = (await request.json()) as {
       name?: string;

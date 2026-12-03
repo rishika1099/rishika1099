@@ -67,10 +67,10 @@ const animateFish: AnimateScene = (nodes, state) => {
   });
 };
 
-function PondScene() {
+function PondScene({ count }: { count: number }) {
   const id = useId().replace(/:/g, "");
   const ref = useSceneMotion(animateFish);
-  return <svg ref={ref} preserveAspectRatio="none" viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
+  return <svg ref={ref} preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
     <defs>
       <radialGradient id={`${id}-depth`} cx="65%" cy="65%" r="80%"><stop stopColor="#153c61"/><stop offset=".55" stopColor="#376f94"/><stop offset="1" stopColor="#95c5d8"/></radialGradient>
       <linearGradient id={`${id}-pad`} x2=".8" y2="1"><stop stopColor="#a3c7a7"/><stop offset=".5" stopColor="#558f88"/><stop offset="1" stopColor="#34696d"/></linearGradient>
@@ -84,11 +84,11 @@ function PondScene() {
       <path className={styles.caustic} d="M-10 115Q65 71 136 112T330 85M-20 185Q75 137 167 179T340 153"/>
     </g>
     <g>
-      {[0,1,2,3,4,5].map(index => { const {x,y,angle} = fishPosition(index,0); return <g key={index} data-mover transform={`translate(${x} ${y}) rotate(${angle}) scale(${index % 2 ? .65 : .8})`}><g className={styles.fish} style={{animationDelay:`${index * -.8}s`}}>
+      {Array.from({length:count},(_,index)=>index).map(index => { const {x,y,angle} = fishPosition(index,0); return <g key={index} data-mover transform={`translate(${x} ${y}) rotate(${angle}) scale(${index % 2 ? .65 : .8})`}><g className={styles.fish} style={{animationDelay:`${index * -.8}s`}}>
         <ellipse cx="-2" cy="7" rx="30" ry="10" fill="#3c776e" opacity=".12"/>
-        <path className={styles.tail} d="M-20 0Q-35 -21 -43 -13Q-32 0 -43 13Q-34 20 -20 0" fill={fishColors[index]}/>
-        <path d="M-4 -8Q-8 -26 -20 -19L-14 -3M-4 8Q-8 26 -20 19L-14 3" fill={fishColors[index]} opacity=".75"/>
-        <path d="M30 0C22 -15 -8 -16 -25 0C-8 16 22 15 30 0" fill={fishColors[index]}/>
+        <path className={styles.tail} d="M-20 0Q-35 -21 -43 -13Q-32 0 -43 13Q-34 20 -20 0" fill={fishColors[index % fishColors.length]}/>
+        <path d="M-4 -8Q-8 -26 -20 -19L-14 -3M-4 8Q-8 26 -20 19L-14 3" fill={fishColors[index % fishColors.length]} opacity=".75"/>
+        <path d="M30 0C22 -15 -8 -16 -25 0C-8 16 22 15 30 0" fill={fishColors[index % fishColors.length]}/>
         <path d="M-13 -9Q-1 -15 5 -7L0 10Q-10 9 -13 -9M17 -9Q26 -6 23 5L15 9Q11 0 17 -9" fill={index === 2 ? "#626b5b" : "#de845c"}/>
         <circle cx="24" cy="-4" r="1.3" fill="#3c5549"/><circle cx="24" cy="4" r="1.3" fill="#3c5549"/>
       </g></g>; })}
@@ -128,7 +128,7 @@ const animatePlanets: AnimateScene = (nodes, state) => {
   });
 };
 
-function SolarScene() {
+function SolarScene({ count }: { count: number }) {
   const t = useFeatureCopy();
   const ref = useSceneMotion(animatePlanets);
   const id = useId().replace(/:/g, "");
@@ -137,17 +137,17 @@ function SolarScene() {
       <radialGradient id={`${id}-sun`} cx="35%" cy="30%"><stop stopColor="#fff1bc"/><stop offset=".65" stopColor="#f4c474"/><stop offset="1" stopColor="#dc9454"/></radialGradient>
       {planets.map((planet,index)=><radialGradient key={planet.name} id={`${id}-planet-${index}`} cx="30%" cy="25%" r="80%"><stop stopColor="#fff6dc"/><stop offset=".35" stopColor={planet.color}/><stop offset="1" stopColor="#514254"/></radialGradient>)}
     </defs>
-    {Array.from({length:35},(_,i)=><circle className={i%5===0?styles.star:undefined} key={i} cx={(i*79+17)%320} cy={(i*47+13)%250} r={i%5===0?1.3:.7} fill="#e9dced" opacity={.25+(i%4)*.15} style={{animationDelay:`${i%5*-.8}s`}}/>)}
+    {Array.from({length:count},(_,i)=><circle className={i%5===0?styles.star:undefined} key={i} cx={(i*79+17)%320} cy={(i*47+13)%250} r={i%5===0?1.3:.7} fill="#e9dced" opacity={.25+(i%4)*.15} style={{animationDelay:`${i%5*-.8}s`}}/>)}
     {planets.map(planet=><ellipse key={planet.r} cx="160" cy="120" rx={planet.r} ry={planet.r*.68} fill="none" stroke="#d6c4e6" strokeWidth=".65" opacity=".23"/>)}
     <circle className={styles.sunHalo} cx="160" cy="120" r="29" fill="#efc177" opacity=".12"/>
     <circle className={styles.sun} cx="160" cy="120" r="16" fill={`url(#${id}-sun)`}/>
     {planets.map((planet,index) => { const {x,y} = planetPosition(index,0); return <g key={planet.name} data-mover transform={`translate(${x} ${y})`}>
       <title>{planet.name}</title>
-      {index===5 && <ellipse rx="15" ry="5" fill="none" stroke="#c3aa80" strokeWidth="2.5" transform="rotate(-25)"/>}
+      {index===5 && <g transform="rotate(-25)" fill="none"><ellipse rx="15" ry="5" stroke="#c3aa80" strokeWidth="3"/><ellipse rx="15" ry="5" stroke="#eee0bb" strokeWidth=".7"/></g>}
       <circle r={planet.size} fill={`url(#${id}-planet-${index})`}/>
       {index===2 && <path d="M-4 -3L0 -4L3 -1L0 2L-3 2Z" fill="#7eab91"/>}
       {index===4 && <path d="M-7 -4Q0 -2 7 -3M-8 1Q0 3 8 2M-6 5Q0 6 6 5" fill="none" stroke="#ab8066" strokeWidth="1.3" opacity=".55"/>}
-      {index===5 && <path d="M-13 8Q-5 12 13 -3" fill="none" stroke="#e4cfab" strokeWidth="2"/>}
+      {index===5 && <g transform="rotate(-25)" fill="none"><path d="M-15 0 A15 5 0 0 0 15 0" stroke="#d9c296" strokeWidth="3"/><path d="M-15 0 A15 5 0 0 0 15 0" stroke="#f5e7c5" strokeWidth=".7"/></g>}
     </g>; })}
     <text x="160" y="237" fill="#c8b5d7" fontSize="8" textAnchor="middle" letterSpacing="2">{t("blog.art.solar")}</text>
   </svg>;
@@ -157,7 +157,22 @@ const buildings = [
   {x:0,w:28,h:61},{x:32,w:24,h:94},{x:62,w:27,h:75},{x:96,w:29,h:126},
   {x:132,w:24,h:64},{x:162,w:33,h:103},{x:202,w:22,h:81},{x:231,w:32,h:143},{x:270,w:25,h:92},{x:300,w:26,h:67},
 ];
-function SkylineScene() {
+// Seeded shuffle keeps the scattered lights stable across server and client renders.
+const windowOrder = (() => {
+  const windows = buildings.flatMap((building, index) =>
+    Array.from({ length: Math.floor((building.h - 10) / 12) * 2 }, (_, slot) => `${index}-${Math.floor(slot / 2)}-${slot % 2}`),
+  );
+  let seed = 7319;
+  for (let i = windows.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = Math.floor((seed / 4294967296) * (i + 1));
+    [windows[i], windows[j]] = [windows[j], windows[i]];
+  }
+  return windows;
+})();
+
+function SkylineScene({ count }: { count: number }) {
+  const litWindows = new Set(windowOrder.slice(0, count));
   const id = useId().replace(/:/g, "");
   return <svg viewBox="0 -55 320 410" preserveAspectRatio="xMidYMid slice" className={styles.art} aria-hidden="true">
     <defs>
@@ -177,7 +192,7 @@ function SkylineScene() {
         {i===3 && <><path d="M101 67V56H105V47H116V56H121V67" fill="#74617d"/><path d="M110 47V28" stroke="#74617d" strokeWidth="1.6"/><circle cx="110" cy="28" r="1.5" fill="#ffe6be"/></>}
         {i===7 && <><path d="M235 50L247 22L259 50Z" fill="#6c5a78"/><path d="M247 22V12" stroke="#6c5a78" strokeWidth="1.5"/></>}
         {i===1 && <g fill="#675776"><path d="M37 99V87Q44 81 51 87V99Z"/><path d="M38 99V103M50 99V103" stroke="#675776"/></g>}
-        {Array.from({length:Math.floor((building.h-10)/12)},(_,row)=>[0,1].map(col=><rect className={styles.window} key={`${row}-${col}`} x={building.x+5+col*10} y={200-building.h+row*12} width="3" height="5" rx=".4" fill={(i+row+col)%3===0?"#ffe1a0":"#c3979d"} style={{transitionDelay:`${(i+row+col)%5*65}ms`,animationDelay:`${(i+row+col)%7*-1.1}s`}}/>))}
+        {Array.from({length:Math.floor((building.h-10)/12)},(_,row)=>[0,1].map(col=><rect data-lit={litWindows.has(`${i}-${row}-${col}`)} className={styles.window} key={`${row}-${col}`} x={building.x+5+col*10} y={200-building.h+row*12} width="3" height="5" rx=".4" fill={litWindows.has(`${i}-${row}-${col}`)?"#ffe1a0":"#514d6b"} style={{transitionDelay:`${(i+row+col)%5*65}ms`,animationDelay:`${(i+row+col)%7*-1.1}s`}}/>))}
       </g>)}
     </g>
     <rect y="193" width="320" height="162" fill={`url(#${id}-river)`}/>
@@ -193,8 +208,11 @@ function SkylineScene() {
   </svg>;
 }
 
-export default function BlogDoorCard({ scene, href, title, blurb, locked }: { scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
+export default function BlogDoorCard({ scene, href, title, blurb, locked, count }: { count?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
   const t = useFeatureCopy();
+  const limit = scene === "technical" ? 24 : scene === "poems" ? 90 : buildings.reduce((sum,b)=>sum+Math.floor((b.h-10)/12)*2,0);
+  const unit = Math.max(1, Math.ceil((count ?? 0) / limit));
+  const markers = count === undefined ? (scene === "technical" ? 6 : 35) : Math.ceil(count / unit);
   return <Link href={href} className={`${styles.card} ${styles[scene]}`} onPointerMove={event => {
     if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -207,7 +225,7 @@ export default function BlogDoorCard({ scene, href, title, blurb, locked }: { sc
     event.currentTarget.style.setProperty("--drift-x", `${((event.clientX - rect.left)/rect.width-.5)*28}px`);
     event.currentTarget.style.setProperty("--drift-y", `${((event.clientY - rect.top)/rect.height-.5)*18}px`);
   }} onPointerLeave={event => { event.currentTarget.style.setProperty("--drift-x", "0px"); event.currentTarget.style.setProperty("--drift-y", "0px"); }}>
-    <span className={styles.scene}>{scene === "technical" ? <PondScene /> : scene === "poems" ? <SolarScene /> : <SkylineScene />}</span>
-    <span className={styles.copy}><span className={styles.number}>{t(`blog.art.${scene}.label`)}</span><span className={styles.title}>{t(`blog.art.${scene}.title`) || title}{locked && <span className={styles.lock} aria-label={t("blog.art.locked")}>🔒</span>}<span className={styles.arrow} aria-hidden="true">↗</span></span><span className={styles.blurb}>{blurb}</span></span>
+    <span className={styles.scene}>{scene === "technical" ? <PondScene count={markers} /> : scene === "poems" ? <SolarScene count={markers} /> : <SkylineScene count={markers} />}</span>
+    <span className={styles.copy}><span className={styles.number}>{t(`blog.art.${scene}.label`)}</span><span className={styles.title}>{t(`blog.art.${scene}.title`) || title}{locked && <span className={styles.lock} aria-label={t("blog.art.locked")}>🔒</span>}<span className={styles.arrow} aria-hidden="true">↗</span></span><span className={styles.blurb}>{blurb}</span>{count !== undefined && <span className={styles.count}>{t(`blog.art.${scene}.${unit === 1 ? "count" : "grouped"}`, { count, unit })}</span>}</span>
   </Link>;
 }

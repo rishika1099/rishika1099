@@ -10,3 +10,10 @@
 @media(max-width:767px){.forms{grid-template-columns:minmax(0,1fr);}.forms>form,.forms>section:nth-child(2),.forms>section:nth-child(3),.wall{grid-column:auto;}}
 
 .wall{padding:18px;border-radius:14px;}
+
+:global(body[data-whimsy]) .forms > section:nth-child(2),
+:global(body[data-whimsy]) .wall {
+  background: var(--paint-panel);
+  border-color: var(--paint-border);
+  backdrop-filter: blur(2px);
+}

@@ -175,6 +175,8 @@ export default function SkillGraph() {
 
   return (
     <div
+      data-skill-graph
+      data-fullscreen={full}
       className={
         full
           ? "fixed inset-0 z-[80] overflow-hidden bg-cream"
@@ -224,6 +226,7 @@ export default function SkillGraph() {
           {clusters.map((c) => (
             <div
               key={c.label}
+              data-pastel-label
               style={{ left: `${c.x}%`, top: `${c.y}%`, backgroundColor: c.color }}
               className="absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-3.5 py-1.5 font-body text-sm font-bold text-ink shadow-md"
             >
@@ -235,6 +238,7 @@ export default function SkillGraph() {
           {nodes.map((n, i) => (
             <m.span
               key={`${n.skill}-${i}`}
+              data-pastel-label
               style={{ left: `${n.x}%`, top: `${n.y}%` }}
               animate={{ y: [0, -4, 0] }}
               transition={{ repeat: Infinity, duration: 4 + (i % 5) * 0.6, ease: "easeInOut" }}

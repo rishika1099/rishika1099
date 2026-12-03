@@ -32,3 +32,7 @@
 @media(prefers-reduced-motion:reduce){.ripple,.caustic{animation:none;}}
 
 .technical{background:#397a9c;}.technical .copy{background:linear-gradient(#397a9c,#315a7d);}
+
+.count { display:block; margin-top:12px; font:500 11px/1.5 var(--font-body),sans-serif; color:inherit; opacity:.95; }
+.window[data-lit="false"],.card:hover .window[data-lit="false"],.card:focus-visible .window[data-lit="false"] { fill:#514d6b; animation:none; filter:none; }
+.window[data-lit="true"] { fill:#ffe1a0; animation:none; }

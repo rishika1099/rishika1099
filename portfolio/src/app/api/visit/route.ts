@@ -1,14 +1,15 @@
+import { isAutomatedAgent } from "@/lib/analyticsTraffic";
 import { NextResponse } from "next/server";
 import { geoFromHeaders, parseUA, recordJourney, recordVisit, refHost } from "@/lib/analytics";
 
 export const runtime = "nodejs";
 
-const BOT_RE = /bot|crawl|spider|preview|headless|lighthouse|monitor/i;
+
 
 export async function POST(request: Request) {
   try {
     const ua = request.headers.get("user-agent") ?? "";
-    if (BOT_RE.test(ua)) return NextResponse.json({ ok: true });
+    if (isAutomatedAgent(ua)) return NextResponse.json({ ok: true });
     // the end-to-end suite drives a real browser, so it looks like a visitor
     // unless it says otherwise; its runs must not land in the numbers
     if (request.headers.get("x-no-track")) return NextResponse.json({ ok: true });

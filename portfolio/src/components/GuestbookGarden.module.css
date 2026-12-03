@@ -23,3 +23,6 @@
 .garden button:focus-visible,.dialog button:focus-visible{outline:2px solid #775a89;outline-offset:3px;}
 @media(prefers-reduced-motion:reduce){.wings{animation:none;}}
 @media(max-width:767px){.landscape{height:auto;aspect-ratio:550/185;top:auto;bottom:0;}}
+
+:global(body[data-whimsy]) .toolbar,
+:global(body[data-whimsy]) .empty{color:var(--paint-muted);}

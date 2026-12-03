@@ -1,5 +1,7 @@
 "use client";
 
+import { useWhimsy } from "./WhimsyProvider";
+import { useFeatureCopy } from "./FeatureCopy";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -30,6 +32,8 @@ function pillTint(path: string): string {
 
 export default function Nav() {
   const pathname = usePathname();
+  const { enabled, toggle } = useWhimsy();
+  const t = useFeatureCopy();
   const [open, setOpen] = useState(false);
 
   const isActive = (href: string) =>
@@ -38,7 +42,8 @@ export default function Nav() {
   return (
     <header className="sticky top-0 z-50">
       <nav className="mx-auto mt-3 flex max-w-5xl items-center justify-between rounded-full px-4 py-2 soft-card sm:px-6">
-        <Link href="/" className="flex items-center" aria-label="rishika, home">
+        <div className="flex shrink-0 items-center gap-1">
+        <button type="button" className="name-toggle flex items-center" aria-pressed={enabled} onClick={toggle} aria-label={t("home.whimsy.nameLabel")}>
           <Image
             src="/rishika-logo.png"
             alt="rishika"
@@ -47,7 +52,8 @@ export default function Nav() {
             priority
             className="h-8 w-auto sm:h-9"
           />
-        </Link>
+        </button>
+        </div>
 
         {/* Desktop links */}
         <ul className="hidden items-center gap-1 md:flex">

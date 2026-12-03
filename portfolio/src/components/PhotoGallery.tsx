@@ -45,7 +45,7 @@ function Frame({
       viewport={{ once: true }}
       transition={{ delay: (i % 4) * 0.08 }}
       whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
-      className="w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
+      className="photo-frame w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
     >
       <button type="button" onClick={() => setOpen(true)} aria-label={t("photography.photo.open", { caption: caption || t("photography.photo.untitled") })} className="relative block h-48 w-full overflow-hidden rounded-sm focus-visible:outline-2 focus-visible:outline-ink">
         {/* Stored thumbnails bypass the runtime image optimizer. */}
@@ -89,7 +89,7 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
             viewport={{ once: true }}
             transition={{ delay: (i % 4) * 0.08 }}
             whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
-            className="w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
+            className="photo-frame w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
           >
             <div className="relative h-48 w-full overflow-hidden rounded-sm">
               <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${p.gradient}`}>

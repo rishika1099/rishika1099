@@ -74,7 +74,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                   {fmtDate(p.date)}
                   {p.pinned && (
                     <span
-                      className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"
+                      data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"
                       title="pinned"
                     >
                       📌 pinned
@@ -88,6 +88,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                     {p.domains?.map((d) => (
                       <span
                         key={d}
+                        data-pastel-label
                         style={{ backgroundColor: domainColor[d as Domain] }}
                         className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
                       >
@@ -99,7 +100,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                       .map((t) => (
                         <span
                           key={t}
-                          className="rounded-full bg-mint/70 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft"
+                          data-pastel-label className="rounded-full bg-mint/70 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft"
                         >
                           {t}
                         </span>

@@ -1,0 +1,20 @@
+{
+  "description": "AI-generated Monet-inspired wide compositions. Photos is a horizontal extension of the Monet Water Lilies reference. Others are inspired adaptations, not original Monet paintings.",
+  "assets": {
+    "monet-about": "243f844a-628f-408f-9cd3-12eecfa25a50",
+    "monet-blog": "224ae345-f19d-45f3-9200-cb182f8dc662",
+    "monet-technical": "733cfbae-a342-446e-abc1-f5b4366ddfb2",
+    "monet-poems": "014a925d-fe17-406e-bfdb-510b7c6b730c",
+    "monet-contact": "5c4e7de4-8d6a-42ba-a769-ff8fe7b8e634",
+    "monet-photos": "8d27a9ae-4fd5-420d-865f-1766ecae5ed0"
+  },
+  "generation": {
+    "tool": "built-in image generation",
+    "landscapeDimensions": [
+      1672,
+      941
+    ],
+    "prompt": "Wide 16:9 landscape website background in Claude Monet inspired impressionist oil painting style. Fine natural broken-color brushwork and rich floral detail. Compose as a panorama with continuous painted scenery at both sides, without stretching, text or borders. Each page uses its own floral scene.",
+    "photosPrompt": "Outpaint the supplied Monet Water Lilies painting horizontally into a wide 16:9 canvas. Keep the original undistorted in the middle and extend the pond, lilies, lavender and blue reflections naturally to both sides."
+  }
+}

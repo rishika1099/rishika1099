@@ -1,0 +1,3 @@
+AI-assisted landscape extension of the public-domain Sunflowers painting, generated with the built-in image tool. Original source is recorded in whimsy-sources.json. This is an adapted background, not a reproduction of the original composition.
+
+Prompt: Outpaint the supplied Sunflowers painting into a wide 16:9 background. Keep the entire bouquet and vase centered and visible. Extend only the ochre wall and tabletop on both sides with matching oil brushwork, texture, and aligned tabletop edge. No additional objects or text.

@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "monet-about",
+    "title": "Irises",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/4887",
+    "image": "https://www.artic.edu/iiif/2/1f925e43-ff81-5ad7-da75-b28ea651c09f/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-about-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-work",
+    "title": "Poppy Field (Giverny)",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/4783",
+    "image": "https://www.artic.edu/iiif/2/db94c894-a24c-c2e0-9db9-0506567a0152/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-work-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-blog",
+    "title": "The Artist's House at Argenteuil",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/16554",
+    "image": "https://www.artic.edu/iiif/2/7d533ed4-ff54-fa2c-64f4-2b16bfbb5880/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-blog-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-technical",
+    "title": "Water Lily Pond",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/97933",
+    "image": "https://www.artic.edu/iiif/2/7a23ad22-2044-6d7d-6315-9b101dadc559/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-technical-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-poems",
+    "title": "Water Lily Pond",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/87088",
+    "image": "https://www.artic.edu/iiif/2/8534685d-1102-e1e3-e194-94f6e925e8b0/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-poems-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-photos",
+    "title": "Water Lilies",
+    "artist": "Claude Monet",
+    "source": "https://www.artic.edu/artworks/16568",
+    "image": "https://www.artic.edu/iiif/2/3c27b499-af56-f0d5-93b5-a7f2f1ad5813/full/1686,/0/default.jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-photos-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  },
+  {
+    "slug": "monet-contact",
+    "title": "Water Lilies (1916-1919)",
+    "artist": "Claude Monet",
+    "source": "https://commons.wikimedia.org/wiki/File:Water-Lilies_Claude_Monet_(1916-1919)-_Fondation_Beyeler_Basel_(W1854).jpg",
+    "publicDomain": true,
+    "extension": {
+      "method": "AI outpainting at the edges, original painting rendered separately on top with preserved proportions",
+      "asset": "monet-contact-extended.webp",
+      "prompt": "Extend the actual reference painting horizontally to 16:9. Preserve the original composition, proportions, subdued colors and brushwork. Continue only the missing scenery at the edges without new focal elements."
+    }
+  }
+]

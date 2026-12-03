@@ -1,0 +1,111 @@
+.night {
+  isolation: isolate;
+  color: #f3efff;
+}
+
+:global(body):has(.night) {
+  isolation: isolate;
+  background: #102849;
+  background-image: linear-gradient(90deg, #07182e20, #07182e66 40%, #07182e55 75%, #07182e10), url("/art/starry-night.webp");
+  background-size: cover;
+  background-position: calc(50% + var(--sky-x, 0px)) calc(50% + var(--sky-y, 0px));
+  background-attachment: fixed;
+}
+
+:global(body):has(.night) :global(footer) {
+  color: #cbd3eb;
+}
+
+:global(body):has(.night) :global(nav.soft-card) {
+  background: #202d48ed;
+  border-color: #b8c8ff38;
+  color: #f3efff;
+}
+
+:global(body):has(.night) :global(nav a),
+:global(body):has(.night) :global(nav button) {
+  color: #e3e7f5;
+}
+
+:global(body):has(.night) :global(nav a[aria-current="page"]) {
+  background: #455378;
+}
+
+:global(body):has(.night) :global(nav button),
+:global(body):has(.night) :global(nav kbd) {
+  background: #455378;
+  color: #f3efff;
+}
+
+:global(body):has(.night) :global(button[aria-controls="pebble-chat"]) {
+  color: #f3efff;
+  border: 1px solid #b8c8ff38;
+}
+
+.night :global(.text-ink) { color: #f3efff; }
+.night :global(.text-ink-soft) { color: #cbd3eb; }
+
+.night h1, .night h1 :global(.rich-passage) {
+  color: #fff3d7;
+  text-shadow: 0 3px 18px #061328, 0 1px 3px #061328;
+}
+
+.night a {
+  border: 1px solid #b8c8ff38;
+  background: #253452b8;
+  color: #f3efff;
+  box-shadow: 0 8px 26px #03081735;
+}
+
+.night a:hover {
+  background: #35486de8;
+  border-color: #d6dfff80;
+}
+
+.night a:focus-visible {
+  outline: 2px solid #f7dfa0;
+  outline-offset: 5px;
+}
+
+.night :global(.soft-card) {
+  background: linear-gradient(145deg, #30426ac9, #18233dcc);
+  backdrop-filter: blur(8px);
+}
+
+/* Hide the generic scenery only while the painted home is present. */
+:global(body):has(.night) :global(.vibe-midnight) > :global(.fixed) {
+  display: none;
+}
+
+.intro {
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: #081b35c9;
+}
+
+.night {
+  padding-top: 75px;
+  padding-bottom: 70px;
+}
+
+.night :global(.text-ink-soft), .night :global(.font-serif) {
+  text-shadow: 0 2px 5px #05142f;
+}
+
+.night :global(.soft-card) {
+  background: linear-gradient(145deg, #183857e8, #0b1d39ec);
+  border-color: #eacb7a60;
+}
+
+@media (max-width: 767px) {
+  :global(body):has(.night) {
+    background-image: linear-gradient(#07182e55, #07182e77), url("/art/starry-night-mobile.webp");
+    background-size: auto 100vh;
+    background-position: 62% top;
+  }
+  .night { padding-top: 55px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night :global(.animate-float-med) { animation: none; }
+}

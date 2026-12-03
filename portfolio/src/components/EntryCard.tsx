@@ -364,6 +364,7 @@ export default function EntryCard({
               {entry.domains?.map((d) => (
                 <span
                   key={d}
+                  data-pastel-label
                   style={{ backgroundColor: domainColor[d] }}
                   className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
                 >

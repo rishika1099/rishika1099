@@ -215,7 +215,7 @@ export default function AskMe() {
         whileTap={reducedMotion ? undefined : { scale: 0.95 }}
         // the sheet colour, not the accent: the accent was a mid tint of the
         // same gradient it floats over, so the button sank into the page
-        style={{ backgroundColor: `var(--page-surface, ${tint})` }}
+        style={{ backgroundColor: `var(--paint-panel, var(--page-surface, ${tint}))` }}
         className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-body text-sm font-bold text-ink shadow-lg shadow-ink/25 backdrop-blur transition hover:brightness-105"
       >
         <span className={styles.launcherOtter}>{open ? <span aria-hidden="true">✕</span> : <Otter />}</span>
@@ -249,6 +249,7 @@ export default function AskMe() {
               {messages.map((m, i) => (
                 <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                   <div
+                    data-chat-role={m.role}
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2 font-body text-sm ${
                       m.role === "user"
                         ? "bg-ink text-cream"

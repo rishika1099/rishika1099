@@ -7,6 +7,7 @@ import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import TechnicalBlogList from "@/components/TechnicalBlogList";
 import { RichPostManager, AutoPostManager } from "@/components/BlogManagers";
+import FeatureCopyEditor from "./FeatureCopyEditor";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
 import type { Doc } from "@/lib/content";
@@ -39,5 +40,5 @@ function Editor({ keyVal, posts }: { keyVal: string; posts: Doc[] }) {
 }
 
 export default function TechnicalEditClient({ posts }: { posts: Doc[] }) {
-  return <AdminGate vibe="azure">{(key) => <Editor keyVal={key} posts={posts} />}</AdminGate>;
+  return <AdminGate vibe="azure">{(key) => <><Editor keyVal={key} posts={posts} /><FeatureCopyEditor page="technical" keyVal={key} /></>}</AdminGate>;
 }

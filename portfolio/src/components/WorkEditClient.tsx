@@ -3,6 +3,7 @@
 // In-place editor for the Work page. The intro is editable, and every project
 // (curated or auto-pulled) can be tuned via the shared ProjectManager.
 
+import FeatureCopyEditor from "@/components/FeatureCopyEditor";
 import PageShell from "@/components/PageShell";
 import WorkGallery from "@/components/WorkGallery";
 import ProjectGalaxy from "@/components/ProjectGalaxy";
@@ -49,5 +50,5 @@ export default function WorkEditClient(props: {
   categories: Category[];
   domains: Domain[];
 }) {
-  return <AdminGate vibe="meadow">{(key) => <Editor keyVal={key} {...props} />}</AdminGate>;
+  return <AdminGate vibe="meadow">{(key) => <><Editor keyVal={key} {...props} /><FeatureCopyEditor page="work" keyVal={key} /></>}</AdminGate>;
 }

@@ -17,7 +17,7 @@ const blooms = flowers.map((e, i) => {
   };
 });
 
-export default function FlowerPortrait({ frame }: { frame?: Frame | null }) {
+export default function FlowerPortrait({ frame, celestial = false }: { frame?: Frame | null; celestial?: boolean }) {
   return (
     <m.div
       initial={{ scale: 0.85 }}
@@ -54,9 +54,9 @@ export default function FlowerPortrait({ frame }: { frame?: Frame | null }) {
           style={{ left: `${f.left}%`, top: `${f.top}%` }}
           animate={{ y: [0, -5, 0], rotate: [-8, 8, -8] }}
           transition={{ repeat: Infinity, duration: f.d, ease: "easeInOut", delay: i * 0.3 }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 text-[0.9rem] drop-shadow-sm sm:text-[1.2rem]"
+          className="absolute -translate-x-1/2 -translate-y-1/2 text-[0.9rem] text-amber-100 drop-shadow-sm sm:text-[1.2rem]"
         >
-          {f.e}
+          {celestial ? (i % 2 === 0 ? "✦" : "✧") : f.e}
         </m.span>
       ))}
     </m.div>

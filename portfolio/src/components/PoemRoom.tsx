@@ -46,6 +46,7 @@ function MoodChip({ mood }: { mood?: string }) {
   if (!mood) return null;
   return (
     <span
+      data-mood-label
       style={{ backgroundColor: moodColor[mood] ?? "#8794b8" }}
       className="inline-block rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-white"
     >
@@ -93,6 +94,7 @@ export default function PoemRoom({ poems }: { poems: Poem[] }) {
           {moods.map((m) => (
             <button
               key={m}
+              data-mood-label={filter === m || undefined}
               onClick={() => setFilter(m)}
               style={filter === m ? { backgroundColor: moodColor[m] } : undefined}
               className={`rounded-full px-3.5 py-1 font-body text-sm font-semibold transition ${

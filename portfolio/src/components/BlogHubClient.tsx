@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useFeatureCopy } from "./FeatureCopy";
 import styles from "./FeaturedPost.module.css";
 import Link from "next/link";
@@ -19,10 +18,12 @@ export default function BlogHubClient({
   title,
   intro,
   doorBlurbs,
+  counts,
 }: {
   title: React.ReactNode;
   intro: React.ReactNode;
   doorBlurbs: Record<string, React.ReactNode>;
+  counts?: Record<"technical" | "poems" | "photography", number>;
 }) {
   const t = useFeatureCopy();
   return (
@@ -31,7 +32,7 @@ export default function BlogHubClient({
       <div className="mt-3 max-w-4xl font-body text-lg text-ink-soft">{intro}</div>
 
       <div className="mt-9 grid gap-5 sm:grid-cols-3">
-        {doors.map(door => <BlogDoorCard key={door.key} scene={door.key} href={door.href} title={door.title} blurb={doorBlurbs[door.key]} locked={door.key === "poems"} />)}
+        {doors.map(door => <BlogDoorCard key={door.key} scene={door.key} count={counts?.[door.key]} href={door.href} title={door.title} blurb={doorBlurbs[door.key]} locked={door.key === "poems"} />)}
       </div>
 
       {/* featured: the meta post about how this site is built */}
@@ -50,7 +51,7 @@ export default function BlogHubClient({
           <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
             {t("blog.featured.title")}
           </h2>
-          <p className="mt-2 max-w-2xl font-body text-base text-ink-soft">
+          <p className="mt-2 font-body text-base text-ink-soft">
             {t("blog.featured.description")}
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -63,6 +64,7 @@ export default function BlogHubClient({
             ].map(([tag, tint]) => (
               <span
                 key={tag}
+                data-pastel-label
                 className={`rounded-full ${tint} px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink`}
               >
                 {t(`blog.featured.tag.${tag}`)}
@@ -73,7 +75,6 @@ export default function BlogHubClient({
             {t("blog.featured.link")}
           </span>
           </div>
-          <div className={styles.mascot} aria-hidden="true"><Image src="/illustrations/portfolio-bot.webp" alt="" width={640} height={640} sizes="(max-width: 600px) 100px, 180px" unoptimized loading="lazy" /></div>
         </Link>
       </m.div>
     </PageShell>

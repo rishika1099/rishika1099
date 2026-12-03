@@ -12,6 +12,9 @@ import {
 } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import WhimsyProvider from "@/components/WhimsyProvider";
+import { FeatureCopy } from "@/components/FeatureCopy";
+import { getCopy } from "@/lib/siteCopy";
 import Nav from "@/components/Nav";
 import SiteFooter from "@/components/SiteFooter";
 import CursorCompanion from "@/components/CursorCompanion";
@@ -129,9 +132,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const copy = await getCopy();
+  const whimsyCopy = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("home.whimsy.")));
   return (
     <html
       lang="en"
@@ -163,13 +168,13 @@ export default function RootLayout({
         >
           skip to content
         </a>
-        <MotionProvider>
+        <FeatureCopy copy={whimsyCopy}><WhimsyProvider><MotionProvider>
           <Nav />
           <main id="content" className="relative">{children}</main>
           <SiteFooter />
           <CursorCompanion />
           <Suspense fallback={null}><GuideUI /></Suspense>
-        </MotionProvider>
+        </MotionProvider></WhimsyProvider></FeatureCopy>
         <VisitPing />
         <Metrics />
       </body>

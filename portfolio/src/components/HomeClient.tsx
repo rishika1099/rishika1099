@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { m } from "framer-motion";
+import { m, MotionConfig } from "framer-motion";
+import { useWhimsy } from "./WhimsyProvider";
+import styles from "./HomeClient.module.css";
 import PageShell from "@/components/PageShell";
 import FlowerPortrait from "@/components/FlowerPortrait";
 import type { Frame } from "@/lib/frame";
@@ -44,8 +46,10 @@ export default function HomeClient({
   /** how the portrait sits in its circle; none means centred */
   portraitFrame?: Frame | null;
 }) {
+  const { active } = useWhimsy();
   return (
-    <PageShell vibe="dawn" className="flex min-h-[86vh] flex-col justify-center">
+    <MotionConfig reducedMotion="user">
+    <PageShell vibe={active ? "midnight" : "dawn"} className={`${active ? styles.night : ""} flex min-h-[86vh] flex-col justify-center`}>
       {/* Hero: portrait on the left, name + words on the right */}
       <div className="flex flex-col items-center gap-8 text-center md:flex-row md:gap-14">
         {/* greeting leads on mobile (above the photo) */}
@@ -60,7 +64,7 @@ export default function HomeClient({
 
         <div className="flex shrink-0 flex-col items-center gap-7">
           <div className="relative">
-            <FlowerPortrait frame={portraitFrame} />
+            <FlowerPortrait frame={portraitFrame} celestial={active} />
             {portraitOverlay}
           </div>
           <div className="flex flex-col items-center gap-2.5">
@@ -135,7 +139,7 @@ export default function HomeClient({
             initial={{ y: 6 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.4 }}
-            className="mx-auto mt-6 max-w-xl font-body text-base text-ink-soft sm:text-lg"
+            className={`${active ? styles.intro : ""} mx-auto mt-6 max-w-xl font-body text-base text-ink-soft sm:text-lg`}
           >
             {intro}
           </m.div>
@@ -205,5 +209,6 @@ export default function HomeClient({
         </div>
       </m.div>
     </PageShell>
+    </MotionConfig>
   );
 }

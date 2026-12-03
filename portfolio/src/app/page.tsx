@@ -1,3 +1,4 @@
+import { FeatureCopy } from "@/components/FeatureCopy";
 import HomeClient from "@/components/HomeClient";
 import { getCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const [copy, portraitFrame] = await Promise.all([getCopy(), getPortraitFrame()]);
   return (
-    <HomeClient
+    <FeatureCopy copy={copy}><HomeClient
       portraitFrame={portraitFrame}
       name1={<span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["home.name1"]) }} />}
       name2={<span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["home.name2"]) }} />}
@@ -29,6 +30,6 @@ export default async function Home() {
           <span key={k} dangerouslySetInnerHTML={{ __html: copyToHtml(copy[`home.tab.${k}.icon`]) }} />,
         ]),
       )}
-    />
+    /></FeatureCopy>
   );
 }

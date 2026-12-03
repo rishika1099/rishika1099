@@ -14,3 +14,6 @@
 @media(max-width:767px){.randomVisitor .dogPhoto{flex:none;height:260px;min-height:260px;}}
 
 .photoPlaceholder{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#f6e5ea,#e8dff2,#f4eee0);color:#9f8aa5;}
+
+:global(body[data-whimsy]) .randomVisitor{background:var(--paint-panel);color:var(--paint-text);border-color:var(--paint-border);backdrop-filter:blur(2px);}
+:global(body[data-whimsy]) .dog h2 em{color:var(--paint-text);}
