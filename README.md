@@ -718,6 +718,8 @@ Serving infrastructure, inference efficiency, and the measurement harnesses that
 ### 📄 Looking to hire?
 
 > **[View My Resume](./Rishika_Resume.pdf)** 📥
+>
+> Tailored for: [Data Scientist](./resumes/Rishika_Mamidibathula_DataScientist_Resume.pdf) · [ML Engineer](./resumes/Rishika_Mamidibathula_MLE_Resume.pdf) · [AI Engineer](./resumes/Rishika_Mamidibathula_AIEngineer_Resume.pdf) · [Software Engineer](./resumes/Rishika_Mamidibathula_SDE_Resume.pdf) · [Forward Deployed Engineer](./resumes/Rishika_Mamidibathula_FDE_Resume.pdf) · [AI Product Manager](./resumes/Rishika_Mamidibathula_AIPM_Resume.pdf)
 
 📌 *Currently seeking **full-time roles starting in 2027** following graduation.*
 
