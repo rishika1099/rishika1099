@@ -24,6 +24,39 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
 ];
 
+// The public pages, served from Netlify's cache rather than rendered for every
+// visit. Every page was rendered on each request, and with a handful of
+// visitors a day the function was usually asleep: a first visit waited 3 to 5
+// seconds for it to wake before any HTML arrived, and the home page then woke
+// more of them prefetching the other pages. Nothing on these pages depends on
+// who is asking (the guestbook, reactions and view counts load in the browser),
+// so one cached copy serves everyone. Fresh for a minute, then served as it is
+// while a new copy renders in the background. A save in the atelier or any
+// edit room purges the tag (lib/adminAuth.ts), so edits still show at once,
+// and every deploy starts the cache empty.
+const PAGES_CACHE_TAG = "pages";
+const pageCache = [
+  { key: "Netlify-CDN-Cache-Control", value: "public, max-age=60, stale-while-revalidate=604800, durable" },
+  { key: "Netlify-Cache-Tag", value: PAGES_CACHE_TAG },
+];
+const PUBLIC_PAGES = [
+  "/",
+  "/about",
+  "/work",
+  "/contact",
+  "/now",
+  "/recruiter",
+  "/resume/print",
+  "/blog",
+  "/blog/photography",
+  "/blog/poems",
+  "/blog/technical",
+  "/blog/technical/under-the-hood",
+  // a post, but not the edit room that shares its place in the path
+  "/blog/technical/:slug((?!edit$)[^/]+)",
+  "/blog/technical/p/:slug",
+];
+
 const nextConfig: NextConfig = {
   // no "X-Powered-By: Next.js", which only helps someone matching the site to
   // a published vulnerability
@@ -40,6 +73,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/photos/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      ...PUBLIC_PAGES.map((source) => ({ source, headers: pageCache })),
     ];
   },
 };

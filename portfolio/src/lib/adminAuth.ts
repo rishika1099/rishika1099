@@ -11,6 +11,8 @@
 // ADMIN_API_TOKEN instead: a long random token that is never typed and never
 // sits in a browser. Without that variable set, no token is accepted.
 
+import { after } from "next/server";
+import { purgeTag } from "@/lib/cdnPurge";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { onLiveSite } from "@/lib/rateLimit";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -143,5 +145,28 @@ export function hasScope(request: Request, scope: Scope): boolean {
 
 /** The atelier and the edit rooms. */
 export function isAdmin(request: Request): boolean {
-  return hasScope(request, "admin");
+  const ok = hasScope(request, "admin");
+  if (ok && !READ_ONLY.has(request.method)) purgePagesAfterSave();
+  return ok;
+}
+
+const READ_ONLY = new Set(["GET", "HEAD", "OPTIONS"]);
+
+// The public pages are cached at Netlify (next.config.ts), so any admin write
+// drops them, once the response has gone and the save is done. Again a few
+// seconds later: some stores are eventually consistent, and a visitor arriving
+// in that gap could otherwise put the old version straight back in the cache.
+function purgePagesAfter() {
+  after(async () => {
+    await purgeTag("pages");
+    await new Promise((r) => setTimeout(r, 8000));
+    await purgeTag("pages");
+  });
+}
+function purgePagesAfterSave() {
+  try {
+    purgePagesAfter();
+  } catch {
+    // outside a request (a script, a test): there is no cache to purge
+  }
 }
