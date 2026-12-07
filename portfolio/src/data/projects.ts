@@ -59,8 +59,67 @@ export interface Project {
 
 const gh = (slug: string) => `https://github.com/rishika1099/${slug}`;
 
+// The featured blooms, in the order they appear on /work: the two live demos
+// first, then the deeper technical and statistical work.
+export const featuredOrder = [
+  "ghost-trials-autopsy",
+  "folio-clinical-multimodal-rag",
+  "doppelganger-ai-email-assistant",
+  "kv-cache-optimization",
+  "secure-context-to-llm",
+  "colon-cancer-trial-causal-analysis",
+];
+
+/** Featured projects first, in featuredOrder (any other featured ones after
+ *  them), then everything else in its existing order. Stable, so nothing
+ *  outside the featured set moves. */
+export function byFeaturedOrder<T extends { repo: string; featured?: boolean }>(list: T[]): T[] {
+  const rank = (p: T) => {
+    if (!p.featured) return Number.MAX_SAFE_INTEGER;
+    const i = featuredOrder.indexOf(p.repo.split("/").pop()!.toLowerCase());
+    return i === -1 ? featuredOrder.length : i;
+  };
+  return list
+    .map((p, i) => ({ p, i, r: rank(p) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.p);
+}
+
 export const projects: Project[] = [
   // ---------------- Featured ----------------
+  {
+    name: "Ghost Trials Autopsy",
+    emoji: "👻",
+    blurb:
+      "A deep research agent that investigates clinical trials that stopped early: why they stopped, whether results were ever posted, and what the sponsor told investors, with every claim cited and checked.",
+    categories: ["Agentic AI", "Generative AI"],
+    domains: ["Healthcare"],
+    featured: true,
+    repo: gh("Ghost-Trials-Autopsy"),
+    demo: "https://ghost-trials-autopsy-895402809785.us-central1.run.app/",
+    tags: ["Multi-Agent", "Deep Research", "Citations", "Clinical Trials", "Cloud Run"],
+  },
+  {
+    name: "Doppelganger: AI Email Assistant",
+    emoji: "🧌",
+    blurb:
+      "An AI email assistant for Gmail and Outlook that drafts replies in your voice using hybrid retrieval and Graph RAG, never invents links, and picks its drafting strategy with a bandit that learns from your edits.",
+    categories: ["Generative AI", "NLP"],
+    featured: true,
+    repo: gh("Doppelganger-AI-Email-Assistant"),
+    tags: ["Graph RAG", "Hybrid Retrieval", "Thompson Sampling", "FastAPI", "Chrome Extension"],
+  },
+  {
+    name: "Secure Context for LLMs",
+    emoji: "🔐",
+    blurb:
+      "Privacy-preserving client context for LLMs: tokenization, k-anonymity policies and PII detection, evaluated against re-identification and extraction attacks on real Census microdata. A team project.",
+    categories: ["Generative AI", "Cybersecurity"],
+    domains: ["Finance"],
+    featured: true,
+    repo: gh("Secure-Context-To-LLM"),
+    tags: ["Privacy", "k-Anonymity", "PII Detection", "Red Teaming", "LLM Evaluation"],
+  },
   {
     name: "Sentinel Intruder Detection System",
     emoji: "🛡️",
@@ -68,7 +127,6 @@ export const projects: Project[] = [
       "An intruder-detection system fusing simulated Wokwi hardware sensors with computer vision (YOLO person + weapon detection, fire, and face recognition), wired to a Streamlit dashboard with real-time email alerts.",
     categories: ["Internet of Things", "Computer Vision"],
     domains: ["Cybersecurity"],
-    featured: true,
     repo: gh("Sentinel-Intruder-Detection-System"),
     tags: ["YOLO", "Computer Vision", "IoT", "Streamlit", "Python"],
   },
@@ -115,7 +173,6 @@ export const projects: Project[] = [
       "A multi-agent CrewAI system for U.S. federal legal analysis: semantic USC retrieval, precedent search, elements analysis, and draft generation.",
     categories: ["Agentic AI", "Generative AI"],
     domains: ["Legal"],
-    featured: true,
     repo: gh("Federal-Eagle-AI-Legal-Assistant"),
     demo: "https://federal-eagle.streamlit.app/",
     tags: ["Multi-Agent", "CrewAI", "RAG"],
@@ -138,7 +195,6 @@ export const projects: Project[] = [
       "AI food app for video-to-recipe extraction, pantry matching, and personalized health coaching. React + Vite + Framer Motion on Netlify.",
     categories: ["Generative AI"],
     domains: ["Food & Nutrition"],
-    featured: true,
     repo: gh("Ruchi-Pantry-to-Plate-Intelligence-Platform"),
     demo: "https://ruchi-app.netlify.app",
     tags: ["LLM", "React", "Serverless"],

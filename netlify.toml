@@ -22,3 +22,28 @@
   to = "https://rishika-m.com/:splat"
   status = 301
   force = true
+
+# Paintings, illustrations, poem art and the PDF reader are plain files that
+# Netlify serves straight from its CDN, so Next's headers() never reaches them
+# and they went out as max-age=0 (re-checked on every visit). Keep them for a
+# day, then refresh quietly in the background; the names aren't hashed, so a
+# replaced file still shows up within a day.
+[[headers]]
+  for = "/art/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/illustrations/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/poem-art/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/pdfjs/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
