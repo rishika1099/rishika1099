@@ -11,12 +11,25 @@ import {
 import { cleanFrame } from "@/lib/frame";
 import { purgeTag } from "@/lib/cdnPurge";
 import { ICON_TAG } from "@/lib/siteIcon";
+import { pushFileToGitHub } from "@/lib/githubFile";
+import { ROLES } from "@/lib/recruiter";
+import {
+  ROLE_RESUME_KINDS,
+  roleOfKind,
+  roleResumeKind,
+  roleResumeLabel,
+  roleResumeRepoPath,
+} from "@/lib/roleResume";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+const PDF = { mimes: { pdf: "application/pdf" }, max: 10 * 1024 * 1024 };
+
 const LIMITS: Record<FileKind, { mimes: Record<string, string>; max: number }> = {
-  resume: { mimes: { pdf: "application/pdf" }, max: 10 * 1024 * 1024 },
+  resume: PDF,
+  // one résumé per role on /recruiter, each falling back to the main one
+  ...(Object.fromEntries(ROLE_RESUME_KINDS.map((k) => [k, PDF])) as Record<(typeof ROLE_RESUME_KINDS)[number], typeof PDF>),
   portrait: {
     mimes: { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" },
     max: 8 * 1024 * 1024,
@@ -38,13 +51,20 @@ function guard(request: Request): NextResponse | null {
 export async function GET(request: Request) {
   const denied = guard(request);
   if (denied) return denied;
-  const [resume, portrait, icon, frame] = await Promise.all([
+  const [resume, portrait, icon, frame, roles] = await Promise.all([
     readFileKind("resume"),
     readFileKind("portrait"),
     readFileKind("icon"),
     getPortraitFrame(),
+    Promise.all(ROLES.map(async (r) => [r, !!(await readFileKind(roleResumeKind(r)))] as const)),
   ]);
-  return NextResponse.json({ resume: !!resume, portrait: !!portrait, icon: !!icon, frame });
+  return NextResponse.json({
+    resume: !!resume,
+    portrait: !!portrait,
+    icon: !!icon,
+    frame,
+    roleResumes: Object.fromEntries(roles),
+  });
 }
 
 export async function POST(request: Request) {
@@ -77,6 +97,17 @@ export async function POST(request: Request) {
       await purgeTag("portrait");
     }
     if (kind === "icon" || kind === "icon-small" || kind === "icon-apple") await purgeTag(ICON_TAG);
+    // a role's résumé also goes to the profile repo, beside the main one. The
+    // push reports rather than throws: the upload has already succeeded.
+    const role = roleOfKind(kind);
+    if (role) {
+      const github = await pushFileToGitHub(
+        roleResumeRepoPath(role),
+        buf,
+        `Update ${roleResumeLabel(role)} resume PDF from the studio [skip ci]`,
+      );
+      return NextResponse.json({ ok: true, github });
+    }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "bad-request" }, { status: 400 });

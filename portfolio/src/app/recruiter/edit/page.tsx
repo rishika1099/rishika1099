@@ -7,6 +7,7 @@
 import PageShell from "@/components/PageShell";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
+import RoleResumeSwap from "@/components/RoleResumeSwap";
 import { ROLES as ROLE_IDS, ROLE_SPECS } from "@/lib/recruiter";
 
 // Read from the same list the page renders its pills from. This used to be its
@@ -69,6 +70,8 @@ function Editor({ keyVal }: { keyVal: string }) {
           {box("recruiter.resume.page", "font-body text-sm text-ink-soft")}
         </div>
       </section>
+
+      <RoleResumeSwap keyVal={keyVal} />
 
       <section className="mt-6 rounded-3xl p-5 soft-card">
         <h2 className="font-body text-sm font-bold text-ink">the résumé by email: the form</h2>

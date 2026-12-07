@@ -7,8 +7,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled } from "@/lib/blobs";
 import { cleanFrame, type Frame } from "@/lib/frame";
+import type { RoleResumeKind } from "@/lib/roleResume";
 
-export type FileKind = "resume" | "portrait" | "icon" | "icon-small" | "icon-apple";
+export type FileKind = "resume" | RoleResumeKind | "portrait" | "icon" | "icon-small" | "icon-apple";
+
+// PDFs are stored as they are; only the pictures get a display-sized copy.
+const isPdf = (kind: FileKind) => kind === "resume" || kind.startsWith("resume-");
 
 const LOCAL_DIR = path.join(process.cwd(), "src/content/files");
 
@@ -48,7 +52,7 @@ export async function readFileKind(kind: FileKind): Promise<StoredFile | null> {
 
 const displaySize = (kind: FileKind) => kind === "portrait" ? 768 : kind === "icon-small" ? 32 : kind === "icon-apple" ? 180 : 192;
 export async function readDisplayFile(kind: FileKind): Promise<StoredFile | null> {
-  if (kind === "resume") return readFileKind(kind);
+  if (isPdf(kind)) return readFileKind(kind);
   const mime = kind === "portrait" ? "image/webp" : "image/png";
   const cached = await readVariant(displayKey(kind));
   if (cached) return { buf: cached, mime };
@@ -60,7 +64,7 @@ export async function readDisplayFile(kind: FileKind): Promise<StoredFile | null
 }
 
 export async function writeFileKind(kind: FileKind, buf: Buffer, mime: string): Promise<void> {
-  const display = kind !== "resume" ? await webVariant(buf, displaySize(kind), kind !== "portrait") : null;
+  const display = !isPdf(kind) ? await webVariant(buf, displaySize(kind), kind !== "portrait") : null;
   if (blobsEnabled()) {
     const s = await filesStore();
     await s.set(kind, new Blob([new Uint8Array(buf)]));
@@ -74,7 +78,7 @@ export async function writeFileKind(kind: FileKind, buf: Buffer, mime: string): 
 }
 
 export async function deleteFileKind(kind: FileKind): Promise<void> {
-  if (kind !== "resume") await removeVariant(displayKey(kind));
+  if (!isPdf(kind)) await removeVariant(displayKey(kind));
   if (blobsEnabled()) {
     const s = await filesStore();
     await s.delete(kind);

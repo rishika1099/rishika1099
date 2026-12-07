@@ -1,5 +1,7 @@
 import Link from "next/link";
 import EmailResumeLink from "@/components/EmailResumeLink";
+import { roleResumeName } from "@/lib/roleResume";
+import type { Role } from "@/lib/recruiter";
 
 /**
  * The resume on the page, rather than a link to it.
@@ -16,11 +18,14 @@ export default function ResumePreview({
   downloadLabel,
   pageLabel,
   emailLabel,
+  role = null,
 }: {
   children: React.ReactNode;
   downloadLabel: string;
   pageLabel: string;
   emailLabel: string;
+  /** the role being viewed: its own PDF when one was uploaded, else the main one */
+  role?: Role | null;
 }) {
   return (
     <div>
@@ -37,8 +42,8 @@ export default function ResumePreview({
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-body text-sm">
         <a
-          href="/resume"
-          download="Rishika_Mamidibathula_Resume.pdf"
+          href={role ? `/resume?role=${role}` : "/resume"}
+          download={role ? roleResumeName(role) : "Rishika_Mamidibathula_Resume.pdf"}
           style={{ backgroundColor: "#d3d1f5" }}
           className="rounded-full px-4 py-1.5 font-semibold text-ink ring-1 ring-white/70 transition hover:brightness-[0.97]"
         >

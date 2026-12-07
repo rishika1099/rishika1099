@@ -20,6 +20,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { blobsEnabled } from "@/lib/blobs";
 import { readFileKind } from "@/lib/files";
+import { roleResumeKind, roleResumeName } from "@/lib/roleResume";
 import { getResumeTex } from "@/lib/resumeSource";
 import { parseResumeTex } from "@/lib/resumeTex";
 import { flattenResume, tailorTo, MAX_JD, type TailoredEntry } from "@/lib/tailor";
@@ -155,9 +156,14 @@ async function choosePicks(role: Role | null, posting: string): Promise<{
   };
 }
 
-async function resumePdf(): Promise<{ filename: string; content: string } | null> {
+async function resumePdf(role: Role | null): Promise<{ filename: string; content: string } | null> {
   const filename = "Rishika_Mamidibathula_Resume.pdf";
   try {
+    // the role's own résumé when one was uploaded for it, else the main one
+    if (role) {
+      const own = await readFileKind(roleResumeKind(role));
+      if (own) return { filename: roleResumeName(role), content: own.buf.toString("base64") };
+    }
     const f = await readFileKind("resume");
     if (f) return { filename, content: f.buf.toString("base64") };
     const res = await fetch(new URL("/Rishika_Resume.pdf", SITE_URL));
@@ -265,7 +271,7 @@ export async function sendResume(req: {
   const [copy, { picks, basis }, pdf, her] = await Promise.all([
     getCopy(),
     choosePicks(req.role, req.posting),
-    resumePdf(),
+    resumePdf(req.role),
     herAddress(),
   ]);
   const t = (k: string) => plain(copy[k], 2000);

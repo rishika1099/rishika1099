@@ -93,6 +93,7 @@ export default async function Recruiter({
         downloadLabel={t("recruiter.resume.download")}
         pageLabel={t("recruiter.resume.page")}
         emailLabel={t("recruiter.email.link")}
+        role={role}
       >
         <ResumeSheet sections={sections} />
       </ResumePreview>

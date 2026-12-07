@@ -105,7 +105,7 @@ export const timeline: Entry[] = [
   {
     icon: "💊",
     when: "Jan – Jul 2023",
-    title: "Technical Analyst Intern",
+    title: "Data Science Intern",
     section: "work",
     place: "Novartis, Hyderabad",
     note: "Built NLP and time-series workflows supporting clinical-trial analysis and sustainability goals.",
@@ -276,7 +276,7 @@ export const education: Entry[] = [
     when: "2025 – present",
     title: "M.S. in Data Science",
     place: "Columbia University, New York",
-    note: "GPA 3.87, focus on machine learning, LLM systems, and causal inference.",
+    note: "GPA 3.88, focus on machine learning, LLM systems, and causal inference.",
     details: [
       "**Coursework:** Applied Deep Learning, LLM-based Generative AI Systems, Causal Inference, High Performance Machine Learning, Machine Learning, Statistical Inference and Modelling, Exploratory Data Analysis and Visualization, and Agentic AI.",
       "Research assistant on two LLM projects: clinical phenotyping and human-rights evaluation.",
