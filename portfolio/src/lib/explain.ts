@@ -51,8 +51,29 @@ export interface Fillable {
 const FILLER =
   /\b(enhanc\w*|empower\w*|leverag\w*|seamless\w*|robust solution|cutting.?edge|state.of.the.art|revolutioni\w*|showcas\w*)\b/i;
 
-function offences(name: string, text: string): string[] {
+// Claims of a result. "Continuing with detail it already implies" let the model
+// add outcomes nobody measured: Secure Context "demonstrates effective privacy
+// measures", Doppelganger's bandit "improves drafting accuracy" (its benchmark
+// is 20 synthetic emails). A rewrite may only claim an outcome its source does.
+const CLAIM =
+  /\b(effective\w*|improv\w*|ensur\w*|guarantee\w*|proven|prov(es|ed) to|demonstrat\w* (that|its|strong|high|effective)|significant\w*|outperform\w*|state-of-the-art|accura\w*|reliabl\w*|protect\w*)\b/gi;
+
+function newClaims(text: string, source: string): string[] {
+  const src = source.toLowerCase();
+  const found = new Set<string>();
+  for (const m of text.matchAll(CLAIM)) {
+    const word = m[0].toLowerCase();
+    const stem = word.slice(0, Math.max(5, Math.min(word.length, 7)));
+    if (!src.includes(stem)) found.add(m[0]);
+  }
+  return [...found];
+}
+
+function offences(name: string, text: string, source = ""): string[] {
   const bad: string[] = [];
+  for (const claim of newClaims(text, source)) {
+    bad.push(`claims a result the original never states ("${claim}"); describe what it does, not how well`);
+  }
   // "Folio: Clinical Multimodal RAG is a..." spends a fifth of the card
   // repeating the heading printed directly above it
   const head = name.split(/[:\u2013\u2014-]/)[0].trim().toLowerCase();
@@ -127,7 +148,8 @@ async function fillAll(
               `Write exactly two full sentences for each. The first says what the thing is and what it is built with. The second says what it does, measures, or found. Each sentence must be ${words.min} to ${words.max} words: not fewer, not more. They sit in a row of equal-height cards, so an uneven one leaves its card visibly empty.`,
               "Expand a short one with real detail from its readme, tags and areas. Condense a long one by keeping what is most concrete, the numbers and the named methods first, and dropping the rest: never truncate it mid-thought, and never lose the thing the project actually is.",
               "Reach that length with real detail drawn from the project's own readme, tags, areas and domains. Never pad with filler, restatement, or adjectives, and never invent a fact that is not in the material you were given. If a project genuinely has too little material, write one honest sentence rather than making a second one up.",
-              "Keep every fact truthful. Do not use em dashes or en dashes. Never reach the length with consultant filler: no \"enhancing\", \"empowering\", \"leveraging\", \"seamless\", \"robust solution\", or a closing clause about the value it delivers.",
+              "Keep every fact truthful. Never claim an outcome (that it is effective, improves accuracy, ensures or guarantees anything, outperforms something) unless the original description states that result: say what the project does and how it was evaluated, not how well it worked.",
+              "Do not use em dashes or en dashes. Never reach the length with consultant filler: no \"enhancing\", \"empowering\", \"leveraging\", \"seamless\", \"robust solution\", or a closing clause about the value it delivers.",
               "These describe one person's own projects on her portfolio. Write in the third person about the work itself: never \"the team\", \"we\", or \"I\", and never address the reader as \"you\" or \"your\".",
               SHAPE,
             ].join(" "),
@@ -217,7 +239,7 @@ async function fillAll(
   // Third pass: whatever broke a rule that can be checked, re-asked with the
   // rule it broke quoted back at it. Only the offenders, and only once.
   const bad = items
-    .map((x) => ({ x, why: out[x.name] ? offences(x.name, out[x.name]) : [] }))
+    .map((x) => ({ x, why: out[x.name] ? offences(x.name, out[x.name], x.blurb) : [] }))
     .filter((r) => r.why.length);
   if (bad.length) {
     try {
@@ -231,6 +253,7 @@ async function fillAll(
             content: [
               "Each of these descriptions broke a rule, named against it. Rewrite only to fix that, keeping the facts, the voice, and roughly the length.",
               "The name of the thing is already printed directly above the description, so it must never begin by repeating it: open with the noun phrase itself or with what it did.",
+              "Never claim a result the original does not state: drop words like effective, improves, ensures, guarantees, outperforms, and say what it does instead.",
               "Never use consultant filler: no enhancing, empowering, leveraging, seamless, robust solution, cutting-edge, state of the art, showcasing, and no closing clause about the value delivered.",
               SHAPE,
             ].join(" "),
@@ -248,13 +271,18 @@ async function fillAll(
         for (const [k, v] of Object.entries(parsed.rewrites)) {
           const r = bad[Number(k)];
           // only take the retry if it actually fixed what it was asked to fix
-          if (r && typeof v === "string" && v.length <= ceiling && !offences(r.x.name, v).length) {
+          if (r && typeof v === "string" && v.length <= ceiling && !offences(r.x.name, v, r.x.blurb).length) {
             out[r.x.name] = v;
           }
         }
       }
     } catch {
       // the text is still true and the right length, just less tidy
+    }
+    // An unmeasured result is not a tidiness problem: if the retry still
+    // claims one, show the original description instead of the rewrite.
+    for (const r of bad) {
+      if (out[r.x.name] && newClaims(out[r.x.name], r.x.blurb).length) out[r.x.name] = r.x.blurb;
     }
   }
 

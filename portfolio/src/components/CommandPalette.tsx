@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
-import { projects } from "@/data/projects";
+import { byFeaturedOrder, projects } from "@/data/projects";
 
 interface Item {
   label: string;
@@ -29,7 +29,7 @@ const PAGES: Item[] = [
 
 // Only the flagships. The Work tab lists all 45 projects (curated plus every
 // repo pulled from GitHub); putting them all here would bury the pages.
-const PROJECT_ITEMS: Item[] = projects
+const PROJECT_ITEMS: Item[] = byFeaturedOrder(projects)
   .filter((p) => p.featured)
   .map((p) => ({
     label: p.name,

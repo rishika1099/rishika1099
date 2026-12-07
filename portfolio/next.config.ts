@@ -40,14 +40,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/photos/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
-      // Paintings, illustrations, poem art and the PDF reader were served with
-      // max-age=0, so every visit asked again before using its copy. Keep them
-      // for a day, then refresh quietly in the background (names aren't
-      // hashed, so a replaced file still shows up within a day).
-      ...["/art/:path*", "/illustrations/:path*", "/poem-art/:path*", "/pdfjs/:path*"].map((source) => ({
-        source,
-        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
-      })),
     ];
   },
 };

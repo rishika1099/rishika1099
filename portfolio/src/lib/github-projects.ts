@@ -1,4 +1,4 @@
-import { projects as curated, type Category, type Domain, type Project } from "@/data/projects";
+import { byFeaturedOrder, projects as curated, type Category, type Domain, type Project } from "@/data/projects";
 import { readProjectOverrides, repoSlug } from "@/lib/projectOverrides";
 
 const GH_USER = "rishika1099";
@@ -327,8 +327,10 @@ export async function getAllProjects(): Promise<Project[]> {
     used.add(p.emoji);
   }
 
-  return [
-    ...mergedCurated.map((p) => ({ ...p, curated: true })),
-    ...extra.map((p) => ({ ...p, curated: false })),
-  ].map(applyOverride);
+  return byFeaturedOrder(
+    [
+      ...mergedCurated.map((p) => ({ ...p, curated: true })),
+      ...extra.map((p) => ({ ...p, curated: false })),
+    ].map(applyOverride),
+  );
 }
