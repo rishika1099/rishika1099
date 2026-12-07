@@ -118,3 +118,13 @@ body #content [data-mood-label],
 body[data-whimsy] #content [data-mood-label] { color:#17212b; text-shadow:none; }
 /* Selected pale mood filters also need dark ink in the night poems room. */
 body #content button.bg-cream { color:#263342; }
+
+/* A brief, non-blocking shimmer grows from the name as palettes change. */
+.whimsy-magic { position:fixed; inset:0; z-index:150; pointer-events:none; overflow:hidden; }
+.whimsy-wash { position:absolute; inset:0; background:radial-gradient(ellipse at var(--magic-x) var(--magic-y),#f7dfab70, #cbb5f12b 40%,transparent 75%); animation:whimsy-wash .9s ease-out both; }
+.whimsy-magic i { position:absolute; left:var(--magic-x); top:var(--magic-y); width:9px; height:9px; background:#fff1bd; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation:whimsy-spark .75s ease-out both; }
+.whimsy-magic i:nth-child(3n) { width:6px; height:6px; background:#dfccff; }
+.whimsy-switching :is(.soft-card, nav, footer, #content input, #content textarea) { transition:background-color .65s ease,color .65s ease,border-color .65s ease; }
+@keyframes whimsy-wash { 0%{opacity:0;} 25%{opacity:1;} 100%{opacity:0;} }
+@keyframes whimsy-spark { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2);} 18%{opacity:1;} 100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.25) rotate(80deg);} }
+@media(prefers-reduced-motion:reduce) { .whimsy-magic{display:none;} .whimsy-switching :is(.soft-card,nav,footer,#content input,#content textarea){transition:none;} }

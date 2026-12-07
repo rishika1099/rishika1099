@@ -183,7 +183,7 @@ export function createLiquidSky(canvas: HTMLCanvasElement, painting: {slug: stri
   const lost=()=>{cancelAnimationFrame(frame);frame=0;ready=false;canvas.style.opacity="0";};
   canvas.addEventListener("webglcontextlost",lost);
   if(painting.originalImage)originalImage.src=painting.originalImage;
-  image.src=painting.originalImage ? painting.desktopImage! : innerWidth<768 ? `/art/${painting.slug}-mobile.webp` : painting.desktopImage ?? `/art/${painting.slug}.webp`;
+  image.src=painting.originalImage ? painting.desktopImage! : painting.desktopImage ?? (innerWidth<768 ? `/art/${painting.slug}-mobile.webp` : `/art/${painting.slug}.webp`);
   window.addEventListener("resize",resize);
   window.addEventListener("pointermove",move,{passive:true});
   window.addEventListener("pointerdown",down,{passive:true});

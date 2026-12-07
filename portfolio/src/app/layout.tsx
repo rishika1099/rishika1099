@@ -23,6 +23,7 @@ import { Suspense } from "react";
 import MotionProvider from "@/components/MotionProvider";
 import VisitPing from "@/components/VisitPing";
 import Metrics from "@/components/Metrics";
+import { paintingPreloadScript } from "@/lib/paintingPreload";
 
 const cattalague = localFont({
   src: "./fonts/Cattalague.ttf",
@@ -143,6 +144,10 @@ export default async function RootLayout({
       className={`${nunito.variable} ${caveat.variable} ${cormorant.variable} ${cattalague.variable} ${halimun.variable} ${playfair.variable} ${dancing.variable} ${pacifico.variable} ${quicksand.variable} ${spaceMono.variable}`}
     >
       <body className="antialiased">
+        <script
+          // Request only this route's saved painting before React hydration.
+          dangerouslySetInnerHTML={{ __html: paintingPreloadScript }}
+        />
         <script
           type="application/ld+json"
           // Person structured data so search engines understand who this is

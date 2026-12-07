@@ -8,6 +8,7 @@
 // with no rebuild.
 
 import fs from "node:fs";
+import { cache } from "react";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
 import { copyDefaults, type CopyMap } from "@/data/copy";
@@ -68,7 +69,9 @@ function effectiveDefault(id: string, baseline: CopyMap): string {
 }
 
 /** id -> current text (override, else baseline, else the repo default). */
-export async function getCopy(): Promise<CopyMap> {
+// Share one read across layout, page, footer and guide during this render.
+// React resets this cache between requests, so editor updates stay immediate.
+export const getCopy = cache(async (): Promise<CopyMap> => {
   const [overrides, baseline] = await Promise.all([readOverrides(), readBaseline()]);
   const out: CopyMap = {};
   for (const [id] of Object.entries(copyDefaults)) {
@@ -76,7 +79,7 @@ export async function getCopy(): Promise<CopyMap> {
     out[id] = typeof o === "string" && o.trim() ? o : effectiveDefault(id, baseline);
   }
   return out;
-}
+});
 
 /** True when a pinned baseline exists (so "revert" returns to your edits). */
 export async function hasBaseline(): Promise<boolean> {

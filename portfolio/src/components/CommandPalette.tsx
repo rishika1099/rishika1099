@@ -40,9 +40,9 @@ const PROJECT_ITEMS: Item[] = projects
 
 const ALL = [...PAGES, ...PROJECT_ITEMS];
 
-export default function CommandPalette() {
+export default function CommandPalette({ initiallyOpen = false, onReady }: { initiallyOpen?: boolean; onReady?: () => void }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,6 +78,8 @@ export default function CommandPalette() {
       window.removeEventListener("open-command-palette", onOpen);
     };
   }, []);
+
+  useEffect(() => { onReady?.(); }, [onReady]);
 
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 20);

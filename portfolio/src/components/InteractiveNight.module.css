@@ -1,6 +1,7 @@
 .backdrop { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
 .paint, .fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.paint { opacity: 0; }
+.paint { opacity: 0; transition: opacity .35s ease; }
+@media (prefers-reduced-motion: reduce) { .paint { transition: none; } }
 .fallback { object-fit: cover; filter: brightness(.7); }
 
 .original { object-fit:contain; }

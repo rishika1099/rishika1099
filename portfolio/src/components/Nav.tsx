@@ -32,7 +32,7 @@ function pillTint(path: string): string {
 
 export default function Nav() {
   const pathname = usePathname();
-  const { enabled, toggle } = useWhimsy();
+  const { enabled, toggle, prepare } = useWhimsy();
   const t = useFeatureCopy();
   const [open, setOpen] = useState(false);
 
@@ -43,7 +43,7 @@ export default function Nav() {
     <header className="sticky top-0 z-50">
       <nav className="mx-auto mt-3 flex max-w-5xl items-center justify-between rounded-full px-4 py-2 soft-card sm:px-6">
         <div className="flex shrink-0 items-center gap-1">
-        <button type="button" className="name-toggle flex items-center" aria-pressed={enabled} onClick={toggle} aria-label={t("home.whimsy.nameLabel")}>
+        <button type="button" className="name-toggle flex items-center" aria-pressed={enabled} onClick={toggle} onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} aria-label={t("home.whimsy.nameLabel")}>
           <Image
             src="/rishika-logo.png"
             alt="rishika"
