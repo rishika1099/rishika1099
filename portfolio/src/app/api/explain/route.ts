@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { explainAbout, explainProjects, type Level } from "@/lib/explain";
 
+// The same answer for every visitor, so Netlify keeps it under the pages tag:
+// fresh for a minute, refreshed in the background after, and purged by any
+// admin save (lib/adminAuth.ts). Only successes are cached.
+const CDN = {
+  "Netlify-CDN-Cache-Control": "public, max-age=60, stale-while-revalidate=604800, durable",
+  "Netlify-Cache-Tag": "pages",
+};
+
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
@@ -18,7 +26,7 @@ export async function GET(request: Request) {
       of === "about"
         ? await explainAbout(level as Level)
         : await explainProjects(level as Level);
-    return NextResponse.json({ level, blurbs });
+    return NextResponse.json({ level, blurbs }, { headers: CDN });
   } catch (err) {
     console.error("explain failed", err);
     return NextResponse.json({ error: "explain-failed" }, { status: 500 });
