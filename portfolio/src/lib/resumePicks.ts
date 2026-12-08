@@ -11,7 +11,7 @@
 // is dropped. Chosen once per role, since the roles are fixed, and chosen again
 // only when the resume or the role changes.
 
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { getResumeTex } from "@/lib/resumeSource";
 import { parseResumeTex } from "@/lib/resumeTex";
 import { flattenResume, type TailoredEntry } from "@/lib/tailor";
@@ -61,7 +61,7 @@ export async function resumeForRole(role: Role): Promise<TailoredEntry[]> {
     }
   }
 
-  const openai = new OpenAI();
+  const openai = ai();
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,

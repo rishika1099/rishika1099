@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
 import { listPhotos, removePhoto, setCaption, setFrame, writePhoto, type PhotoFrame } from "@/lib/photos";
 
@@ -19,7 +19,7 @@ function guard(request: Request): NextResponse | null {
 async function autoCaption(dataUrl: string): Promise<string> {
   if (!process.env.OPENAI_API_KEY) return "";
   try {
-    const openai = new OpenAI();
+    const openai = ai();
     const res = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.6,

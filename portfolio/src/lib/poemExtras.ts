@@ -6,7 +6,7 @@
 // background after the save has answered. Neither is ever redone once it
 // exists; the art manager in the atelier is where art is changed.
 
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { MOODS } from "@/lib/moods";
 import { getPoem, readMoods, savePoem, setMood } from "@/lib/poems-store";
 import { generateFirstArt, hasActiveArt } from "@/lib/poemArtStore";
@@ -17,7 +17,7 @@ export async function tagMood(slug: string): Promise<void> {
   const poem = await getPoem(slug);
   if (!poem || !process.env.OPENAI_API_KEY) return;
   const body = poem.rich ? richToText(poem.content) : poem.content;
-  const res = await new OpenAI().chat.completions.create({
+  const res = await ai().chat.completions.create({
     model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
     temperature: 0,
     response_format: { type: "json_object" },
@@ -86,7 +86,7 @@ export async function writeOneLiner(slug: string, replace = false): Promise<stri
   if (!poem || (poem.excerpt.trim() && !replace) || !process.env.OPENAI_API_KEY) return null;
   const body = (poem.rich ? richToText(poem.content) : poem.content).trim();
   const ask = async (extra: string) => {
-    const res = await new OpenAI().chat.completions.create({
+    const res = await ai().chat.completions.create({
       model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
       temperature: 0.6,
       max_tokens: 60,

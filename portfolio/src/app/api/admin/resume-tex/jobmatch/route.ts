@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ai, aiConfigured } from "@/lib/ai";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
 
 export const runtime = "nodejs";
@@ -60,8 +61,7 @@ Reply with ONLY JSON: {"letter": "the letter, with \\n\\n between paragraphs"}`;
 export async function POST(request: Request) {
   if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
   if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return NextResponse.json({ error: "no provider key configured" }, { status: 503 });
+  if (!aiConfigured()) return NextResponse.json({ error: "no provider key configured" }, { status: 503 });
   try {
     const { tex, jd, mode } = (await request.json()) as { tex?: string; jd?: string; mode?: string };
     if (!tex?.trim() || !jd?.trim()) {
@@ -73,26 +73,25 @@ export async function POST(request: Request) {
     const cover = mode === "cover";
     const tailor = mode === "tailor";
 
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: cover ? 0.7 : tailor ? 0.4 : 0.3,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: cover ? COVER_SYSTEM : tailor ? TAILOR_SYSTEM : MATCH_SYSTEM },
-          {
-            role: "user",
-            content: `JOB DESCRIPTION:\n${jd}\n\nRESUME (LaTeX source, judge the content):\n${tex}`,
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(50000),
-    });
-    if (!res.ok) return NextResponse.json({ error: "the reviewer didn't answer, try again?" }, { status: 502 });
-    const d = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const raw = d.choices?.[0]?.message?.content ?? "{}";
+    // Gemini on the HPML credit, with OpenAI behind it (lib/ai.ts)
+    let raw: string;
+    try {
+      const res = await ai().chat.completions.create({
+      model: "gpt-4o",
+      temperature: cover ? 0.7 : tailor ? 0.4 : 0.3,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: cover ? COVER_SYSTEM : tailor ? TAILOR_SYSTEM : MATCH_SYSTEM },
+        {
+          role: "user",
+          content: `JOB DESCRIPTION:\n${jd}\n\nRESUME (LaTeX source, judge the content):\n${tex}`,
+        },
+      ],
+      });
+      raw = res.choices[0]?.message?.content ?? "{}";
+    } catch {
+      return NextResponse.json({ error: "the reviewer didn't answer, try again?" }, { status: 502 });
+    }
 
     if (cover) {
       const j = JSON.parse(raw) as { letter?: string };

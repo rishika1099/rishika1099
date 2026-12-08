@@ -11,7 +11,7 @@
 // returning them by index. Anything it returns that is not an index we
 // recognise is dropped, so it cannot write a job she never had.
 
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { searchProjects, type SearchHit } from "@/lib/search";
 import { categorizeAll, getAllProjects } from "@/lib/github-projects";
 import { richToText } from "@/lib/richHtml";
@@ -193,7 +193,7 @@ export async function tailorTo(jd: string): Promise<Tailored> {
     return { summary: "", entries: [], skills: [], gaps: [], projects: [], angles: {} };
   }
 
-  const openai = new OpenAI();
+  const openai = ai();
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,

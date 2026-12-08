@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { richToText } from "@/lib/richHtml";
 import { getAllProjects, reposAreComplete } from "@/lib/github-projects";
 import { getAboutEntries } from "@/lib/aboutData";
@@ -112,7 +112,7 @@ async function fillAll(
   for (const x of all) if (cached[x.name]?.src === sourceOf(x)) done[x.name] = cached[x.name].text;
   if (!items.length) return done;
 
-  const openai = new OpenAI();
+  const openai = ai();
   // One request for all of them came back with 73 of 98: the model quietly drops
   // items long before it refuses, and every dropped project fell back to its
   // original one-line blurb, which is most of the empty space that was left.

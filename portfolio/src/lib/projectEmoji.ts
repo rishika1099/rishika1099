@@ -6,11 +6,9 @@
 // the whole description picks the thing the project is about (a camera for a
 // film tool) in a way a list of stems cannot.
 //
-// The bulk of the picks were made once, locally, by Gemini on her HPML credit
-// (EMOJI_VERTEX_PROJECT, signed in with gcloud) and committed as
-// src/data/projectEmoji.json, which is read first. The site itself only asks
-// about a repo that arrived after that, through its own OpenAI key: calling
-// Vertex from Netlify would need a service-account key stored there.
+// The picks for every repo there was at the time were made once, by Gemini on
+// her HPML credit, and committed as src/data/projectEmoji.json, which is read
+// first. A repo that arrives later is asked about the same way (lib/ai.ts).
 //
 // A pick is keyed to the repo's name and description, so a repo is only asked
 // about again when those change. The page never waits for one: a repo without
@@ -19,8 +17,7 @@
 // Hand-set emojis (the curated projects, and any she sets in the edit room)
 // are never touched: they are passed in as taken, so a pick never copies one.
 
-import { execFileSync } from "node:child_process";
-import OpenAI from "openai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { after } from "next/server";
 import committed from "@/data/projectEmoji.json";
 import { readStore, srcHash, writeStore, type Cached } from "@/lib/genCache";
@@ -63,40 +60,10 @@ const SYSTEM = [
   'Return JSON of the exact shape {"picks": {"0": "🎬", "1": "⚖️"}}, one entry per project id. Each value is a single emoji and nothing else.',
 ].join(" ");
 
-const vertexProject = () => process.env.EMOJI_VERTEX_PROJECT;
-
-/** One JSON answer: Gemini on Vertex when a project is named, else OpenAI. */
+/** One JSON answer, from Gemini on the HPML credit with OpenAI behind it (lib/ai.ts). */
 async function ask(user: string): Promise<string> {
-  const project = vertexProject();
-  if (project) {
-    const token = execFileSync("gcloud", ["auth", "application-default", "print-access-token"])
-      .toString()
-      .trim();
-    const model = process.env.EMOJI_VERTEX_MODEL || "gemini-4-argon";
-    const res = await fetch(
-      `https://aiplatform.googleapis.com/v1/projects/${project}/locations/global/publishers/google/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "x-goog-user-project": project,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
-        }),
-      },
-    );
-    if (!res.ok) throw new Error(`vertex ${res.status}`);
-    const d = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-    };
-    const parts = d.candidates?.[0]?.content?.parts ?? [];
-    return parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("") || "{}";
-  }
-  const res = await new OpenAI().chat.completions.create({
+  const res = await ai().chat.completions.create({
+    // the larger model where it is free to answer, the fast one when it is busy
     model: "gpt-4o",
     temperature: 0.3,
     response_format: { type: "json_object" },
@@ -117,7 +84,7 @@ let running: Promise<void> | null = null;
  */
 export function pickEmojisLater(missing: EmojiAsk[], taken: string[]) {
   if (!missing.length || running) return;
-  if (!process.env.OPENAI_API_KEY && !vertexProject()) return;
+  if (!aiConfigured()) return;
   try {
     after(() => {
       running ??= pick(missing, taken).finally(() => {

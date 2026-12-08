@@ -8,7 +8,7 @@
 //
 // It is a fallback, not a replacement. An uploaded screenshot always wins.
 
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { getAllProjects } from "@/lib/github-projects";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { putStore, readStore, srcHash } from "@/lib/genCache";
@@ -62,7 +62,7 @@ export async function buildPipeline(slug: string): Promise<Pipeline | null> {
   if (!readme.trim()) return null;
   if (!process.env.OPENAI_API_KEY) return null;
 
-  const openai = new OpenAI();
+  const openai = ai();
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,

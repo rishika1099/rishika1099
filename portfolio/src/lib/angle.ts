@@ -12,7 +12,7 @@
 // human rights data", never "healthcare research". The point is to surface a
 // real overlap the reader would otherwise miss, not to manufacture one.
 
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import type { Entry } from "@/data/about";
 import { richToText } from "@/lib/richHtml";
 import { putStore, readStore, srcHash } from "@/lib/genCache";
@@ -61,7 +61,7 @@ export async function angleEntries(
     }
   }
 
-  const openai = new OpenAI();
+  const openai = ai();
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.3,

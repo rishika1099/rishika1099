@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import OpenAI from "openai";
+import { ai, embedEpoch } from "@/lib/ai";
+type AI = ReturnType<typeof ai>;
 import { buildKnowledge, type Chunk } from "@/lib/knowledge";
 
 export interface Source {
@@ -38,14 +39,15 @@ function dot(a: number[], b: number[]): number {
 // Embed the knowledge base once per server instance; re-embed if it changes.
 let cache: { key: string; chunks: Chunk[]; vectors: number[][] } | null = null;
 
-async function getCorpus(openai: OpenAI) {
+async function getCorpus(openai: AI) {
   const chunks = await buildKnowledge();
   // Keyed on what the chunks say, not on which ones exist. Keyed by id alone,
   // editing an About card or a project blurb changed nothing the bot could
   // see: the set of ids was identical, so the cached text and vectors were
   // kept and the edit did not reach it until a card was added or renamed.
   const key = createHash("sha1")
-    .update(chunks.map((c) => `${c.id}\u0000${c.title}\u0000${c.text}`).join("|"))
+    // and on which provider made the vectors, since the two do not compare
+    .update(embedEpoch() + chunks.map((c) => `${c.id}\u0000${c.title}\u0000${c.text}`).join("|"))
     .digest("hex");
   if (!cache || cache.key !== key) {
     const emb = await openai.embeddings.create({
@@ -128,7 +130,7 @@ function withTermStatus(text: string, now = new Date()): string {
 }
 
 // Retrieve the top-k chunks for a question and build the prompt context + sources.
-async function retrieve(openai: OpenAI, question: string, k: number, history: Turn[] = []) {
+async function retrieve(openai: AI, question: string, k: number, history: Turn[] = []) {
   const { chunks, vectors } = await getCorpus(openai);
   const q = await openai.embeddings.create({
     model: "text-embedding-3-small",
@@ -153,7 +155,7 @@ async function retrieve(openai: OpenAI, question: string, k: number, history: Tu
 // Suggest a few natural next questions a visitor might ask, grounded in the
 // retrieved context and the answer just given.
 async function suggestFollowups(
-  openai: OpenAI,
+  openai: AI,
   question: string,
   answer: string,
   context: string,
@@ -197,7 +199,7 @@ export async function* answerStream(
   history: Turn[] = [],
   k = 5,
 ): AsyncGenerator<StreamEvent> {
-  const openai = new OpenAI();
+  const openai = ai();
   const { context, sources } = await retrieve(openai, question, k, history);
   yield { type: "sources", sources };
 
@@ -231,7 +233,7 @@ export async function answerQuestion(
   history: Turn[] = [],
   k = 5,
 ): Promise<Answer> {
-  const openai = new OpenAI();
+  const openai = ai();
   const { context, sources } = await retrieve(openai, question, k, history);
   const completion = await openai.chat.completions.create({
     model: "gpt-4o-mini",

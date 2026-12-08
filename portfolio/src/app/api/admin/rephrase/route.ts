@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { ai, geminiOn } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -78,6 +79,26 @@ async function askAnthropic(prompt: string): Promise<Suggestion[]> {
 }
 
 async function askGemini(prompt: string): Promise<Suggestion[]> {
+  // Gemini on the HPML credit when the site is signed in to it. ai() would
+  // quietly answer from OpenAI if Gemini failed, which here would show the
+  // same suggestion twice under two names, so only a Gemini answer counts.
+  if (geminiOn()) {
+    try {
+      const res = await ai().chat.completions.create({
+        model: "gpt-4o-mini",
+        temperature: 0.7,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: prompt },
+        ],
+      });
+      if (!res.model.startsWith("gemini")) return [];
+      return parseAlternatives(res.choices[0]?.message?.content ?? "").map((text) => ({ provider: "gemini", text }));
+    } catch {
+      return [];
+    }
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return [];
   const res = await fetch(

@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import OpenAI from "openai";
+import { ai } from "@/lib/ai";
 import { blobsEnabled, store } from "@/lib/blobs";
 
 export const GUESTBOOK_MOODS = ["sweet", "excited", "curious", "funny", "kind", "proud"] as const;
@@ -60,7 +60,7 @@ async function writeAll(list: GuestEntry[]): Promise<void> {
 async function classifyMood(message: string): Promise<GuestMood | undefined> {
   if (!process.env.OPENAI_API_KEY) return undefined;
   try {
-    const res = await new OpenAI().chat.completions.create({
+    const res = await ai().chat.completions.create({
       model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
       temperature: 0,
       response_format: { type: "json_object" },

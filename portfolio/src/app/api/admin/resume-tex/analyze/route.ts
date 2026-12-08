@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ai, aiConfigured } from "@/lib/ai";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
 
 export const runtime = "nodejs";
@@ -31,31 +32,29 @@ Be specific: quote the resume's own phrases in "where", and make every "fix" act
 export async function POST(request: Request) {
   if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
   if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  const key = process.env.OPENAI_API_KEY;
-  if (!key) return NextResponse.json({ error: "no provider key configured" }, { status: 503 });
+  if (!aiConfigured()) return NextResponse.json({ error: "no provider key configured" }, { status: 503 });
   try {
     const { tex, role } = (await request.json()) as { tex?: string; role?: string };
     if (!tex?.trim()) return NextResponse.json({ error: "tex is required" }, { status: 400 });
     if (tex.length > 60_000) return NextResponse.json({ error: "resume too large" }, { status: 400 });
 
     const target = (role ?? "").trim().slice(0, 120) || "Data Scientist / ML Engineer roles";
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "gpt-4o",
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: SYSTEM },
-          { role: "user", content: `Target: ${target}\n\nResume (LaTeX source):\n\n${tex}` },
-        ],
-      }),
-      signal: AbortSignal.timeout(45000),
-    });
-    if (!res.ok) return NextResponse.json({ error: "the reviewer didn't answer, try again?" }, { status: 502 });
-    const d = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    const raw = d.choices?.[0]?.message?.content ?? "";
+    // Gemini on the HPML credit, with OpenAI behind it (lib/ai.ts)
+    let raw: string;
+    try {
+      const res = await ai().chat.completions.create({
+      model: "gpt-4o",
+      temperature: 0.4,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user", content: `Target: ${target}\n\nResume (LaTeX source):\n\n${tex}` },
+      ],
+      });
+      raw = res.choices[0]?.message?.content ?? "";
+    } catch {
+      return NextResponse.json({ error: "the reviewer didn't answer, try again?" }, { status: 502 });
+    }
     const j = JSON.parse(raw) as Partial<ResumeAnalysis> & { quick_wins?: string[] };
     const analysis: ResumeAnalysis = {
       verdict: typeof j.verdict === "string" ? j.verdict : "analysis came back empty, try again?",
