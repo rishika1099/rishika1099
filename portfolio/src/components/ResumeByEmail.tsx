@@ -121,7 +121,7 @@ export default function ResumeByEmail({
           type="submit"
           disabled={state === "sending"}
           style={{ backgroundColor: "#c2c0ef" }}
-          className="rounded-full px-5 py-2.5 font-body text-sm font-semibold text-ink ring-1 ring-white/70 transition hover:brightness-[0.97] disabled:opacity-60"
+          className="paint-button rounded-full px-5 py-2.5 font-body text-sm font-semibold text-ink transition hover:brightness-[0.97] disabled:opacity-60"
         >
           {state === "sending" ? copy.sending : copy.send}
         </button>

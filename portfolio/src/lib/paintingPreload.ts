@@ -2,7 +2,7 @@ import { paintingForPath } from "./whimsy";
 import { paintingAssets } from "./paintingAssets";
 
 // Most-specific routes first so articles and the writing hub keep distinct art.
-const routes = ["/blog/technical", "/blog/poems", "/blog/photography", "/about", "/work", "/contact", "/blog", "/"];
+const routes = ["/blog/technical", "/blog/poems", "/blog/photography", "/about", "/work", "/recruiter", "/contact", "/blog", "/"];
 const entries = routes.map(path => ({ path, ...paintingAssets(paintingForPath(path)!) }));
 
 // Runs before hydration on direct visits. It uses the same sources and media

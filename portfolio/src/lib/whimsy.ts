@@ -20,7 +20,8 @@ export function paintingForPath(path: string): Painting | null {
   if (path.split('/').includes('edit')) return null;
   if (path === '/') return paintings['starry-night'];
   if (path === '/about') return paintings['monet-about'];
-  if (path === '/work') return paintings['monet-work'];
+  // the recruiter page is the work page for one reader, so it shares its art
+  if (path === '/work' || path === '/recruiter') return paintings['monet-work'];
   if (path.startsWith('/blog/poems')) return paintings['monet-poems'];
   if (path.startsWith('/blog/photography')) return paintings['monet-photos'];
   if (path.startsWith('/blog/technical')) return paintings['monet-technical'];

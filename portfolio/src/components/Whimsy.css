@@ -128,3 +128,11 @@ body #content button.bg-cream { color:#263342; }
 @keyframes whimsy-wash { 0%{opacity:0;} 25%{opacity:1;} 100%{opacity:0;} }
 @keyframes whimsy-spark { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2);} 18%{opacity:1;} 100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.25) rotate(80deg);} }
 @media(prefers-reduced-motion:reduce) { .whimsy-magic{display:none;} .whimsy-switching :is(.soft-card,nav,footer,#content input,#content textarea){transition:none;} }
+
+/* The recruiter page's periwinkle pills and buttons carry their colour inline,
+   so the painting's own button colours have to win over it here. */
+body[data-whimsy] #content .recruiter-chip { background-color:var(--paint-field) !important; color:var(--paint-muted); box-shadow:inset 0 0 0 1px var(--paint-border); }
+body[data-whimsy] #content .recruiter-chip:hover,
+body[data-whimsy] #content .recruiter-chip[aria-current="page"] { color:var(--paint-text); }
+body[data-whimsy] #content .recruiter-chip[aria-current="page"],
+body[data-whimsy] #content .paint-button { background-color:var(--paint-button) !important; color:var(--paint-text); box-shadow:inset 0 0 0 1px var(--paint-border); }

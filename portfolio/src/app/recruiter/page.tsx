@@ -143,8 +143,8 @@ export default async function Recruiter({
               // in the page's own periwinkle rather than the site's ink: a
               // dark pill on a pale ground read as borrowed from another page
               style={{ backgroundColor: on ? "#c2c0ef" : "rgba(255,255,255,0.62)" }}
-              className={`rounded-full px-3 py-1.5 font-body text-[13px] font-semibold transition ${
-                on ? "text-ink shadow-sm ring-1 ring-white/70" : "text-ink-soft hover:text-ink"
+              className={`recruiter-chip rounded-full px-3 py-1.5 font-body text-[13px] font-semibold transition ${
+                on ? "text-ink shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               {ROLE_SPECS[r].label}

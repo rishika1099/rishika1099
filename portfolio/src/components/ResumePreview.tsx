@@ -36,7 +36,7 @@ export default function ResumePreview({
         tabIndex={0}
         role="region"
         aria-label="résumé"
-        className="resume-scroll max-h-[26rem] overflow-y-auto sm:max-h-[34rem] rounded-3xl bg-white/85 px-6 pb-6 pt-1 shadow-sm ring-1 ring-white/70 outline-none focus-visible:ring-2 focus-visible:ring-[#a9a5e6] sm:px-8"
+        className="resume-scroll max-h-[26rem] overflow-y-auto sm:max-h-[34rem] soft-card rounded-3xl px-6 pb-6 pt-1 outline-none focus-visible:ring-2 focus-visible:ring-[#a9a5e6] sm:px-8"
       >
         <div className="resume-sheet">{children}</div>
       </div>
@@ -45,7 +45,7 @@ export default function ResumePreview({
           href={role ? `/resume?role=${role}` : "/resume"}
           download={role ? roleResumeName(role) : "Rishika_Mamidibathula_Resume.pdf"}
           style={{ backgroundColor: "#d3d1f5" }}
-          className="rounded-full px-4 py-1.5 font-semibold text-ink ring-1 ring-white/70 transition hover:brightness-[0.97]"
+          className="paint-button rounded-full px-4 py-1.5 font-semibold text-ink transition hover:brightness-[0.97]"
         >
           {downloadLabel}
         </a>
