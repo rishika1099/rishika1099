@@ -62,7 +62,7 @@ const SYSTEM = [
 
 /** One JSON answer, from Gemini on the HPML credit with OpenAI behind it (lib/ai.ts). */
 async function ask(user: string): Promise<string> {
-  const res = await ai().chat.completions.create({
+  const res = await ai("emoji").chat.completions.create({
     // the larger model where it is free to answer, the fast one when it is busy
     model: "gpt-4o",
     temperature: 0.3,

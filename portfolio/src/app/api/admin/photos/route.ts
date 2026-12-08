@@ -19,7 +19,7 @@ function guard(request: Request): NextResponse | null {
 async function autoCaption(dataUrl: string): Promise<string> {
   if (!process.env.OPENAI_API_KEY) return "";
   try {
-    const openai = ai();
+    const openai = ai("photos");
     const res = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.6,

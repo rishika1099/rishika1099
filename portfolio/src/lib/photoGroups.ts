@@ -53,7 +53,7 @@ function offence(name: string): string | null {
 async function nameGroup(images: string[], captions: string[], taken: string[], n: number): Promise<string> {
   if (!process.env.OPENAI_API_KEY || (!images.length && !captions.length)) return `group ${n}`;
   const ask = async (extra: string) => {
-    const res = await ai().chat.completions.create({
+    const res = await ai("photos").chat.completions.create({
       model: process.env.OPENAI_VISION_MODEL || "gpt-4o-mini",
       temperature: 0.2,
       max_tokens: 20,

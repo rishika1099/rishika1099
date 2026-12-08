@@ -1,4 +1,4 @@
-import { ai, comparableScore, embedEpoch } from "@/lib/ai";
+import { ai, comparableScore, embedVia, type EmbedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { getAllProjects } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
@@ -39,19 +39,21 @@ function dot(a: number[], b: number[]): number {
 const MIN_SCORE = 0.24;
 
 // Cache project embeddings per server instance, keyed by the project set.
-let cache: { key: string; projects: Project[]; vectors: number[][] } | null = null;
+let cache: { key: string; via: EmbedVia; projects: Project[]; vectors: number[][] } | null = null;
 
 async function ensureCache(openai: AI) {
   const projects = await getAllProjects();
   // which provider made the vectors is part of the key: theirs and ours do not compare
-  const key = `${embedEpoch()}|${projects.map((p) => p.name).join("|")}`;
+  const via = await embedVia("search");
+  const key = `${via}|${projects.map((p) => p.name).join("|")}`;
   if (!cache || cache.key !== key) {
     const readmes = await Promise.all(projects.map((p) => getReadmeSnippet(p.repo)));
     const emb = await openai.embeddings.create({
       model: "text-embedding-3-small",
       input: projects.map((p, i) => projectText(p, readmes[i])),
+      via,
     });
-    cache = { key, projects, vectors: emb.data.map((d) => normalize(d.embedding)) };
+    cache = { key, via, projects, vectors: emb.data.map((d) => normalize(d.embedding)) };
   }
   // The vectors follow the set of names; what a card shows (its emoji, its
   // description) follows the latest list, so a result never wears an old face.
@@ -74,14 +76,14 @@ function toHit(p: Project, score: number): SearchHit {
 }
 
 export async function searchProjects(query: string, topN = 8): Promise<SearchHit[]> {
-  const openai = ai();
-  const { projects, vectors } = await ensureCache(openai);
+  const openai = ai("search");
+  const { projects, vectors, via } = await ensureCache(openai);
 
-  const q = await openai.embeddings.create({ model: "text-embedding-3-small", input: query });
+  const q = await openai.embeddings.create({ model: "text-embedding-3-small", input: query, via });
   const qv = normalize(q.data[0].embedding);
 
   const hits = projects
-    .map((p, i) => ({ p, score: comparableScore(dot(qv, vectors[i])) }))
+    .map((p, i) => ({ p, score: comparableScore(dot(qv, vectors[i]), via) }))
     .filter((r) => r.score >= MIN_SCORE)
     .sort((a, b) => b.score - a.score)
     .slice(0, topN)
@@ -92,13 +94,13 @@ export async function searchProjects(query: string, topN = 8): Promise<SearchHit
 // Projects most similar to a given one (by name), excluding itself. No query
 // embedding needed, it reuses the cached project vectors.
 export async function relatedProjects(name: string, k = 3): Promise<SearchHit[]> {
-  const openai = ai();
-  const { projects, vectors } = await ensureCache(openai);
+  const openai = ai("search");
+  const { projects, vectors, via } = await ensureCache(openai);
   const idx = projects.findIndex((p) => p.name === name);
   if (idx < 0) return [];
   const base = vectors[idx];
   const hits = projects
-    .map((p, i) => ({ p, score: i === idx ? -1 : comparableScore(dot(base, vectors[i])) }))
+    .map((p, i) => ({ p, score: i === idx ? -1 : comparableScore(dot(base, vectors[i]), via) }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, k)
@@ -235,8 +237,8 @@ export function pca2d(vectors: number[][]): [number, number][] {
 // given, its embedding is projected into the same frame as a "you are here"
 // star, with the single nearest project (by cosine) called out.
 export async function projectMap(query?: string): Promise<GalaxyData> {
-  const openai = ai();
-  const { projects, vectors } = await ensureCache(openai);
+  const openai = ai("search");
+  const { projects, vectors, via } = await ensureCache(openai);
   const model = pcaModel(vectors);
   const coords = model.coords;
 
@@ -256,7 +258,7 @@ export async function projectMap(query?: string): Promise<GalaxyData> {
 
   const q = query?.trim();
   if (q && q.length >= 2 && model.place) {
-    const emb = await openai.embeddings.create({ model: "text-embedding-3-small", input: q });
+    const emb = await openai.embeddings.create({ model: "text-embedding-3-small", input: q, via });
     const qv = normalize(emb.data[0].embedding); // PCA ran on normalized vectors
     const [x, y] = model.place(qv);
     // nearest project by cosine, so the callout matches the visual proximity

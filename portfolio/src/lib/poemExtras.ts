@@ -17,7 +17,7 @@ export async function tagMood(slug: string): Promise<void> {
   const poem = await getPoem(slug);
   if (!poem || !process.env.OPENAI_API_KEY) return;
   const body = poem.rich ? richToText(poem.content) : poem.content;
-  const res = await ai().chat.completions.create({
+  const res = await ai("poemText").chat.completions.create({
     model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
     temperature: 0,
     response_format: { type: "json_object" },
@@ -86,7 +86,7 @@ export async function writeOneLiner(slug: string, replace = false): Promise<stri
   if (!poem || (poem.excerpt.trim() && !replace) || !process.env.OPENAI_API_KEY) return null;
   const body = (poem.rich ? richToText(poem.content) : poem.content).trim();
   const ask = async (extra: string) => {
-    const res = await ai().chat.completions.create({
+    const res = await ai("poemText").chat.completions.create({
       model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
       temperature: 0.6,
       max_tokens: 60,

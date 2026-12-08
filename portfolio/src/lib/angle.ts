@@ -61,7 +61,7 @@ export async function angleEntries(
     }
   }
 
-  const openai = ai();
+  const openai = ai("recruiter");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.3,

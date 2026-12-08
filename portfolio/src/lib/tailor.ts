@@ -193,7 +193,7 @@ export async function tailorTo(jd: string): Promise<Tailored> {
     return { summary: "", entries: [], skills: [], gaps: [], projects: [], angles: {} };
   }
 
-  const openai = ai();
+  const openai = ai("recruiter");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,

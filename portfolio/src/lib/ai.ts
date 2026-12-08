@@ -24,6 +24,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import OpenAI from "openai";
+import { providerFor, type AiFeature } from "@/lib/aiRoutes";
 import type {
   ChatCompletion,
   ChatCompletionChunk,
@@ -277,16 +278,17 @@ async function* geminiStream(res: Response, model: string): AsyncGenerator<ChatC
 
 /* ---------- embeddings ---------- */
 
-// Vectors from the two providers cannot be compared with each other, so the
-// provider is chosen once per instance and only changes when Gemini fails. A
-// cache of vectors keys itself on embedEpoch(): when it changes, the cache is
-// rebuilt rather than compared against vectors from the other provider.
-let embedVia: "gemini" | "openai" | null = null;
-let epoch = 0;
-export const embedEpoch = () => {
-  if (embedVia === null) embedVia = geminiOn() ? "gemini" : "openai";
-  return `${embedVia}-${epoch}`;
-};
+// Vectors from the two providers cannot be compared with each other. So a
+// cache of vectors asks embedVia() which provider to use, keys itself on the
+// answer, and passes it to every embedding call it makes (documents and
+// queries alike). When the answer changes (she switches the feature in the
+// atelier, or Gemini goes down or comes back) the key changes and the cache
+// is rebuilt, rather than compared against the other provider's vectors.
+export type EmbedVia = "gemini" | "openai";
+
+export async function embedVia(feature?: AiFeature): Promise<EmbedVia> {
+  return (await providerFor(feature)) === "gemini" && geminiOn() ? "gemini" : "openai";
+}
 
 // The two providers score on different scales: Google's cosines sit about a
 // quarter higher. The cutoffs and the "% match" badge were tuned on OpenAI's,
@@ -295,8 +297,8 @@ export const embedEpoch = () => {
 // neighbours, embedded both ways): in that band OpenAI's cosine is close to
 // 0.94 x Google's minus 0.16, and the best hit for each query lands within a
 // few hundredths of where OpenAI put it.
-export const comparableScore = (cos: number) =>
-  embedVia === "gemini" ? 0.9376 * cos - 0.1568 : cos;
+export const comparableScore = (cos: number, via: EmbedVia) =>
+  via === "gemini" ? 0.9376 * cos - 0.1568 : cos;
 
 async function geminiEmbed(input: string[]): Promise<number[][]> {
   const url = `https://${EMBED_REGION}-aiplatform.googleapis.com/v1/projects/${project()}/locations/${EMBED_REGION}/publishers/google/models/${EMBED()}:predict`;
@@ -318,52 +320,68 @@ async function geminiEmbed(input: string[]): Promise<number[][]> {
 let openai: OpenAI | null = null;
 const oa = () => (openai ??= new OpenAI());
 
-function create(p: ChatCompletionCreateParamsStreaming): Promise<AsyncIterable<ChatCompletionChunk>>;
-function create(p: ChatCompletionCreateParamsNonStreaming): Promise<ChatCompletion>;
-async function create(
-  p: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
-): Promise<ChatCompletion | AsyncIterable<ChatCompletionChunk>> {
-  if (geminiOn()) {
-    try {
-      if (p.stream) {
-        // only the opening request can fall back: once words reach the
-        // visitor, switching provider mid-answer would garble it
-        const model = FAST();
-        const res = await vertexFetch(`${modelUrl(model, "streamGenerateContent")}?alt=sse`, geminiBody(p));
-        return geminiStream(res, model);
+type Create = {
+  (p: ChatCompletionCreateParamsStreaming): Promise<AsyncIterable<ChatCompletionChunk>>;
+  (p: ChatCompletionCreateParamsNonStreaming): Promise<ChatCompletion>;
+};
+
+function chatFor(feature?: AiFeature): Create {
+  return (async (p: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming) => {
+    if (geminiOn() && (await providerFor(feature)) === "gemini") {
+      try {
+        if (p.stream) {
+          // only the opening request can fall back: once words reach the
+          // visitor, switching provider mid-answer would garble it
+          const model = FAST();
+          const res = await vertexFetch(`${modelUrl(model, "streamGenerateContent")}?alt=sse`, geminiBody(p));
+          return geminiStream(res, model);
+        }
+        return await geminiChat(p);
+      } catch (e) {
+        markDown(e);
       }
-      return await geminiChat(p);
-    } catch (e) {
-      markDown(e);
     }
-  }
-  return p.stream ? oa().chat.completions.create(p) : oa().chat.completions.create(p);
+    return p.stream ? oa().chat.completions.create(p) : oa().chat.completions.create(p);
+  }) as Create;
 }
 
-async function embed(p: { model?: string; input: string | string[] }): Promise<{ data: { embedding: number[] }[] }> {
-  const input = Array.isArray(p.input) ? p.input : [p.input];
-  embedEpoch();
-  if (embedVia === "gemini") {
-    try {
-      return { data: (await geminiEmbed(input)).map((embedding) => ({ embedding })) };
-    } catch (e) {
-      markDown(e);
-      embedVia = "openai";
-      epoch++;
-      // Vectors already cached in this instance are Gemini's; a query answered
-      // by OpenAI now would be compared against them. Fail this one call, and
-      // the next rebuilds its cache under the new epoch.
-      throw e;
+function embedFor(feature?: AiFeature) {
+  return async (p: {
+    model?: string;
+    input: string | string[];
+    /** the provider the caller's cache is keyed on; asked for when not given */
+    via?: EmbedVia;
+  }): Promise<{ data: { embedding: number[] }[] }> => {
+    const input = Array.isArray(p.input) ? p.input : [p.input];
+    const via = p.via ?? (await embedVia(feature));
+    if (via === "gemini") {
+      try {
+        return { data: (await geminiEmbed(input)).map((embedding) => ({ embedding })) };
+      } catch (e) {
+        // No quiet switch to OpenAI here: the caller's cached vectors are
+        // Gemini's, and an OpenAI query would be compared against them. This
+        // call fails; the next one finds Gemini marked down, gets "openai"
+        // from embedVia, and rebuilds its cache under that key.
+        markDown(e);
+        throw e;
+      }
     }
-  }
-  const res = await oa().embeddings.create({ model: "text-embedding-3-small", input });
-  return { data: res.data.map((d) => ({ embedding: d.embedding })) };
+    const res = await oa().embeddings.create({ model: "text-embedding-3-small", input });
+    return { data: res.data.map((d) => ({ embedding: d.embedding })) };
+  };
 }
 
-const client = { chat: { completions: { create } }, embeddings: { create: embed } };
-
-/** The site's model client: Gemini on the HPML credit, OpenAI behind it. */
-export const ai = () => client;
+/**
+ * The site's model client for one feature: Gemini on the HPML credit with
+ * OpenAI behind it, unless she has set that feature to OpenAI in the atelier.
+ */
+export const ai = (feature?: AiFeature) => ({
+  chat: { completions: { create: chatFor(feature) } },
+  embeddings: { create: embedFor(feature) },
+});
 
 /** Whether any text model is reachable at all, for features that check first. */
 export const aiConfigured = () => !!process.env.OPENAI_API_KEY || (!!project() && !!creds());
+
+/** Whether this deploy can reach Gemini at all (a project and a sign-in). */
+export const geminiConfigured = () => !!project() && !!creds();

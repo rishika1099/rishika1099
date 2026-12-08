@@ -83,7 +83,7 @@ export async function buildAutoCaseStudy(slug: string): Promise<CaseStudy | null
   if (all[slug]?.src === source) return parse(all[slug].text, slug);
   if (!readme.trim() || !process.env.OPENAI_API_KEY) return null;
 
-  const openai = ai();
+  const openai = ai("caseStudies");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.3,

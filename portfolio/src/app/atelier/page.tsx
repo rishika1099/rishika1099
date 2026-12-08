@@ -15,6 +15,7 @@ import InkEditor from "@/components/InkEditor";
 import ProjectManager from "@/components/ProjectManager";
 import CaseStudyManager from "@/components/CaseStudyManager";
 import GeneratedManager from "@/components/GeneratedManager";
+import AiModelSwitch from "@/components/AiModelSwitch";
 import { RichPostManager, AutoPostManager } from "@/components/BlogManagers";
 import AboutEntriesManager from "@/components/AboutEntriesManager";
 import ContactManager from "@/components/ContactManager";
@@ -83,6 +84,7 @@ const CLUSTERS = [
   ["certifications", "📜 certifications", "#efd9b0"],
   ["volunteering", "🤝 volunteering", "#d6e6f7"],
   ["contact", "💌 contact", "#f7b7c9"],
+  ["models", "🧠 AI models", "#d6e6f7"],
 ] as const;
 type ClusterId = (typeof CLUSTERS)[number][0];
 
@@ -598,6 +600,7 @@ function EditRoom() {
           {tab === "research" && <AboutEntriesManager keyVal={key} section="research" />}
           {tab === "certifications" && <AboutEntriesManager keyVal={key} section="certifications" />}
           {tab === "volunteering" && <AboutEntriesManager keyVal={key} section="volunteering" />}
+          {tab === "models" && <AiModelSwitch keyVal={key} />}
           {tab === "contact" && (
             <>
               <ContactManager keyVal={key} />

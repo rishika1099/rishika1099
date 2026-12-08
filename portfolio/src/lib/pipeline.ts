@@ -62,7 +62,7 @@ export async function buildPipeline(slug: string): Promise<Pipeline | null> {
   if (!readme.trim()) return null;
   if (!process.env.OPENAI_API_KEY) return null;
 
-  const openai = ai();
+  const openai = ai("caseStudies");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",
     temperature: 0.2,

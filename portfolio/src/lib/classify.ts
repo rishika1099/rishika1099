@@ -12,7 +12,7 @@
 // Prototype embeddings are cached per server instance; posts are embedded in a
 // single batched call per classify request.
 
-import { ai, comparableScore, embedEpoch } from "@/lib/ai";
+import { ai, comparableScore, embedVia, type EmbedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { type Category, type Domain } from "@/data/projects";
 
@@ -169,11 +169,12 @@ export interface Tags {
   domains: Domain[];
 }
 
-let protoCache: { epoch: string; cats: [Category, number[]][]; doms: [Domain, number[]][] } | null = null;
+let protoCache: { via: EmbedVia; cats: [Category, number[]][]; doms: [Domain, number[]][] } | null = null;
 
 async function ensureProtos(openai: AI) {
   // rebuilt when the embedding provider changes, since the two do not compare
-  if (protoCache && protoCache.epoch === embedEpoch()) return protoCache;
+  const via = await embedVia("search");
+  if (protoCache && protoCache.via === via) return protoCache;
   const catKeys = Object.keys(CATEGORY_PROTOS) as Category[];
   const domKeys = Object.keys(DOMAIN_PROTOS) as Domain[];
   const flat = [
@@ -183,6 +184,7 @@ async function ensureProtos(openai: AI) {
   const emb = await openai.embeddings.create({
     model: "text-embedding-3-small",
     input: flat,
+    via,
   });
   const vecs = emb.data.map((d) => normalize(d.embedding));
   let i = 0;
@@ -198,7 +200,7 @@ async function ensureProtos(openai: AI) {
     i += n;
     return [k, v] as [Domain, number[]];
   });
-  protoCache = { epoch: embedEpoch(), cats, doms };
+  protoCache = { via, cats, doms };
   return protoCache;
 }
 
@@ -208,21 +210,22 @@ async function ensureProtos(openai: AI) {
  */
 export async function classifyTexts(texts: string[]): Promise<Tags[]> {
   if (texts.length === 0) return [];
-  const openai = ai();
-  const { cats, doms } = await ensureProtos(openai);
+  const openai = ai("search");
+  const { via, cats, doms } = await ensureProtos(openai);
   const emb = await openai.embeddings.create({
     model: "text-embedding-3-small",
     input: texts,
+    via,
   });
   return emb.data.map((d) => {
     const p = normalize(d.embedding);
     const cs = cats
-      .map(([c, v]) => [comparableScore(dot(p, v)), c] as [number, Category])
+      .map(([c, v]) => [comparableScore(dot(p, v), via), c] as [number, Category])
       .sort((a, b) => b[0] - a[0]);
     const category = cs[0][0] >= TECH_FLOOR ? cs[0][1] : "Machine Learning";
 
     const ds = doms
-      .map(([dn, v]) => [comparableScore(dot(p, v)), dn] as [number, Domain])
+      .map(([dn, v]) => [comparableScore(dot(p, v), via), dn] as [number, Domain])
       .sort((a, b) => b[0] - a[0]);
     const domains =
       ds[0][0] >= DOM_FLOOR && (ds.length < 2 || ds[0][0] - ds[1][0] >= DOM_MARGIN)

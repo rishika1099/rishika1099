@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     // Gemini on the HPML credit, with OpenAI behind it (lib/ai.ts)
     let raw: string;
     try {
-      const res = await ai().chat.completions.create({
+      const res = await ai("resumeTools").chat.completions.create({
       model: "gpt-4o",
       temperature: cover ? 0.7 : tailor ? 0.4 : 0.3,
       response_format: { type: "json_object" },

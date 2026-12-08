@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { ai, embedEpoch } from "@/lib/ai";
+import { ai, embedVia, type EmbedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { buildKnowledge, type Chunk } from "@/lib/knowledge";
 import { rankChunks } from "@/lib/ragRank";
@@ -38,7 +38,7 @@ function dot(a: number[], b: number[]): number {
 }
 
 // Embed the knowledge base once per server instance; re-embed if it changes.
-let cache: { key: string; chunks: Chunk[]; vectors: number[][] } | null = null;
+let cache: { key: string; via: EmbedVia; chunks: Chunk[]; vectors: number[][] } | null = null;
 
 async function getCorpus(openai: AI) {
   const chunks = await buildKnowledge();
@@ -46,16 +46,18 @@ async function getCorpus(openai: AI) {
   // editing an About card or a project blurb changed nothing the bot could
   // see: the set of ids was identical, so the cached text and vectors were
   // kept and the edit did not reach it until a card was added or renamed.
+  // and on which provider made the vectors, since the two do not compare
+  const via = await embedVia("chat");
   const key = createHash("sha1")
-    // and on which provider made the vectors, since the two do not compare
-    .update(embedEpoch() + chunks.map((c) => `${c.id}\u0000${c.title}\u0000${c.text}`).join("|"))
+    .update(via + chunks.map((c) => `${c.id}\u0000${c.title}\u0000${c.text}`).join("|"))
     .digest("hex");
   if (!cache || cache.key !== key) {
     const emb = await openai.embeddings.create({
       model: "text-embedding-3-small",
       input: chunks.map((c) => c.findBy ?? `${c.title}. ${c.text}`),
+      via,
     });
-    cache = { key, chunks, vectors: emb.data.map((d) => normalize(d.embedding)) };
+    cache = { key, via, chunks, vectors: emb.data.map((d) => normalize(d.embedding)) };
   }
   return cache;
 }
@@ -133,10 +135,11 @@ function withTermStatus(text: string, now = new Date()): string {
 
 // Retrieve the top-k chunks for a question and build the prompt context + sources.
 async function retrieve(openai: AI, question: string, k: number, history: Turn[] = []) {
-  const { chunks, vectors } = await getCorpus(openai);
+  const { chunks, vectors, via } = await getCorpus(openai);
   const q = await openai.embeddings.create({
     model: "text-embedding-3-small",
     input: retrievalText(question, history),
+    via,
   });
   const qv = normalize(q.data[0].embedding);
   // meaning and words together, with the summaries kept from crowding out the
@@ -206,7 +209,7 @@ export async function* answerStream(
   history: Turn[] = [],
   k = 5,
 ): AsyncGenerator<StreamEvent> {
-  const openai = ai();
+  const openai = ai("chat");
   const { context, sources } = await retrieve(openai, question, k, history);
   yield { type: "sources", sources };
 
@@ -240,7 +243,7 @@ export async function answerQuestion(
   history: Turn[] = [],
   k = 5,
 ): Promise<Answer> {
-  const openai = ai();
+  const openai = ai("chat");
   const { context, sources } = await retrieve(openai, question, k, history);
   const completion = await openai.chat.completions.create({
     model: "gpt-4o-mini",
