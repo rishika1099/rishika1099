@@ -61,7 +61,12 @@ function readCredentials(): SaKey | UserKey | null {
   const raw = process.env.GOOGLE_VERTEX_CREDENTIALS?.trim();
   if (raw) {
     try {
-      return JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"));
+      const k = JSON.parse(raw.startsWith("{") ? raw : Buffer.from(raw, "base64").toString("utf8"));
+      // Netlify's functions get 4 KB of environment in all, and a whole key
+      // file is most of that. Only the email and the private key are used, so
+      // a key cut down to those two is taken as a service account too.
+      if (k?.client_email && k?.private_key) return { ...k, type: "service_account" };
+      return k;
     } catch {
       return null;
     }
