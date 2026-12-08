@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { ai, embedEpoch } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { buildKnowledge, type Chunk } from "@/lib/knowledge";
+import { rankChunks } from "@/lib/ragRank";
 
 export interface Source {
   title: string;
@@ -52,7 +53,7 @@ async function getCorpus(openai: AI) {
   if (!cache || cache.key !== key) {
     const emb = await openai.embeddings.create({
       model: "text-embedding-3-small",
-      input: chunks.map((c) => `${c.title}. ${c.text}`),
+      input: chunks.map((c) => c.findBy ?? `${c.title}. ${c.text}`),
     });
     cache = { key, chunks, vectors: emb.data.map((d) => normalize(d.embedding)) };
   }
@@ -64,6 +65,7 @@ Answer visitor questions about Rishika using ONLY the context provided. The cont
 Rules:
 - If the answer is not in the context, say you are not sure and gently suggest they reach out via the Contact page. Never invent facts, dates, employers, or numbers.
 - Speak warmly and concisely, in third person about Rishika. Two to four sentences is usually plenty.
+- Write plain prose: the chat window shows text exactly as written, so no markdown, no asterisks or bold, no bullet or numbered lists, no headings. Name several projects inside ordinary sentences instead.
 - Do not use em dashes or en dashes; use commas, colons, or separate sentences.
 - You do not have access to her private poems or photos, so do not claim to.`;
 
@@ -137,17 +139,22 @@ async function retrieve(openai: AI, question: string, k: number, history: Turn[]
     input: retrievalText(question, history),
   });
   const qv = normalize(q.data[0].embedding);
-  const ranked = chunks
-    .map((c, i) => ({ c, score: dot(qv, vectors[i]) }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k);
+  // meaning and words together, with the summaries kept from crowding out the
+  // work (lib/ragRank.ts); the words are the visitor's own question, not the
+  // history folded in for the embedding
+  const ranked = rankChunks(
+    question,
+    chunks,
+    vectors.map((v) => dot(qv, v)),
+    k,
+  );
   const context = ranked
-    .map((r, i) => `[${i + 1}] (${r.c.kind}) ${r.c.title}\n${withTermStatus(r.c.text)}`)
+    .map((c, i) => `[${i + 1}] (${c.kind}) ${c.title}\n${withTermStatus(c.text)}`)
     .join("\n\n");
-  const sources: Source[] = ranked.map((r) => ({
-    title: r.c.title,
-    kind: r.c.kind,
-    href: r.c.href,
+  const sources: Source[] = ranked.map((c) => ({
+    title: c.title,
+    kind: c.kind,
+    href: c.href,
   }));
   return { context, sources };
 }

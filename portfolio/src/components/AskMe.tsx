@@ -18,6 +18,20 @@ interface Message {
 }
 
 // Replace the most recent bot message via a transform (used while streaming).
+// The bubble shows text as written, and a model asked for plain prose still
+// sometimes answers in markdown: "* **Federal Eagle:** ..." arrived with its
+// asterisks showing. Lists become bullets and emphasis marks go. Applied to
+// the whole message each render, so a "**" split across two streamed pieces
+// is still caught once both have arrived.
+function plainText(s: string): string {
+  return s
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^(\s*)[*+-]\s+/gm, "$1• ")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2");
+}
+
 function withLastBot(arr: Message[], fn: (b: Message) => Message): Message[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i >= 0; i--) {
@@ -202,7 +216,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
                     {i === 0 ? <p className="whitespace-pre-line">{t("chat.greeting")}</p> : m.role === "bot" && m.text === "" ? (
                       <p className="whitespace-pre-line italic text-ink-soft/70">{t("chat.thinking")}</p>
                     ) : (
-                      <p className="whitespace-pre-line">{m.text}</p>
+                      <p className="whitespace-pre-line">{m.role === "bot" ? plainText(m.text) : m.text}</p>
                     )}
                     {m.sources && m.sources.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1.5">

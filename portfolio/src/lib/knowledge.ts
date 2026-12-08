@@ -26,6 +26,15 @@ export interface Chunk {
   title: string;
   kind: ChunkKind;
   text: string;
+  /**
+   * What the chunk is found by, when that should be less than what it says.
+   * A project's text carries a long readme excerpt for the answer to draw on,
+   * and embedded whole, that excerpt (install steps, file trees, licence
+   * lines) drowned out what the project is: Federal Eagle ranked 13th for a
+   * question about multi-agent systems. It is found by its name, description,
+   * areas and tags, and still answered from all of it.
+   */
+  findBy?: string;
   href?: string;
 }
 
@@ -185,6 +194,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title: p.name,
       kind: "project",
       text: bits.join(" "),
+      findBy: `${p.name}. ${bits.filter((b) => !b.startsWith("Details: ")).join(" ")}`,
       href: p.demo ?? p.repo,
     });
   });
