@@ -61,8 +61,10 @@ export default function ResumeByEmail({
     return () => window.removeEventListener(OPEN_RESUME_EMAIL, onOpen);
   }, []);
 
+  // an envelope typed at the start of the copy would now show twice
+  const placeholder = copy.placeholder.replace(/^\s*(✉️?|📧|💌)\s*/u, "");
   const field =
-    "rounded-full border border-white/70 bg-white/80 px-4 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-[#a9a5e6] focus:ring-2 focus:ring-[#c2c0ef]/50";
+    "rounded-full border border-white/70 bg-white/80 pr-4 py-2.5 font-body text-sm text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-[#a9a5e6] focus:ring-2 focus:ring-[#c2c0ef]/50";
 
   if (state === "sent") {
     return <p className="font-body text-sm font-semibold text-ink">{copy.sent}</p>;
@@ -106,17 +108,26 @@ export default function ResumeByEmail({
       }}
     >
       <div className="flex max-w-xl flex-wrap gap-2">
-        <input
-          ref={emailBox}
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder={copy.placeholder}
-          aria-label={copy.placeholder}
-          className={`min-w-[13rem] flex-1 ${field}`}
-        />
+        {/* The envelope sits in the box the way the search bar's magnifier
+            does, as a real emoji: the love letter the Contact link wears. Typed
+            into the placeholder it was the plain text-style ✉, a grey outline
+            beside the coloured 🔍 above it, and Apple's ✉️ is white on white. */}
+        <div className="relative min-w-[13rem] flex-1">
+          <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg">
+            💌
+          </span>
+          <input
+            ref={emailBox}
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            className={`w-full pl-11 ${field}`}
+          />
+        </div>
         <button
           type="submit"
           disabled={state === "sending"}

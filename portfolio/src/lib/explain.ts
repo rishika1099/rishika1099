@@ -290,7 +290,7 @@ async function fillAll(
   // changed is ever computed again.
   const merged: Record<string, Cached> = { ...cached };
   for (const x of items) {
-    if (out[x.name]) merged[x.name] = { src: sourceOf(x), text: out[x.name] };
+    if (out[x.name]) merged[x.name] = { src: sourceOf(x), text: out[x.name], from: srcHash(x.blurb) };
   }
   await writeStore(storeAs, merged);
 

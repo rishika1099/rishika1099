@@ -371,7 +371,9 @@ export default function WorkGallery({
           <h2 className="mt-10 font-body text-2xl font-bold text-ink">
             ⭐ featured blooms
           </h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {/* auto-rows-fr: every row as tall as the tallest, not just the two
+              cards sharing a row, so the whole shelf reads as one size */}
+          <div className="mt-5 grid auto-rows-fr gap-5 sm:grid-cols-2">
             {featured.map((p, i) => (
           <m.article
             key={p.name}

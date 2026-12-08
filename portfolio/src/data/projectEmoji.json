@@ -1,0 +1,302 @@
+{
+ "agent-behavior-replay-diff": {
+  "src": "481f59b8dcbb",
+  "text": "⏪"
+ },
+ "agent-cost-vs-accuracy-frontier": {
+  "src": "72522b5e006a",
+  "text": "💵"
+ },
+ "agent-deadlock-detector": {
+  "src": "3a2fabcbe8ba",
+  "text": "🔒"
+ },
+ "agent-memory-contradiction-benchmark": {
+  "src": "3ed7c9af8b4d",
+  "text": "🔄"
+ },
+ "ai-intent-router-eval-kit": {
+  "src": "b03595a391e7",
+  "text": "📋"
+ },
+ "annotator-disagreement-preference-map": {
+  "src": "01c3e93645ef",
+  "text": "🗳️"
+ },
+ "arxiv-term-meaning-drift": {
+  "src": "378fb1175985",
+  "text": "📜"
+ },
+ "attention-kernel-roofline-benchmark": {
+  "src": "2ee62b5197dd",
+  "text": "🏔️"
+ },
+ "audio-labeled-touch-sensing": {
+  "src": "266c723227d0",
+  "text": "👆"
+ },
+ "authorship-anonymizing-rewriter": {
+  "src": "4d75d8cff94d",
+  "text": "🎭"
+ },
+ "bank-complaint-refund-queue": {
+  "src": "a2330c4a665a",
+  "text": "💸"
+ },
+ "boosting-vs-deep-learning-crossover": {
+  "src": "350c9c511295",
+  "text": "⚔️"
+ },
+ "camera-trap-detector-failure-generation": {
+  "src": "5eae616d5398",
+  "text": "📷"
+ },
+ "catastrophic-forgetting-dose-response": {
+  "src": "44bcdb207011",
+  "text": "🧠"
+ },
+ "causal-discovery-under-measurement-error": {
+  "src": "3df87fa42f1b",
+  "text": "🕸️"
+ },
+ "chain-of-thought-early-exit": {
+  "src": "575ad94fa98f",
+  "text": "🚪"
+ },
+ "classifier-failure-mode-clustering": {
+  "src": "bcab2fbd8710",
+  "text": "🗂️"
+ },
+ "controller-disturbance-recovery-benchmark": {
+  "src": "ea75ae7fdbc9",
+  "text": "⚖️"
+ },
+ "cost-aware-feature-selection": {
+  "src": "c279ce677668",
+  "text": "💰"
+ },
+ "data-ordering-vs-shuffling-test": {
+  "src": "64f4c43a65f9",
+  "text": "🔀"
+ },
+ "diet-coke-cancer-risk": {
+  "src": "64de5d61d38c",
+  "text": "🥤"
+ },
+ "distilled-model-audit": {
+  "src": "df985fb98a48",
+  "text": "🎓"
+ },
+ "email-campaign-ab-test-readout": {
+  "src": "db381809c9a4",
+  "text": "✉️"
+ },
+ "exercise-form-feedback": {
+  "src": "97f36add41b5",
+  "text": "🏋️"
+ },
+ "failed-training-run-diagnosis": {
+  "src": "b633ec2cc921",
+  "text": "🔧"
+ },
+ "god-shot": {
+  "src": "946861a5f8a7",
+  "text": "🎥"
+ },
+ "gpu-memory-fragmentation-diagnosis": {
+  "src": "6510760f1860",
+  "text": "🧩"
+ },
+ "grokking-onset-prediction": {
+  "src": "067183ccd0d7",
+  "text": "📈"
+ },
+ "hand-eye-calibration-active-learning": {
+  "src": "718c903849e2",
+  "text": "🎯"
+ },
+ "image-dataset-shortcut-audit": {
+  "src": "94fead815996",
+  "text": "🕵️"
+ },
+ "image-watermark-survivability": {
+  "src": "fa4f95156fed",
+  "text": "💧"
+ },
+ "jpeg-bitrate-policy-for-detectors": {
+  "src": "44b30e2d4cf9",
+  "text": "🖼️"
+ },
+ "keyword-rules-vs-labeled-data": {
+  "src": "2bded6804125",
+  "text": "🏷️"
+ },
+ "layer-lab": {
+  "src": "96257bb047f8",
+  "text": "🧥"
+ },
+ "llm-failure-minimizer": {
+  "src": "53eb62bc52e9",
+  "text": "✂️"
+ },
+ "llm-gateway": {
+  "src": "fb0189aba5c5",
+  "text": "⛩️"
+ },
+ "llm-inference-profiler": {
+  "src": "a22eb395a035",
+  "text": "📊"
+ },
+ "llm-long-context-stress-tests": {
+  "src": "ec87ed6b49aa",
+  "text": "🧵"
+ },
+ "llm-model-router-benchmark": {
+  "src": "03f10517309c",
+  "text": "🛣️"
+ },
+ "llm-over-refusal-rate": {
+  "src": "d16011d285fc",
+  "text": "🚧"
+ },
+ "llm-reasoning-regression-tests": {
+  "src": "015f0b94444e",
+  "text": "🚦"
+ },
+ "llm-self-consistency-calibration": {
+  "src": "320285b8cb2a",
+  "text": "🧭"
+ },
+ "local-llm-energy-cost-frontier": {
+  "src": "7fd9c1a4fa99",
+  "text": "🔋"
+ },
+ "mediation-analysis-sensitivity-dial": {
+  "src": "765aacc84942",
+  "text": "🎛️"
+ },
+ "mixed-precision-layer-search": {
+  "src": "a2b2995d42f3",
+  "text": "🔢"
+ },
+ "model-decay-forecast": {
+  "src": "9b52e960489d",
+  "text": "📉"
+ },
+ "modular-image-encryption": {
+  "src": "30727e60b7ce",
+  "text": "🔑"
+ },
+ "negative-control-falsification-tests": {
+  "src": "4ac05e10b3c7",
+  "text": "🚫"
+ },
+ "noisy-label-recovery": {
+  "src": "832be1e16c07",
+  "text": "🧹"
+ },
+ "nyc-rental-building-record-check": {
+  "src": "70830b27e6be",
+  "text": "🏢"
+ },
+ "off-policy-evaluation-failure-map": {
+  "src": "ae09bc8c3a16",
+  "text": "🗺️"
+ },
+ "offline-rl-confidence-intervals": {
+  "src": "0a5f12a02cbb",
+  "text": "📏"
+ },
+ "physics-plausibility-trajectory-scoring": {
+  "src": "117419c43269",
+  "text": "📐"
+ },
+ "preference-based-control": {
+  "src": "367adbe1d4f6",
+  "text": "🕹️"
+ },
+ "prompt-injection-defense-benchmark": {
+  "src": "0c257b2122a6",
+  "text": "💉"
+ },
+ "random-seed-false-positive-rate": {
+  "src": "ed27ac30c70c",
+  "text": "🎲"
+ },
+ "real-cross-model-benchmark": {
+  "src": "d31330f28086",
+  "text": "🏆"
+ },
+ "real-latency-robot-control-loop": {
+  "src": "071dc5faf93a",
+  "text": "⏱️"
+ },
+ "reward-hacking-environments": {
+  "src": "b925bd23fb9f",
+  "text": "🎰"
+ },
+ "rl-curriculum-out-of-range-transfer": {
+  "src": "7b35e03f8dea",
+  "text": "🪜"
+ },
+ "robot-demo-failure-triage": {
+  "src": "e9431bedf707",
+  "text": "🚨"
+ },
+ "robot-grasp-ranking-with-abstention": {
+  "src": "00dc9144829b",
+  "text": "🦾"
+ },
+ "safety-eval-harness": {
+  "src": "14a9037d6916",
+  "text": "🦺"
+ },
+ "scanner-invariant-histopathology": {
+  "src": "36896758a3a4",
+  "text": "🏥"
+ },
+ "shape-bucketing-for-recompilation": {
+  "src": "7530c9af25e7",
+  "text": "🪣"
+ },
+ "sim-to-real-gap-decomposition": {
+  "src": "357cffe87da3",
+  "text": "🌉"
+ },
+ "source-attributed-summarizer": {
+  "src": "fbed98990107",
+  "text": "📎"
+ },
+ "speculative-decoding-bench": {
+  "src": "ed8d6467bb85",
+  "text": "⏩"
+ },
+ "structured-llm-output-reliability": {
+  "src": "7f97c6e02d0e",
+  "text": "🏗️"
+ },
+ "synthetic-control-small-donor-pools": {
+  "src": "c365dbd2d125",
+  "text": "🧪"
+ },
+ "take-your-time": {
+  "src": "5b1da6d1183e",
+  "text": "🗣️"
+ },
+ "tokenizer-cost-across-languages": {
+  "src": "9fd9a7693527",
+  "text": "🌐"
+ },
+ "training-parallelism-config-predictor": {
+  "src": "a5a2cf1d9fea",
+  "text": "🔮"
+ },
+ "underspecified-question-detector": {
+  "src": "a3e61e34ec38",
+  "text": "❓"
+ },
+ "validation-set-early-stopping-cost": {
+  "src": "7de1af241464",
+  "text": "🛑"
+ }
+}

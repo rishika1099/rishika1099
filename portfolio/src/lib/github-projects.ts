@@ -1,5 +1,6 @@
 import { byFeaturedOrder, projects as curated, type Category, type Domain, type Project } from "@/data/projects";
 import { readProjectOverrides, repoSlug } from "@/lib/projectOverrides";
+import { pickEmojisLater, readEmojiPicks, type EmojiAsk } from "@/lib/projectEmoji";
 
 const GH_USER = "rishika1099";
 
@@ -28,7 +29,8 @@ const EMOJI_RULES: [RegExp, string[]][] = [
   [/\b(context.?window|long-?context|retrieval|rag|index|embed|vector)/i, ["🪟", "📚", "🔎", "🗂️"]],
   // reasoning / prompts / debugging
   [/\b(reason|chain-?of-?thought|self-?consistency|thinking)/i, ["💭", "🧠", "🧩", "🪞"]],
-  [/\b(prompt|delta debugging|minimiz|repro|debug|failure|shortcut|bug)/i, ["🐛", "🔍", "✂️", "🩹"]],
+  // "repro" alone also matched "reprojection" and gave a film tool a bug
+  [/\b(prompt|delta debugging|minimiz|repro\b|reproduc|debug|failure|shortcut|bug)/i, ["🐛", "🔍", "✂️", "🩹"]],
   [/\b(structured output|json|schema|grammar|parse|format)/i, ["📐", "🧱", "📎", "🗒️"]],
   [/\b(provenance|citation|attribution|audit|ledger|lineage)/i, ["🧾", "🔗", "📜", "🗄️"]],
   // learning dynamics / data
@@ -240,6 +242,7 @@ export async function getAllProjects(): Promise<Project[]> {
   const repos = await fetchRepos();
 
   const candsBySlug = new Map<string, { themed: string[]; fallback: string[] }>();
+  const textBySlug = new Map<string, string>();
   const extra: Project[] = repos
     .filter(
       (r) =>
@@ -254,6 +257,7 @@ export async function getAllProjects(): Promise<Project[]> {
         .filter(Boolean)
         .map((t) => String(t));
       candsBySlug.set(r.name.toLowerCase(), emojiCandidates(r.name, text, r.name.toLowerCase()));
+      textBySlug.set(r.name.toLowerCase(), text);
       return {
         name: prettyName(r.name),
         emoji: "✨", // placeholder, assigned from candidates below
@@ -272,6 +276,7 @@ export async function getAllProjects(): Promise<Project[]> {
   const repoBySlug = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
   const validHomepage = (h: string | null) =>
     h && /^https?:\/\//.test(h) ? h : undefined;
+  const overrides = await readProjectOverrides();
   const mergedCurated: Project[] = curated.map((p) => {
     const r = repoBySlug.get(p.repo.split("/").pop()!.toLowerCase());
     if (!r) return p;
@@ -287,7 +292,6 @@ export async function getAllProjects(): Promise<Project[]> {
 
   // Her edits from /work/edit win over everything automatic; any field she
   // left empty falls back to the pipeline value above.
-  const overrides = await readProjectOverrides();
   const applyOverride = (p: Project): Project => {
     const o = overrides[repoSlug(p.repo)];
     if (!o) return p;
@@ -307,24 +311,42 @@ export async function getAllProjects(): Promise<Project[]> {
     };
   };
 
-  // Keep the auto-pulled icons distinct AND meaningful: each project takes its
-  // first candidate not already worn by a curated project (those are hand-set
-  // and never move) or an earlier auto one. Because candidates are grouped by
-  // theme, a collision slides to a related icon, not a random flower.
-  const used = new Set(mergedCurated.map((p) => p.emoji));
+  // Icons. Hand-set ones (curated, or set in the edit room) never move. Every
+  // other repo wears the emoji a model picked from its description
+  // (lib/projectEmoji.ts), and only until that pick exists, the keyword guess.
+  // Distinct always: two cards wearing the same face read as the same project.
+  const handSet = (p: Project) => overrides[repoSlug(p.repo)]?.emoji;
+  const used = new Set([
+    ...mergedCurated.map((p) => handSet(p) || p.emoji),
+    ...extra.map(handSet).filter((e): e is string => !!e),
+  ]);
+  const fixed = [...used];
+  const asks: EmojiAsk[] = extra
+    .filter((p) => !handSet(p))
+    .map((p) => {
+      const slug = repoSlug(p.repo);
+      return { slug, name: p.name, text: textBySlug.get(slug) ?? p.blurb };
+    });
+  const picks = await readEmojiPicks(asks);
   for (const p of extra) {
-    const c = candsBySlug.get(repoSlug(p.repo));
+    if (handSet(p)) continue;
+    const slug = repoSlug(p.repo);
+    const picked = picks.get(slug);
+    const c = candsBySlug.get(slug);
     const themed = c?.themed ?? [];
     const fallback = c?.fallback ?? [];
-    // A themed icon first, and a distinct one always: two cards wearing the
-    // same face read as the same project at a glance, which is worse than a
-    // card wearing a slightly arbitrary one. Only if every icon in existence is
-    // already taken does anything repeat.
     p.emoji =
+      (picked && !used.has(picked) ? picked : undefined) ??
       themed.find((e) => !used.has(e)) ??
       fallback.find((e) => !used.has(e)) ??
       (themed[0] ?? fallback[0] ?? "🌸");
     used.add(p.emoji);
+  }
+  if (reposComplete) {
+    pickEmojisLater(
+      asks.filter((a) => !picks.has(a.slug)),
+      [...fixed, ...picks.values()],
+    );
   }
 
   return byFeaturedOrder(

@@ -22,6 +22,8 @@ export interface Cached {
   /** hash of the source this was generated from */
   src: string;
   text: string;
+  /** hash of the description alone, so a reader can tell a stale copy without the readme */
+  from?: string;
 }
 
 const memory = new Map<string, Record<string, Cached>>();

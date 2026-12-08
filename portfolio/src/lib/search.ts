@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { getAllProjects } from "@/lib/github-projects";
+import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { richToText } from "@/lib/richHtml";
 import type { Project } from "@/data/projects";
@@ -50,6 +51,9 @@ async function ensureCache(openai: OpenAI) {
     });
     cache = { key, projects, vectors: emb.data.map((d) => normalize(d.embedding)) };
   }
+  // The vectors follow the set of names; what a card shows (its emoji, its
+  // description) follows the latest list, so a result never wears an old face.
+  cache.projects = projects;
   return cache;
 }
 
@@ -74,12 +78,13 @@ export async function searchProjects(query: string, topN = 8): Promise<SearchHit
   const q = await openai.embeddings.create({ model: "text-embedding-3-small", input: query });
   const qv = normalize(q.data[0].embedding);
 
-  return projects
+  const hits = projects
     .map((p, i) => ({ p, score: dot(qv, vectors[i]) }))
     .filter((r) => r.score >= MIN_SCORE)
     .sort((a, b) => b.score - a.score)
     .slice(0, topN)
     .map(({ p, score }) => toHit(p, score));
+  return withFittedBlurbs(hits);
 }
 
 // Projects most similar to a given one (by name), excluding itself. No query
@@ -90,12 +95,13 @@ export async function relatedProjects(name: string, k = 3): Promise<SearchHit[]>
   const idx = projects.findIndex((p) => p.name === name);
   if (idx < 0) return [];
   const base = vectors[idx];
-  return projects
+  const hits = projects
     .map((p, i) => ({ p, score: i === idx ? -1 : dot(base, vectors[i]) }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, k)
     .map(({ p, score }) => toHit(p, score));
+  return withFittedBlurbs(hits);
 }
 
 export interface GalaxyPoint {

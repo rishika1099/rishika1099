@@ -4,6 +4,7 @@ import PageTitle from "@/components/PageTitle";
 import RecruiterEntries from "@/components/RecruiterEntries";
 import RecruiterView from "@/components/RecruiterView";
 import { getAllProjects } from "@/lib/github-projects";
+import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getAboutEntries } from "@/lib/aboutData";
 import { buildPipeline, getPipeline } from "@/lib/pipeline";
 import { getCaseStudy, hasContent } from "@/lib/caseStudies";
@@ -333,7 +334,8 @@ async function RoleView({
       emailCopy={emailCopy}
       angles={angles}
       resumePreview={resumeWindow(arranged)}
-      projects={picked}
+      // the cards only: the resume above still reads her own descriptions
+      projects={await withFittedBlurbs(picked)}
       slugs={picked.map((p) => repoSlug(p.repo))}
       studies={studies}
       pipelines={pipelines}

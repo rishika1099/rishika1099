@@ -247,7 +247,8 @@ export const projects: Project[] = [
   },
   {
     name: "Ghost Writer: AI Blog Assistant",
-    emoji: "👻",
+    // not 👻: Ghost Trials Autopsy wears that one
+    emoji: "✍️",
     blurb:
       "AI blog-post generator with DALL·E images, SEO-optimized content with customizable tone, length, and generated visuals.",
     categories: ["Generative AI"],

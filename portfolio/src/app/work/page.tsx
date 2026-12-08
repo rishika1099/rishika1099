@@ -4,6 +4,7 @@ import WorkGallery from "@/components/WorkGallery";
 import ProjectGalaxy from "@/components/ProjectGalaxy";
 import { categories, domains } from "@/data/projects";
 import { getAllProjects } from "@/lib/github-projects";
+import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import RichText from "@/components/RichText";
@@ -16,7 +17,8 @@ export const metadata = { title: "Work" };
 export const dynamic = "force-dynamic";
 
 export default async function Work() {
-  const projects = await getAllProjects();
+  // card-length descriptions from the first paint, not after a fetch
+  const projects = await withFittedBlurbs(await getAllProjects());
   const copy = await getCopy();
   const intro = copyToHtml(copy["work.intro"]).replace("{count}", String(projects.length));
 
