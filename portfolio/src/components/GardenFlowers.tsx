@@ -80,7 +80,11 @@ export function Butterfly({ mood }: { mood: GardenMood }) {
 /** one sticker in the meadow: centred on x (a share of the width), standing on y, h tall */
 interface Piece { name: string; x: number; y: number; h: number; flip: boolean }
 
-function arrange(): Piece[] {
+/** the meadow for a garden this many units wide (the scene is 185 tall). Every
+ * piece's base sits at or below the bottom edge so nothing floats, and the
+ * fillers get denser on wide screens so no sky shows between plants. Returns
+ * what goes behind the ground strips and what goes in front of them. */
+function arrange(width: number): { behind: Piece[]; front: Piece[] } {
   const r = Math.random;
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)];
   const shuffled = <T,>(list: T[]) => {
@@ -94,6 +98,11 @@ function arrange(): Piece[] {
   const spread = (n: number, i: number, jitter: number, offset = 0) =>
     Math.min(0.99, Math.max(0.01, (i + 0.5 + offset) / n + (r() - 0.5) * jitter));
   const out: Piece[] = [];
+  const cycle = (list: string[], n: number) => {
+    const a: string[] = [];
+    while (a.length < n) a.push(...shuffled(list));
+    return a.slice(0, n);
+  };
   // the taller half stands at the back, the shorter half in front, each row in
   // a new order every visit
   const byHeight = [...FLOWERS].sort((a, b) => grows(b) - grows(a));
@@ -101,14 +110,33 @@ function arrange(): Piece[] {
   const front = shuffled(byHeight.slice(19));
   const vary = () => 0.92 + r() * 0.16;
 
-  shuffled(TALL_FILLERS).forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.04), y: 176, h: 55 + r() * 28, flip: r() < 0.5 }));
-  back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 178, h: heightFor(name) * vary(), flip: false }));
-  [...MID_FILLERS, ...shuffled(MID_FILLERS).slice(0, 3)].forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.05), y: 183, h: 34 + r() * 14, flip: r() < 0.5 }));
-  front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 185, h: heightFor(name) * vary(), flip: false }));
-  for (let i = 0; i < 9; i++) out.push({ name: `ground-strip-${(i % 2) + 1}`, x: i / 8, y: 188, h: 24, flip: r() < 0.5 });
-  for (let i = 0; i < 2; i++) out.push({ name: pick(["wildflower-tuft-white", "wildflower-tuft-mixed"]), x: 0.15 + i * 0.55 + r() * 0.2, y: 187, h: 26, flip: r() < 0.5 });
-  for (let i = 0; i < 10; i++) out.push({ name: pick(LOW_GRASS), x: spread(10, i, 0.06), y: 189, h: 20 + r() * 10, flip: r() < 0.5 });
-  return out;
+  const tall = cycle(TALL_FILLERS, Math.max(16, Math.ceil(width / 42)));
+  tall.forEach((name, i) => out.push({ name, x: spread(tall.length, i, 0.03), y: 189, h: 62 + r() * 26, flip: r() < 0.5 }));
+  back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 188, h: heightFor(name) * vary(), flip: false }));
+  const mid = cycle(MID_FILLERS, Math.max(14, Math.ceil(width / 36)));
+  mid.forEach((name, i) => out.push({ name, x: spread(mid.length, i, 0.03), y: 190, h: 40 + r() * 14, flip: r() < 0.5 }));
+  front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 190, h: heightFor(name) * vary(), flip: false }));
+  const ahead: Piece[] = [];
+  const tufts = Math.max(2, Math.round(width / 280));
+  for (let i = 0; i < tufts; i++) ahead.push({ name: pick(["wildflower-tuft-white", "wildflower-tuft-mixed"]), x: spread(tufts, i, 0.15), y: 189, h: 26, flip: r() < 0.5 });
+  const low = Math.max(12, Math.ceil(width / 38));
+  for (let i = 0; i < low; i++) ahead.push({ name: pick(LOW_GRASS), x: spread(low, i, 0.04), y: 191, h: 22 + r() * 10, flip: r() < 0.5 });
+  return { behind: out, front: ahead };
+}
+
+/** a continuous band of ground along the bottom, overlapping so it has no
+ * gaps at any width; laid out from the live width so resizing never opens one */
+function Sticker({ p, width }: { p: Piece; width: number }) {
+  const w = p.h * ASPECT[p.name];
+  const x = p.x * width;
+  return <image href={src(p.name)} x={x - w / 2} y={p.y - p.h} width={w} height={p.h}
+    transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
+}
+
+function groundStrips(width: number): Piece[] {
+  const h = 26, w = h * ASPECT["ground-strip-1"];
+  const n = Math.ceil(width / (w * 0.7)) + 2;
+  return Array.from({ length: n }, (_, i) => ({ name: `ground-strip-${(i % 2) + 1}`, x: (i - 0.5) / (n - 2), y: 192, h, flip: i % 3 === 1 }));
 }
 
 export function GardenScene() {
@@ -116,17 +144,21 @@ export function GardenScene() {
   const [width, setWidth] = useState(550);
   // arranged once the garden is about to scroll into view: a new meadow on
   // every visit, and no sticker downloads for visitors who never get there
-  const [pieces, setPieces] = useState<Piece[] | null>(null);
+  const [pieces, setPieces] = useState<{ behind: Piece[]; front: Piece[] } | null>(null);
+  const widthRef = useRef(550);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const resize = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.height > 0) setWidth(entry.contentRect.width * 185 / entry.contentRect.height);
+      if (entry.contentRect.height > 0) {
+        widthRef.current = entry.contentRect.width * 185 / entry.contentRect.height;
+        setWidth(widthRef.current);
+      }
     });
     resize.observe(el);
     const seen = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setPieces(arrange());
+        setPieces(arrange(widthRef.current));
         seen.disconnect();
       }
     }, { rootMargin: "400px" });
@@ -134,13 +166,16 @@ export function GardenScene() {
     return () => { resize.disconnect(); seen.disconnect(); };
   }, []);
   return <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" style={{ opacity: pieces ? 1 : 0, transition: "opacity .6s ease" }}>
-    {pieces?.map((p, i) => {
-      const h = p.h;
-      const w = h * ASPECT[p.name];
-      const x = p.x * width;
-      return <image key={i} href={src(p.name)} x={x - w / 2} y={p.y - h} width={w} height={h}
-        transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
-    })}
+    <defs>
+      <linearGradient id="gardenSoil" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#7fa94f" />
+        <stop offset="1" stopColor="#5a8a4b" />
+      </linearGradient>
+    </defs>
+    {pieces && pieces.behind.map((p, i) => <Sticker key={i} p={p} width={width} />)}
+    {/* solid ground, so the bottom edge is green all the way across */}
+    {pieces && <rect x={0} y={174} width={width} height={12} fill="url(#gardenSoil)" />}
+    {pieces && [...groundStrips(width), ...pieces.front].map((p, i) => <Sticker key={i} p={p} width={width} />)}
   </svg>;
 }
 
