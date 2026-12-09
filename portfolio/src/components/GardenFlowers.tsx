@@ -160,7 +160,7 @@ export function Sky() {
   return (
     <div className={styles.sky} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src("sun-rays")} alt="" className={styles.sun} />
+      <img src={src("sun-plain")} alt="" className={styles.sun} />
       {CLOUDS.map(([name, top, width, opacity], i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={name} src={src(name)} alt="" className={styles.cloud}
