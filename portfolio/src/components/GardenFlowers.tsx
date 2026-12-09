@@ -144,12 +144,16 @@ export function GardenScene() {
   </svg>;
 }
 
-/** the sky behind the meadow: her sun, and her clouds drifting across */
-const CLOUDS: [string, React.CSSProperties][] = [
-  ["cloud-1", { top: "6%", left: "8%", width: 86, animationDuration: "100s", animationDelay: "-15s" }],
-  ["cloud-3", { top: "26%", left: "42%", width: 92, opacity: 0.9, animationDuration: "130s", animationDelay: "-70s" }],
-  ["cloud-4", { top: "3%", left: "62%", width: 40, opacity: 0.85, animationDuration: "150s", animationDelay: "-105s" }],
-  ["cloud-6", { top: "16%", left: "80%", width: 58, opacity: 0.9, animationDuration: "115s", animationDelay: "-40s" }],
+/** the sky behind the meadow: her sun, and her clouds drifting across. The
+ * clouds share one speed and start a quarter of the loop apart, so they keep
+ * their spacing and never bunch up. */
+const DRIFT_S = 140;
+const CLOUDS: [string, string, number, number][] = [
+  // name, height in the sky, width, opacity
+  ["cloud-1", "5%", 84, 1],
+  ["cloud-3", "27%", 88, 0.9],
+  ["cloud-4", "9%", 42, 0.85],
+  ["cloud-6", "20%", 60, 0.92],
 ];
 
 export function Sky() {
@@ -157,9 +161,10 @@ export function Sky() {
     <div className={styles.sky} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src("sun-rays")} alt="" className={styles.sun} />
-      {CLOUDS.map(([name, style]) => (
+      {CLOUDS.map(([name, top, width, opacity], i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={name} src={src(name)} alt="" className={styles.cloud} style={style} />
+        <img key={name} src={src(name)} alt="" className={styles.cloud}
+          style={{ top, width, opacity, left: `${5 + i * 25}%`, animationDuration: `${DRIFT_S}s`, animationDelay: `${-(DRIFT_S * (i + 0.15)) / CLOUDS.length}s` }} />
       ))}
     </div>
   );
