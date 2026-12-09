@@ -185,10 +185,10 @@ export function GardenScene() {
 const DRIFT_S = 140;
 const ASPECT_SKY: Record<string, number> = { "cloud-1": 1.286, "cloud-3": 2.628, "cloud-4": 1.173, "cloud-6": 1.304 };
 // name, height in the sky, width, opacity. Each is drawn a third wider than
-// its sticker and a little smaller, for flatter, lazier clouds.
+// its sticker, for flatter, lazier clouds, except the long one, already flat.
 const CLOUDS: [string, string, number, number][] = [
   ["cloud-1", "6%", 74, 1],
-  ["cloud-3", "28%", 82, 0.9],
+  ["cloud-3", "28%", 62, 0.9],
   ["cloud-4", "10%", 40, 0.85],
   ["cloud-6", "20%", 56, 0.92],
 ];
@@ -202,7 +202,7 @@ export function Sky() {
       {CLOUDS.map(([name, top, width, opacity], i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={name} src={src(name)} alt="" className={styles.cloud}
-          style={{ top, width, height: width / (ASPECT_SKY[name] * STRETCH), opacity, left: `${5 + i * 25}%`, animationDuration: `${DRIFT_S}s`, animationDelay: `${-(DRIFT_S * (i + 0.15)) / CLOUDS.length}s` }} />
+          style={{ top, width, height: width / (ASPECT_SKY[name] * (name === "cloud-3" ? 1 : STRETCH)), opacity, left: `${5 + i * 25}%`, animationDuration: `${DRIFT_S}s`, animationDelay: `${-(DRIFT_S * (i + 0.15)) / CLOUDS.length}s` }} />
       ))}
     </div>
   );
