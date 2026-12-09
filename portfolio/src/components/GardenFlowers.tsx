@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./GuestbookGarden.module.css";
 
+// The guestbook garden, built from her sticker set in /public/garden: 34
+// flowers, grasses, ferns, bushes and six butterflies, one per mood. The
+// meadow is rearranged on every visit.
+
 export const gardenMoods = {
   sweet: { flower: "rose", color: "#d87591" },
   excited: { flower: "sunflower", color: "#e8b33e" },
@@ -14,66 +18,113 @@ export function moodFor(value?: string): GardenMood {
   return value && Object.hasOwn(gardenMoods, value) ? value as GardenMood : "kind";
 }
 
-function Petals({ count, color, long = false }: { count: number; color: string; long?: boolean }) {
-  return <>{Array.from({ length: count }, (_, i) => <ellipse key={i} cx="0" cy={long ? -12 : -8} rx={long ? 4 : 7} ry={long ? 12 : 9} fill={color} transform={`rotate(${i * 360 / count})`} />)}</>;
+const src = (name: string) => `/garden/${name}.webp`;
+
+// width over height of each sticker, so it is placed at its true shape
+const ASPECT: Record<string, number> = {
+  "pansy-purple": 0.37, "peony-pink": 0.42, "cherry-blossom": 0.317, "cosmos-magenta": 0.407, "chicory-blue": 0.367,
+  "clover-pink": 0.32, "tansy-yellow": 0.363, "fireweed-magenta": 0.263, "bellflower-blue": 0.373, "knapweed-purple": 0.387,
+  "rose-lavender": 0.433, sunflower: 0.44, "poppy-red": 0.437, "daffodil-yellow": 0.393, "marigold-orange": 0.44,
+  "daisy-white": 0.45, "lily-of-the-valley": 0.41, "morning-glory-blue": 0.387, "cornflower-blue": 0.413, "forget-me-not": 0.3,
+  "iris-purple": 0.483, lavender: 0.223, "tulip-red": 0.267, "tulip-orange": 0.273, "tulip-yellow": 0.267, "tulip-white": 0.27,
+  "tulip-pink": 0.27, "tulip-purple": 0.273, "tulip-striped": 0.277, "rose-red": 0.363, "rose-pink": 0.36, "rose-yellow": 0.363,
+  "rose-white": 0.363, "rose-peach": 0.36, "fern-1": 1.322, "fern-2": 1.176, "fern-3": 1.351, "sprig-1": 1.075, "sprig-2": 0.87,
+  "sprig-3": 1.167, "bush-1": 1.141, "bush-2": 1.091, "clover-patch-1": 1.215, "clover-patch-2": 1.22,
+  "wildflower-tuft-white": 1.961, "wildflower-tuft-mixed": 2.174, "ground-strip-1": 3.947, "ground-strip-2": 3.659,
+  "grass-1": 1.463, "grass-2": 1.087, "grass-3": 0.78, "grass-4": 1.327, "grass-5": 1.02, "grass-6": 1.293, "grass-7": 1.395,
+  "grass-8": 0.777, "grass-9": 1.587, "grass-10": 1.299, "grass-11": 0.96, "grass-12": 1.63, "seed-grass-1": 0.637,
+  "seed-grass-2": 0.663, "seed-grass-3": 0.757, "seed-grass-4": 0.613,
+};
+
+const FLOWERS = Object.keys(ASPECT).slice(0, 34);
+const TALL_FILLERS = ["seed-grass-1", "seed-grass-2", "seed-grass-3", "seed-grass-4", "fern-1", "fern-2", "fern-3", "sprig-1", "sprig-2", "sprig-3", "grass-3", "grass-8", "grass-11", "grass-5"];
+const MID_FILLERS = ["bush-1", "bush-2", "clover-patch-1", "clover-patch-2", "grass-2", "grass-6", "grass-10", "grass-4"];
+const LOW_GRASS = ["grass-1", "grass-7", "grass-9", "grass-12"];
+
+// the flower each mood grows when its note is opened
+const MOOD_FLOWER: Record<GardenMood, string> = {
+  sweet: "rose-pink",
+  excited: "sunflower",
+  curious: "bellflower-blue",
+  funny: "poppy-red",
+  kind: "cosmos-magenta",
+  proud: "tulip-purple",
+};
+
+export function MoodFlower({ mood, className }: { mood: GardenMood; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src(MOOD_FLOWER[mood])} alt="" aria-hidden="true" className={className} />;
 }
 
-export function FlowerSprig({ mood, x = 0, y = 0, scale = 1, lean = 0 }: { mood: GardenMood; x?: number; y?: number; scale?: number; lean?: number }) {
-  const color = gardenMoods[mood].color;
-  return <g transform={`translate(${x} ${y}) scale(${scale}) rotate(${lean})`}>
-    <path d="M0 0Q-5 -35 0 -76" fill="none" stroke="#578654" strokeWidth="2.4" strokeLinecap="round" />
-    <path d="M-1 -25Q-22 -23 -25 -44Q-8 -43 -1 -25M-2 -41Q16 -37 22 -61Q5 -56 -2 -41" fill="#6b9b57" />
-    <path d="M-2 -28L-20 -40M-1 -44L17 -56" stroke="#aac381" strokeWidth=".7" fill="none" />
-    <g>
-      {mood === "excited" && <g transform="translate(0 -80)"><Petals count={13} color="#ebbb41" long /><Petals count={9} color="#f5cd5d" /><circle r="10" fill="#715035"/><circle r="7.5" fill="#845b38"/>{[[-3,-3],[3,-2],[0,2],[-4,3],[4,4]].map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r=".8" fill="#b38b50"/>)}</g>}
-      {mood === "sweet" && <g transform="translate(0 -76)"><path d="M-11 11L-17 4L-15 -7L-6 -16L5 -16L15 -9L18 2L11 13L0 17Z" fill={color}/><path d="M-12 3Q-14 -10 1 -11Q15 -9 10 5Q2 15 -8 5Q-12 -4 0 -6Q9 -5 5 2Q-2 8 -4 0Q-2 -4 2 -1" fill="none" stroke="#a84f71" strokeWidth="1.5" strokeLinecap="round"/><path d="M-10 13Q-19 8 -21 1L-14 3M10 13Q19 8 21 1L15 3" fill="#578654"/></g>}
-      {mood === "proud" && <g transform="translate(0 -79)"><path d="M-17 -15L-6 -9L0 -22L8 -9L17 -16L14 7Q0 25 -14 7Z" fill="#925b90"/><path d="M-16 -13Q-3 -8 0 10Q2 -9 17 -15L13 8Q0 23 -13 8Z" fill={color}/><path d="M0 0Q-1 -13 0 -20Q13 -9 9 8Q2 16 0 0" fill="#ce91b4"/></g>}
-      {mood === "kind" && <g transform="translate(0 -79)"><Petals count={6} color={color}/><circle r="4.5" fill="#efd37b"/><path d="M-2 -2L2 2M2 -2L-2 2" stroke="#b99a43" strokeWidth=".8"/></g>}
-      {mood === "funny" && <g transform="translate(0 -78)"><path d="M0 0Q-28 3 -21 -14Q-17 -23 -4 -13Q3 -26 15 -19Q28 -14 16 -2Q28 10 12 15Q1 18 -3 7Q-20 19 -24 5Q-26 -7 0 0" fill={color}/><path d="M-4 -10Q2 0 -3 9M9 -10Q1 -3 10 8" stroke="#f8b678" strokeWidth="1" fill="none"/><circle r="5" fill="#4d5042"/>{Array.from({length:8},(_,i)=><path key={i} d="M0 -4V-8" stroke="#424c3d" transform={`rotate(${i*45})`}/>)}</g>}
-      {mood === "curious" && <><path d="M0 -48Q-10 -74 2 -107M0 -65L14 -74M0 -79L-12 -87M1 -94L12 -99" fill="none" stroke="#578654" strokeWidth="1.5"/>{[[-10,-87],[13,-74],[11,-99],[2,-108],[-2,-61]].map(([cx,cy],i)=><g key={i} transform={`translate(${cx} ${cy}) rotate(${i%2?20:-15})`}><path d="M-5 -2Q0 -9 5 -2L7 6L3 5L0 8L-3 5L-7 6Z" fill={i%2?"#86bbcc":color}/><circle cy="4" r="1.6" fill="#f5d271"/></g>)}</>}
-    </g>
-  </g>;
+export function Butterfly({ mood }: { mood: GardenMood }) {
+  return (
+    <span className={styles.butterfly} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src(`butterfly-${mood}`)} alt="" className={styles.wings} />
+    </span>
+  );
+}
+
+/** one sticker in the meadow: centred on x (a share of the width), standing on y, h tall */
+interface Piece { name: string; x: number; y: number; h: number; flip: boolean }
+
+function arrange(): Piece[] {
+  const r = Math.random;
+  const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)];
+  const shuffled = <T,>(list: T[]) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const spread = (n: number, i: number, jitter: number, offset = 0) =>
+    Math.min(0.99, Math.max(0.01, (i + 0.5 + offset) / n + (r() - 0.5) * jitter));
+  const out: Piece[] = [];
+  const flowers = shuffled(FLOWERS);
+  const back = flowers.slice(0, 20);
+  const front = flowers.slice(20);
+
+  shuffled(TALL_FILLERS).forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.04), y: 176, h: 55 + r() * 28, flip: r() < 0.5 }));
+  back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 178, h: 128 + r() * 24, flip: false }));
+  [...MID_FILLERS, ...shuffled(MID_FILLERS).slice(0, 3)].forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.05), y: 183, h: 34 + r() * 14, flip: r() < 0.5 }));
+  front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 184, h: 92 + r() * 22, flip: false }));
+  for (let i = 0; i < 9; i++) out.push({ name: `ground-strip-${(i % 2) + 1}`, x: i / 8, y: 188, h: 24, flip: r() < 0.5 });
+  for (let i = 0; i < 2; i++) out.push({ name: pick(["wildflower-tuft-white", "wildflower-tuft-mixed"]), x: 0.15 + i * 0.55 + r() * 0.2, y: 187, h: 26, flip: r() < 0.5 });
+  for (let i = 0; i < 10; i++) out.push({ name: pick(LOW_GRASS), x: spread(10, i, 0.06), y: 189, h: 20 + r() * 10, flip: r() < 0.5 });
+  return out;
 }
 
 export function GardenScene() {
   const ref = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(550);
+  // arranged once the garden is about to scroll into view: a new meadow on
+  // every visit, and no sticker downloads for visitors who never get there
+  const [pieces, setPieces] = useState<Piece[] | null>(null);
   useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => {
+    const el = ref.current;
+    if (!el) return;
+    const resize = new ResizeObserver(([entry]) => {
       if (entry.contentRect.height > 0) setWidth(entry.contentRect.width * 185 / entry.contentRect.height);
     });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
+    resize.observe(el);
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setPieces(arrange());
+        seen.disconnect();
+      }
+    }, { rootMargin: "400px" });
+    seen.observe(el);
+    return () => { resize.disconnect(); seen.disconnect(); };
   }, []);
-  const plants: [GardenMood,number,number,number,number][] = [
-    ["kind",28,160,.65,-12],["sweet",62,170,.74,-7],["excited",103,166,1,-12],
-    ["curious",144,169,.88,-5],["proud",184,167,.95,3],["funny",223,174,.65,-8],
-    ["kind",269,169,.9,6],["excited",309,164,.86,10],["sweet",352,175,.62,7],
-    ["curious",389,168,.94,7],["proud",430,171,.72,-8],["funny",474,169,.78,10],
-    ["kind",518,173,.65,-2],
-  ];
-  return <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <path transform={`scale(${width / 550} 1)`} d="M5 180Q8 161 44 163Q100 147 145 165Q200 143 247 164Q308 146 355 164Q407 148 455 164Q509 151 545 180Z" fill="#8cab6e" opacity=".38"/>
-    <g fill="#749757" opacity=".65"><path d="M17 176Q6 149 4 143Q25 153 25 175M530 177Q543 148 549 146Q546 167 538 179M240 178Q237 142 229 128Q250 145 248 179"/></g>
-    {plants.map(([mood,x,y,scale,lean],i)=><FlowerSprig key={i} mood={mood} x={x * width / 550} y={y} scale={scale} lean={lean}/>)}
-    <g fill="#86a65f"><path d="M75 178Q65 150 65 143Q82 160 80 179M365 179Q378 153 387 148Q382 168 374 180"/></g>
-  </svg>;
-}
-
-export function Butterfly({ mood }: { mood: GardenMood }) {
-  const color = gardenMoods[mood].color;
-  return <svg viewBox="0 0 64 56" aria-hidden="true" className={styles.butterfly}>
-    {[false, true].map(mirror => <g key={String(mirror)} transform={mirror ? "translate(64 0) scale(-1 1)" : undefined}>
-      <g className={styles.wings}>
-        <path d="M31 29C25 12 11 2 6 9C1 16 7 30 23 33C9 28 5 39 12 46C20 53 29 43 31 34Z" fill={color} stroke="#66536c" strokeWidth="1.2" strokeLinejoin="round"/>
-        <path d="M29 28C22 16 13 10 10 12C8 17 13 26 26 29M28 35C19 32 13 35 14 40C17 45 25 40 28 35" fill="#fff3e8" opacity=".4"/>
-        <path d="M30 30L11 12M30 30L8 22M29 32L14 27M29 35L14 40M29 35L21 45" fill="none" stroke="#66536c" strokeWidth=".7" opacity=".6"/>
-        {[[7,14],[8,20],[11,26],[12,37],[15,44],[21,45]].map(([cx,cy],i)=><circle key={i} cx={cx} cy={cy} r="1.2" fill="#fff8e9"/>)}
-      </g>
-    </g>)}
-    <path d="M31 25Q29 20 26 19M33 25Q35 20 38 19" fill="none" stroke="#514052" strokeWidth="1" strokeLinecap="round"/>
-    <ellipse cx="32" cy="32" rx="1.8" ry="10" fill="#514052"/>
-    <circle cx="32" cy="23" r="2" fill="#514052"/>
+  return <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" style={{ opacity: pieces ? 1 : 0, transition: "opacity .6s ease" }}>
+    {pieces?.map((p, i) => {
+      const h = p.h;
+      const w = h * ASPECT[p.name];
+      const x = p.x * width;
+      return <image key={i} href={src(p.name)} x={x - w / 2} y={p.y - h} width={w} height={h}
+        transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
+    })}
   </svg>;
 }

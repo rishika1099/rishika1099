@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFeatureCopy } from "./FeatureCopy";
-import { Butterfly, FlowerSprig, GardenScene, gardenMoods, moodFor } from "./GardenFlowers";
+import { Butterfly, GardenScene, MoodFlower, gardenMoods, moodFor } from "./GardenFlowers";
 import styles from "./GuestbookGarden.module.css";
 
 export interface GuestEntry {
@@ -21,7 +21,7 @@ function NoteDialog({ entry, onClose }: { entry: GuestEntry; onClose: () => void
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className={styles.dialog} onClose={onClose} aria-labelledby="garden-note-name" onClick={event => { if (event.target === event.currentTarget) ref.current?.close(); }}>
     <button autoFocus type="button" className={styles.close} onClick={() => ref.current?.close()}>{t("contact.garden.close")}</button>
-    <svg className={styles.flower} viewBox="-35 -115 70 120" aria-hidden="true"><FlowerSprig mood={moodFor(entry.mood)} /></svg>
+    <MoodFlower mood={moodFor(entry.mood)} className={styles.flower} />
     <h3 id="garden-note-name">{entry.name || t("contact.guestbook.anonymous")}</h3>
     <p className={styles.message}>{entry.message}</p>
     <p className={styles.mood}>{t(`contact.garden.mood.${moodFor(entry.mood)}`)} · {t(`contact.garden.flower.${gardenMoods[moodFor(entry.mood)].flower}`)}</p>
