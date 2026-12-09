@@ -37,6 +37,18 @@ const ASPECT: Record<string, number> = {
 };
 
 const FLOWERS = Object.keys(ASPECT).slice(0, 34);
+
+// roughly how tall each one grows, in cm, so a sunflower stands over a pansy
+const GROWS_CM: Record<string, number> = {
+  sunflower: 180, "fireweed-magenta": 120, "cherry-blossom": 110, "chicory-blue": 100, "cosmos-magenta": 100,
+  "tansy-yellow": 90, "iris-purple": 80, "peony-pink": 75, "knapweed-purple": 70, rose: 70, "poppy-red": 60,
+  lavender: 60, "cornflower-blue": 60, "morning-glory-blue": 60, tulip: 45, "marigold-orange": 45,
+  "daffodil-yellow": 40, "bellflower-blue": 40, "daisy-white": 40, "forget-me-not": 25, "lily-of-the-valley": 20,
+  "pansy-purple": 20, "clover-pink": 20,
+};
+const grows = (name: string) => GROWS_CM[name] ?? GROWS_CM[name.split("-")[0]];
+/** a height in the scene, squeezed so the tallest still fit under the butterflies */
+const heightFor = (name: string) => Math.min(168, 55 + grows(name) * 0.72);
 const TALL_FILLERS = ["seed-grass-1", "seed-grass-2", "seed-grass-3", "seed-grass-4", "fern-1", "fern-2", "fern-3", "sprig-1", "sprig-2", "sprig-3", "grass-3", "grass-8", "grass-11", "grass-5"];
 const MID_FILLERS = ["bush-1", "bush-2", "clover-patch-1", "clover-patch-2", "grass-2", "grass-6", "grass-10", "grass-4"];
 const LOW_GRASS = ["grass-1", "grass-7", "grass-9", "grass-12"];
@@ -82,14 +94,17 @@ function arrange(): Piece[] {
   const spread = (n: number, i: number, jitter: number, offset = 0) =>
     Math.min(0.99, Math.max(0.01, (i + 0.5 + offset) / n + (r() - 0.5) * jitter));
   const out: Piece[] = [];
-  const flowers = shuffled(FLOWERS);
-  const back = flowers.slice(0, 20);
-  const front = flowers.slice(20);
+  // the taller half stands at the back, the shorter half in front, each row in
+  // a new order every visit
+  const byHeight = [...FLOWERS].sort((a, b) => grows(b) - grows(a));
+  const back = shuffled(byHeight.slice(0, 19));
+  const front = shuffled(byHeight.slice(19));
+  const vary = () => 0.92 + r() * 0.16;
 
   shuffled(TALL_FILLERS).forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.04), y: 176, h: 55 + r() * 28, flip: r() < 0.5 }));
-  back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 178, h: 128 + r() * 24, flip: false }));
+  back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 178, h: heightFor(name) * vary(), flip: false }));
   [...MID_FILLERS, ...shuffled(MID_FILLERS).slice(0, 3)].forEach((name, i, all) => out.push({ name, x: spread(all.length, i, 0.05), y: 183, h: 34 + r() * 14, flip: r() < 0.5 }));
-  front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 184, h: 92 + r() * 22, flip: false }));
+  front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 185, h: heightFor(name) * vary(), flip: false }));
   for (let i = 0; i < 9; i++) out.push({ name: `ground-strip-${(i % 2) + 1}`, x: i / 8, y: 188, h: 24, flip: r() < 0.5 });
   for (let i = 0; i < 2; i++) out.push({ name: pick(["wildflower-tuft-white", "wildflower-tuft-mixed"]), x: 0.15 + i * 0.55 + r() * 0.2, y: 187, h: 26, flip: r() < 0.5 });
   for (let i = 0; i < 10; i++) out.push({ name: pick(LOW_GRASS), x: spread(10, i, 0.06), y: 189, h: 20 + r() * 10, flip: r() < 0.5 });
