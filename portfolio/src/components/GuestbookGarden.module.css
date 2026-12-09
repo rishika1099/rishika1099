@@ -1,8 +1,14 @@
 .garden{display:flex;flex-direction:column;flex:1;min-width:0;color:var(--color-ink,#514d64);}
 .toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:8px 0;font-size:12px;}
 .pagination button,.close{padding:8px 14px;border-radius:24px;font-size:12px;cursor:pointer;}
-.scene{position:relative;height:180px;min-height:180px;margin-top:0;}
-.landscape{position:absolute;inset:0;width:100%;height:100%;}
+.scene{position:relative;height:236px;min-height:236px;margin-top:4px;border-radius:20px;overflow:hidden;isolation:isolate;}
+.landscape{position:absolute;left:0;right:0;bottom:0;width:100%;height:180px;}
+.sky{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#7fc6f2 0%,#a9dbf8 45%,#d8effc 78%,#eef9ff 100%);}
+.sun{position:absolute;top:16px;right:9%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffdf0 0%,#ffeb8c 45%,#ffc93f 100%);box-shadow:0 0 22px 8px #fff3b0cc,0 0 60px 22px #fff6c866;}
+.sun::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#fff4b855 0deg 7deg,transparent 7deg 22.5deg);-webkit-mask:radial-gradient(circle,transparent 26px,#000 28px,transparent 45px);mask:radial-gradient(circle,transparent 26px,#000 28px,transparent 45px);animation:sunspin 60s linear infinite;}
+@keyframes sunspin{to{transform:rotate(360deg);}}
+.cloud{position:absolute;height:auto;filter:drop-shadow(0 3px 4px #5d8fb433);animation:cloudDrift linear infinite;}
+@keyframes cloudDrift{from{left:-18%;}to{left:104%;}}
 .bed{position:absolute;inset:0;list-style:none;padding:0;margin:0;}
 .bed li{position:absolute;transform:translateX(-50%);}
 .bloom{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;background:transparent;}
@@ -22,7 +28,7 @@
 .dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 32px));max-height:85dvh;overflow:auto;border:1px solid #fff;border-radius:28px;padding:24px;background:#fff7ed;color:#514d64;box-shadow:0 20px 90px #362b4544;text-align:center;}
 .dialog::backdrop{background:#30273966;backdrop-filter:blur(4px);}.close{display:block;margin-left:auto;}.dialog .flower{margin:0 auto;height:150px;}.dialog h3{font-family:var(--font-serif),Georgia,serif;font-size:28px;overflow-wrap:anywhere;}.message{text-align:left;margin-top:18px;font-size:15px;}.mood,.dialog time{display:block;font-size:12px;opacity:.75;margin-top:12px;}
 .garden button:focus-visible,.dialog button:focus-visible{outline:2px solid #775a89;outline-offset:3px;}
-@media(prefers-reduced-motion:reduce){.wings{animation:none;}}
+@media(prefers-reduced-motion:reduce){.wings,.sun::before,.cloud{animation:none;}}
 @media(max-width:767px){.landscape{height:auto;aspect-ratio:550/185;top:auto;bottom:0;}}
 
 :global(body[data-whimsy]) .toolbar,

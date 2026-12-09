@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./GuestbookGarden.module.css";
 
 // The guestbook garden, built from her sticker set in /public/garden: 34
@@ -142,4 +142,44 @@ export function GardenScene() {
         transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
     })}
   </svg>;
+}
+
+/** a puffy cloud, lit from above and shaded underneath like the stickers */
+function Cloud({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  const id = "c" + useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <svg viewBox="0 0 120 62" className={className} style={style} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}f`} gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="58">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".62" stopColor="#f4f9ff" />
+          <stop offset="1" stopColor="#cfe0f2" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${id}f)`}>
+        <circle cx="32" cy="38" r="17" />
+        <circle cx="54" cy="26" r="21" />
+        <circle cx="79" cy="30" r="17" />
+        <circle cx="97" cy="40" r="13" />
+        <rect x="15" y="36" width="96" height="20" rx="10" />
+      </g>
+      <g fill="#fff" opacity=".85">
+        <ellipse cx="47" cy="16" rx="8" ry="4.5" transform="rotate(-18 47 16)" />
+        <ellipse cx="25" cy="31" rx="5" ry="3" transform="rotate(-25 25 31)" />
+        <ellipse cx="74" cy="20" rx="5" ry="3" transform="rotate(-12 74 20)" />
+      </g>
+    </svg>
+  );
+}
+
+/** the sky behind the meadow: a warm sun and clouds drifting across */
+export function Sky() {
+  return (
+    <div className={styles.sky} aria-hidden="true">
+      <div className={styles.sun} />
+      <Cloud className={styles.cloud} style={{ top: "8%", left: "12%", width: 92, animationDuration: "95s", animationDelay: "-20s" }} />
+      <Cloud className={styles.cloud} style={{ top: "22%", left: "48%", width: 64, opacity: 0.85, animationDuration: "120s", animationDelay: "-75s" }} />
+      <Cloud className={styles.cloud} style={{ top: "2%", left: "70%", width: 54, opacity: 0.75, animationDuration: "140s", animationDelay: "-110s" }} />
+    </div>
+  );
 }

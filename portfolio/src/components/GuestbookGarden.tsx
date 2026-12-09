@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFeatureCopy } from "./FeatureCopy";
-import { Butterfly, GardenScene, MoodFlower, gardenMoods, moodFor } from "./GardenFlowers";
+import { Butterfly, GardenScene, MoodFlower, Sky, gardenMoods, moodFor } from "./GardenFlowers";
 import styles from "./GuestbookGarden.module.css";
 
 export interface GuestEntry {
@@ -43,6 +43,7 @@ export default function GuestbookGarden({ entries }: { entries: GuestEntry[] }) 
 
     </div>
     <div className={styles.scene}>
+      <Sky />
       <GardenScene />
       {!entries.length ? <p className={styles.empty}>{t("contact.garden.empty")}</p> :
         <ul className={styles.bed} aria-label={t("contact.garden.garden")}>
