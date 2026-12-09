@@ -15,6 +15,31 @@ export interface GuestEntry {
 
 const BED_SIZE = 8;
 
+interface Perch { left: number; top: number; tilt: number; flip: boolean; delay: number }
+
+/** butterflies scattered anywhere in the sky and over the flowers, each at its
+ * own angle, never on top of each other or the sun. New spots on every visit. */
+function scatter(count: number, width: number, height: number): Perch[] {
+  const out: Perch[] = [];
+  for (let i = 0; i < count; i++) {
+    let best: Perch | null = null;
+    let bestGap = -1;
+    for (let tries = 0; tries < 60; tries++) {
+      const left = 7 + Math.random() * 86;
+      const top = 3 + Math.random() * 50;
+      if (left > 76 && top < 32) continue; // the sun
+      const gap = Math.min(Infinity, ...out.map(o => Math.hypot((o.left - left) * width / 100, (o.top - top) * height / 100)));
+      if (gap > bestGap) {
+        bestGap = gap;
+        best = { left, top, tilt: Math.round(Math.random() * 50 - 25), flip: Math.random() < 0.5, delay: -Math.random() * 4 };
+      }
+      if (gap > 75) break;
+    }
+    out.push(best ?? { left: 10 + i * 11, top: 20, tilt: 0, flip: false, delay: 0 });
+  }
+  return out;
+}
+
 function NoteDialog({ entry, onClose }: { entry: GuestEntry; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useFeatureCopy();
@@ -37,22 +62,35 @@ export default function GuestbookGarden({ entries }: { entries: GuestEntry[] }) 
   const current = Math.min(page, pages - 1);
   const visible = entries.slice(current * BED_SIZE, (current + 1) * BED_SIZE);
   const selected = entries.find(entry => entry.id === selectedId);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [perches, setPerches] = useState<Perch[] | null>(null);
+  // after mount, so the server and browser agree on the first paint
+  useEffect(() => {
+    const box = sceneRef.current?.getBoundingClientRect();
+    setPerches(scatter(visible.length, box?.width || 500, box?.height || 236));
+  }, [current, visible.length]);
   return <div className={styles.garden}>
     <div className={styles.toolbar}>
       <p>{t("contact.garden.count", { count: entries.length })}</p>
 
     </div>
-    <div className={styles.scene}>
+    <div ref={sceneRef} className={styles.scene}>
       <Sky />
       <GardenScene />
       {!entries.length ? <p className={styles.empty}>{t("contact.garden.empty")}</p> :
         <ul className={styles.bed} aria-label={t("contact.garden.garden")}>
-          {visible.map((entry, index) => <li key={entry.id} style={{ left: `${10 + index % 4 * 26}%`, top: `${index < 4 ? 8 : 43}%` }}>
+          {visible.map((entry, index) => {
+            const spot = perches?.[index];
+            return <li key={entry.id} className={spot ? styles.landed : undefined} style={spot ? {
+              left: `${spot.left}%`, top: `${spot.top}%`,
+              ["--tilt" as string]: `${spot.tilt}deg`, ["--flip" as string]: spot.flip ? -1 : 1, ["--delay" as string]: `${spot.delay}s`,
+            } : undefined}>
             <button className={styles.bloom} type="button" aria-haspopup="dialog" aria-label={t("contact.garden.open", { name: entry.name || t("contact.guestbook.anonymous") })} onClick={() => setSelectedId(entry.id)}>
               <Butterfly mood={moodFor(entry.mood)} />
               <span>{entry.name || t("contact.guestbook.anonymous")}</span>
             </button>
-          </li>)}
+          </li>;
+          })}
         </ul>}
     </div>
     {pages > 1 && <nav className={styles.pagination} aria-label={t("contact.garden.beds")}>
