@@ -1,8 +1,9 @@
-// Original sampled string ensemble and harp reveal, loaded only on a click.
-// Keeping the recording out of initial page loads preserves normal-mode speed.
+// Original sampled string ensemble and harp: a rising reveal when painting mode
+// turns on, and the same harp line falling when it turns off. Loaded only on a
+// click, so the recordings stay out of normal page loads.
 export function playWhimsyChime(entering: boolean): () => void {
-  if (!entering || typeof Audio === "undefined") return () => {};
-  const audio = new Audio("/audio/celestial-reveal-v1.mp3");
+  if (typeof Audio === "undefined") return () => {};
+  const audio = new Audio(entering ? "/audio/celestial-reveal-v1.mp3" : "/audio/celestial-farewell-v1.mp3");
   audio.volume = 0.65;
   let disposed = false;
   const timer = window.setTimeout(dispose, 15000);
