@@ -80,11 +80,10 @@ export function Butterfly({ mood }: { mood: GardenMood }) {
 /** one sticker in the meadow: centred on x (a share of the width), standing on y, h tall */
 interface Piece { name: string; x: number; y: number; h: number; flip: boolean }
 
-/** the meadow for a garden this many units wide (the scene is 185 tall). Every
- * piece's base sits at or below the bottom edge so nothing floats, and the
- * fillers get denser on wide screens so no sky shows between plants. Returns
+/** a fresh meadow (the scene is 185 tall). Every
+ * piece's base sits at or below the bottom edge so nothing floats. Returns
  * what goes behind the ground strips and what goes in front of them. */
-function arrange(width: number): { behind: Piece[]; front: Piece[] } {
+function arrange(): { behind: Piece[]; front: Piece[] } {
   const r = Math.random;
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)];
   const shuffled = <T,>(list: T[]) => {
@@ -98,11 +97,6 @@ function arrange(width: number): { behind: Piece[]; front: Piece[] } {
   const spread = (n: number, i: number, jitter: number, offset = 0) =>
     Math.min(0.99, Math.max(0.01, (i + 0.5 + offset) / n + (r() - 0.5) * jitter));
   const out: Piece[] = [];
-  const cycle = (list: string[], n: number) => {
-    const a: string[] = [];
-    while (a.length < n) a.push(...shuffled(list));
-    return a.slice(0, n);
-  };
   // the taller half stands at the back, the shorter half in front, each row in
   // a new order every visit
   const byHeight = [...FLOWERS].sort((a, b) => grows(b) - grows(a));
@@ -110,17 +104,17 @@ function arrange(width: number): { behind: Piece[]; front: Piece[] } {
   const front = shuffled(byHeight.slice(19));
   const vary = () => 0.92 + r() * 0.16;
 
-  const tall = cycle(TALL_FILLERS, Math.max(16, Math.ceil(width / 42)));
-  tall.forEach((name, i) => out.push({ name, x: spread(tall.length, i, 0.03), y: 189, h: 62 + r() * 26, flip: r() < 0.5 }));
+  const tall = shuffled(TALL_FILLERS);
+  tall.forEach((name, i) => out.push({ name, x: spread(tall.length, i, 0.04), y: 187, h: 55 + r() * 28, flip: r() < 0.5 }));
   back.forEach((name, i) => out.push({ name, x: spread(back.length, i, 0.018), y: 188, h: heightFor(name) * vary(), flip: false }));
-  const mid = cycle(MID_FILLERS, Math.max(14, Math.ceil(width / 36)));
-  mid.forEach((name, i) => out.push({ name, x: spread(mid.length, i, 0.03), y: 190, h: 40 + r() * 14, flip: r() < 0.5 }));
+  const mid = [...MID_FILLERS, ...shuffled(MID_FILLERS).slice(0, 3)];
+  mid.forEach((name, i) => out.push({ name, x: spread(mid.length, i, 0.05), y: 189, h: 34 + r() * 14, flip: r() < 0.5 }));
   front.forEach((name, i) => out.push({ name, x: spread(front.length, i, 0.02, 0.25), y: 190, h: heightFor(name) * vary(), flip: false }));
   const ahead: Piece[] = [];
-  const tufts = Math.max(2, Math.round(width / 280));
+  const tufts = 2;
   for (let i = 0; i < tufts; i++) ahead.push({ name: pick(["wildflower-tuft-white", "wildflower-tuft-mixed"]), x: spread(tufts, i, 0.15), y: 189, h: 26, flip: r() < 0.5 });
-  const low = Math.max(12, Math.ceil(width / 38));
-  for (let i = 0; i < low; i++) ahead.push({ name: pick(LOW_GRASS), x: spread(low, i, 0.04), y: 191, h: 22 + r() * 10, flip: r() < 0.5 });
+  const low = 10;
+  for (let i = 0; i < low; i++) ahead.push({ name: pick(LOW_GRASS), x: spread(low, i, 0.04), y: 191, h: 20 + r() * 10, flip: r() < 0.5 });
   return { behind: out, front: ahead };
 }
 
@@ -145,20 +139,16 @@ export function GardenScene() {
   // arranged once the garden is about to scroll into view: a new meadow on
   // every visit, and no sticker downloads for visitors who never get there
   const [pieces, setPieces] = useState<{ behind: Piece[]; front: Piece[] } | null>(null);
-  const widthRef = useRef(550);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const resize = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.height > 0) {
-        widthRef.current = entry.contentRect.width * 185 / entry.contentRect.height;
-        setWidth(widthRef.current);
-      }
+      if (entry.contentRect.height > 0) setWidth(entry.contentRect.width * 185 / entry.contentRect.height);
     });
     resize.observe(el);
     const seen = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        setPieces(arrange(widthRef.current));
+        setPieces(arrange());
         seen.disconnect();
       }
     }, { rootMargin: "400px" });
