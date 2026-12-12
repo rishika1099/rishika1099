@@ -177,6 +177,19 @@ interface GhRepo {
   topics?: string[];
   language: string | null;
   fork: boolean;
+  created_at?: string;
+  pushed_at?: string;
+}
+
+// A fork counts as her project once she has done work in it: team projects
+// live in a teammate's account and are forked here, then pushed to for weeks.
+// A fork she never pushed to (a tutorial, a library she starred the hard way)
+// stays out.
+const DAY_MS = 24 * 60 * 60 * 1000;
+function workedOn(r: GhRepo): boolean {
+  if (!r.fork) return true;
+  if (!r.description || !r.created_at || !r.pushed_at) return false;
+  return Date.parse(r.pushed_at) - Date.parse(r.created_at) > DAY_MS;
 }
 
 /**
@@ -246,7 +259,7 @@ export async function getAllProjects(): Promise<Project[]> {
   const extra: Project[] = repos
     .filter(
       (r) =>
-        !r.fork &&
+        workedOn(r) &&
         r.name.toLowerCase() !== GH_USER &&
         !curatedSlugs.has(r.name.toLowerCase()),
     )

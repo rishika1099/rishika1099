@@ -199,7 +199,8 @@ async function main() {
 
   const repos = (await fetchRepos()).filter(
     (r) =>
-      !r.fork &&
+      // a fork counts once she has pushed work to it (team projects are forked here)
+      (!r.fork || (r.description && Date.parse(r.pushed_at) - Date.parse(r.created_at) > 864e5)) &&
       !r.archived &&
       !r.private &&
       r.name.toLowerCase() !== USER.toLowerCase() &&
