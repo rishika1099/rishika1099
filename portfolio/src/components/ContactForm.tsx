@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { m } from "framer-motion";
 import { useFeatureCopy } from "./FeatureCopy";
+import InlineSendButton from "./InlineSendButton";
 
 const encode = (data: Record<string, string>) =>
   Object.keys(data)
@@ -98,6 +99,7 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
         />
       </div>
 
+      <div className="relative mt-3">
       <textarea
         name="message"
         required
@@ -106,23 +108,16 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
         aria-label={t("contact.form.placeholder.message")}
         value={form.message}
         onChange={(e) => setForm({ ...form, message: e.target.value })}
-        className={`${inputClass} mt-3 w-full resize-none leading-relaxed`}
+        className={`${inputClass} block h-[126px] w-full resize-none pr-16 leading-relaxed`}
       />
 
-      <div className="mt-4 text-center">
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className="rounded-full bg-blush px-7 py-3 font-body font-semibold text-ink transition hover:scale-105 disabled:opacity-50"
-        >
-          {status === "sending" ? text("contact.form.sending") : t("contact.form.send")}
-        </button>
+        <InlineSendButton busy={status === "sending"} label={status === "sending" ? text("contact.form.sending") : t("contact.form.send")} />
+      </div>
         {status === "error" && (
           <p className="mt-2 font-body text-sm text-[#c0506b]">
             {text("contact.form.error")}
           </p>
         )}
-      </div>
     </m.form>
   );
 }

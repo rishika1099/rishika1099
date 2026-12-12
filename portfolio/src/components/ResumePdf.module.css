@@ -1,0 +1,11 @@
+.document { width: 100%; max-width: 850px; margin-inline: auto; }
+.page { position: relative; margin: 0 0 16px; background: white !important; color: #202020 !important; border-radius: 5px; overflow: hidden; box-shadow: 0 3px 20px #19213320; }
+.canvas { display: block; width: 100%; height: auto; }
+.loading { position: absolute; inset: 20px; font-size: 14px; color: #293343 !important; }
+.overlays { position: absolute; inset: 0; pointer-events: none; }
+.overlays > span { position: absolute; transition: opacity 150ms ease, box-shadow 150ms ease; }
+.marker { background: var(--role-color, #eee6cf); opacity: .65; mix-blend-mode: multiply; border-radius: 20% 5% 18% 4%; transform: scaleY(.85) translateY(12%); }
+.focus { opacity: 1; box-shadow: 0 0 6px 2px var(--role-color, #eee6cf); }
+.dimmed { background: #ffffff9e; opacity: .38; }
+@media (prefers-reduced-motion: reduce) { .overlays > span { transition: none; } }
+@media print { .overlays { display: none; } }

@@ -1,0 +1,21 @@
+.root { min-width: 0; --role-color: #eee6cf; }
+.line { transition: opacity 160ms ease; overflow-wrap: anywhere; }
+.dimmed { opacity: .72; }
+.root .marker, .root .marker * {
+  color: #293343 !important;
+  text-shadow: none !important;
+}
+.marker {
+  background: linear-gradient(177deg, transparent 3%, var(--role-color) 5%, var(--role-color) 95%, transparent 97%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: .28em .12em .32em .16em;
+  padding: 0 .09em;
+  transition: box-shadow 160ms ease;
+}
+.glow { box-shadow: 0 2px 0 var(--role-color), 0 0 9px var(--role-color); }
+.root .chip, .root .pill { background: var(--role-color) !important; color: #293343 !important; text-shadow: none !important; }
+.chip { min-height: 44px; border: 1px solid transparent; cursor: pointer; }
+.chip:hover, .chip:focus-visible { outline: 2px solid #536077; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .line, .marker { transition: none; } }
+@media print { .marker { background: none; box-shadow: none; } .dimmed { opacity: 1; } }

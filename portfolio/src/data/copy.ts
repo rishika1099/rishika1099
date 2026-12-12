@@ -13,6 +13,17 @@ export interface CopyBlock {
 }
 
 export const featureCopyDefaults: Record<string, CopyBlock> = {
+  "recruiter.pdf.loading": { page: "recruiter", label: "PDF loading", text: "Loading the résumé PDF..." },
+  "recruiter.pdf.page": { page: "recruiter", label: "PDF page label", text: "Résumé PDF, page {page}" },
+  "recruiter.pdf.fallback": { page: "recruiter", label: "PDF fallback", text: "The PDF preview could not load. You can read the résumé below or open the PDF directly." },
+  "recruiter.match.hint": { page: "recruiter", label: "skill evidence hint", text: "Hover or focus a skill to find its evidence in the résumé." },
+  "recruiter.match.count": { page: "recruiter", label: "posting match count", text: "{count} lines match this posting" },
+  "recruiter.match.countOne": { page: "recruiter", label: "one posting match", text: "1 line matches this posting" },
+  "recruiter.match.reading": { page: "recruiter", label: "posting loading", text: "reading it ✦" },
+  "recruiter.match.error": { page: "recruiter", label: "posting error", text: "That did not work. Please try again." },
+  "recruiter.match.gaps": { page: "recruiter", label: "posting evidence gaps", text: "Not evidenced here:" },
+  "recruiter.match.projects": { page: "recruiter", label: "posting projects hint", text: "the ones closest to that posting ✦" },
+  "recruiter.match.skills": { page: "recruiter", label: "posting skills hint", text: "the ones that posting asks for, that she can show ✦" },
   ...Object.fromEntries(paintingPages.map(page => [`whimsy.artwork.${page.id}`, {
     page: page.id, label: `Whimsy artwork for ${page.id}`, text: page.defaultSlug,
     hint: "Use the artwork gallery to choose a painting.",
@@ -28,6 +39,11 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "home.whimsy.gallery.loading": { page: "home", label: "Artwork loading", text: "Opening the gallery..." },
   "home.whimsy.gallery.open": { page: "home", label: "Artwork page link", text: "Open page" },
   "home.whimsy.gallery.current": { page: "home", label: "Current artwork badge", text: "Current painting" },
+  "painting.credit.monet-spring-flowers": { page: "home", label: "Spring Flowers credit", text: "Spring Flowers · Claude Monet" },
+  "painting.credit.monet-agapanthus": { page: "home", label: "Water Lilies (Agapanthus) credit", text: "Water Lilies (Agapanthus) · Claude Monet" },
+  "painting.credit.monet-lilies-1906": { page: "home", label: "Water Lilies (1906) credit", text: "Water Lilies (1906) · Claude Monet" },
+  "painting.credit.whistler-nocturne": { page: "home", label: "Nocturne: Blue and Gold, Southampton Water credit", text: "Nocturne: Blue and Gold, Southampton Water · James McNeill Whistler" },
+  "painting.credit.church-moonlight": { page: "home", label: "Niagara Falls by Moonlight credit", text: "Niagara Falls by Moonlight · Frederic Edwin Church" },
   "painting.credit.almond-blossom": { page: "home", label: "Almond Blossom credit", text: "Almond Blossom · Vincent van Gogh" },
   "painting.credit.wheatfield": { page: "home", label: "Wheatfield credit", text: "Wheatfield under Thunderclouds · Vincent van Gogh" },
   "painting.credit.rhone": { page: "home", label: "Rhône credit", text: "Starry Night over the Rhône · Vincent van Gogh" },

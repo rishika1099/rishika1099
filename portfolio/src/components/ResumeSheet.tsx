@@ -1,3 +1,4 @@
+import { EvidenceText } from "./RecruiterEvidence";
 import type { ResumeSection } from "@/lib/resumeTex";
 
 // The resume body, rendered from the same .tex the PDF is compiled from.
@@ -19,8 +20,9 @@ function TexSection({ section }: { section: ResumeSection }) {
             <p
               key={i}
               className="font-body text-sm text-ink [&_strong]:font-bold"
-              dangerouslySetInnerHTML={{ __html: l }}
-            />
+              >
+                <EvidenceText html={l} />
+              </p>
           ))}
         </div>
       )}
@@ -34,29 +36,33 @@ function TexSection({ section }: { section: ResumeSection }) {
                   className={`font-body text-[15px] text-ink [&_a]:underline [&_a]:decoration-blush/60 ${
                     e.left.includes("<strong>") ? "font-normal [&_strong]:font-bold" : "font-bold"
                   }`}
-                  dangerouslySetInnerHTML={{ __html: e.left }}
-                />
+                  >
+                    <EvidenceText html={e.left} />
+                  </h3>
                 <span
                   className="font-body text-xs italic text-ink-soft [&_a]:underline [&_a]:decoration-blush/60"
-                  dangerouslySetInnerHTML={{ __html: e.right }}
-                />
+                  >
+                    <EvidenceText html={e.right} />
+                  </span>
               </div>
               {(e.subLeft || e.subRight) && (
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <p
                     className="font-body text-sm italic text-ink-soft"
-                    dangerouslySetInnerHTML={{ __html: e.subLeft ?? "" }}
-                  />
+                    >
+                      <EvidenceText html={e.subLeft ?? ""} />
+                    </p>
                   <span
                     className="font-body text-xs italic text-ink-soft"
-                    dangerouslySetInnerHTML={{ __html: e.subRight ?? "" }}
-                  />
+                    >
+                      <EvidenceText html={e.subRight ?? ""} />
+                    </span>
                 </div>
               )}
               {e.bullets.length > 0 && (
                 <ul className="mt-1.5 list-disc space-y-1 pl-5 font-body text-sm text-ink">
                   {e.bullets.map((b, j) => (
-                    <li key={j} dangerouslySetInnerHTML={{ __html: b }} />
+                    <li key={j}><EvidenceText html={b} /></li>
                   ))}
                 </ul>
               )}

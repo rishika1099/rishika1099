@@ -150,3 +150,12 @@ body[data-whimsy] #content .page-rise > .whimsy-intro {
 body[data-whimsy] #content .whimsy-intro a { color:inherit; }
 body[data-painting="almond-blossom"] #content .page-rise > h1.text-ink,
 body[data-painting="almond-blossom"] #content .page-rise > h2.text-ink { color:#fff9e9; text-shadow:0 2px 6px #182522; }
+
+body[data-painting="monet-spring-flowers"] { --paint-panel:#35443de8; --paint-hover:#45564df2; --paint-text:#fff7ee; --paint-muted:#e5e8de; --paint-border:#dbbca48c; --paint-button:#556959; --paint-field:#283a31e8; }
+body[data-painting="monet-agapanthus"],
+body[data-painting="monet-lilies-1906"] { --paint-panel:#343e51e8; --paint-hover:#45536bf2; --paint-text:#fff5f6; --paint-muted:#e2e5ef; --paint-border:#c7b6d68c; --paint-button:#5d6180; --paint-field:#293345e8; }
+body[data-painting="whistler-nocturne"],
+body[data-painting="church-moonlight"] { --paint-panel:#152f3ee8; --paint-hover:#244352f2; --paint-text:#fff4dc; --paint-muted:#dbe5e4; --paint-border:#b7c4c18c; --paint-button:#3c5b68; --paint-field:#102732e8; }
+
+/* Role evidence keeps its pastel surface and dark ink in every painting. */
+body[data-whimsy] #content .recruiter-role-chip { color: #293343 !important; text-shadow: none; }

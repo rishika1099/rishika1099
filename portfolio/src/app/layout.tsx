@@ -117,9 +117,9 @@ export const metadata: Metadata = {
       "Data scientist & ML engineer in NYC. Projects, writing, poems, and photography.",
     images: [
       {
-        url: "/og-otter-v1.jpg",
+        url: "/og-garden-v1.jpg",
         width: 1200,
-        height: 600,
+        height: 630,
         alt: "Rishika Mamidibathula, Data Scientist",
       },
     ],
@@ -129,7 +129,7 @@ export const metadata: Metadata = {
     title: "Rishika Mamidibathula",
     description:
       "Data scientist & ML engineer in NYC. Projects, writing, poems, and photography.",
-    images: ["/og-otter-v1.jpg"],
+    images: ["/og-garden-v1.jpg"],
   },
 };
 

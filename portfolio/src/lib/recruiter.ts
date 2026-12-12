@@ -23,6 +23,7 @@ export type Role = (typeof ROLES)[number];
 export const isRole = (v: unknown): v is Role => ROLES.includes(v as Role);
 
 interface RoleSpec {
+  color: string;
   label: string;
   /** what the role is called in a sentence, e.g. "a Data Scientist" */
   article: string;
@@ -58,6 +59,7 @@ interface RoleSpec {
 export const ROLE_SPECS: Record<Role, RoleSpec> = {
   "data-scientist": {
     label: "Data Scientist",
+    color: "#cce9df",
     article: "a Data Scientist",
     areas: [
       "Causal Inference",
@@ -80,6 +82,7 @@ export const ROLE_SPECS: Record<Role, RoleSpec> = {
   },
   "ml-engineer": {
     label: "Machine Learning Engineer",
+    color: "#ded5f2",
     article: "a Machine Learning Engineer",
     areas: [
       "High Performance Machine Learning",
@@ -106,6 +109,7 @@ export const ROLE_SPECS: Record<Role, RoleSpec> = {
   },
   "software-engineer": {
     label: "Software Engineer",
+    color: "#ccdff4",
     article: "a Software Engineer",
     // The one role whose evidence is not a model. Two years shipping at Shell
     // and a Computer Science degree argue for it more than any single project
@@ -127,6 +131,7 @@ export const ROLE_SPECS: Record<Role, RoleSpec> = {
   },
   fde: {
     label: "Forward Deployed Engineer",
+    color: "#f9dfc4",
     article: "a Forward Deployed Engineer",
     // The job is taking a working system into someone else's problem and making
     // it hold up there, so the evidence is applied work that shipped to real
@@ -157,6 +162,7 @@ export const ROLE_SPECS: Record<Role, RoleSpec> = {
   },
   "ai-pm": {
     label: "AI Product Manager",
+    color: "#f3d2e4",
     article: "an AI Product Manager",
     // What the evidence supports, and no more: product sense, and the ability
     // to build the product herself. Each discovery doc says in her own words
@@ -196,6 +202,7 @@ export const ROLE_SPECS: Record<Role, RoleSpec> = {
   },
   "ai-engineer": {
     label: "AI Engineer",
+    color: "#f4e8b9",
     article: "an AI Engineer",
     areas: ["Generative AI", "Agentic AI", "NLP", "Deep Learning"],
     skills: [

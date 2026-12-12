@@ -1,18 +1,9 @@
-import Link from "next/link";
+import ResumePdf from "./ResumePdf";
 import EmailResumeLink from "@/components/EmailResumeLink";
 import { roleResumeName } from "@/lib/roleResume";
 import type { Role } from "@/lib/recruiter";
 
-/**
- * The resume on the page, rather than a link to it.
- *
- * A recruiter reading a role's page should be able to read the resume without
- * leaving for a PDF and finding their way back. It sits in a window of its own
- * that scrolls inside the page, because this page already carries projects,
- * research, experience, education and skills, and everything below it still
- * has to be reachable. The first version cut the sheet off under a fade with a
- * button to open the rest, which read as a page torn off halfway.
- */
+// Render the actual download, with readable text as a fallback if PDF loading fails.
 export default function ResumePreview({
   children,
   downloadLabel,
@@ -29,17 +20,7 @@ export default function ResumePreview({
 }) {
   return (
     <div>
-      {/* Focusable, so the window can be scrolled from the keyboard too. Shorter
-          on a phone, where a window nearly the height of the screen leaves no
-          page around it to scroll past it by. */}
-      <div
-        tabIndex={0}
-        role="region"
-        aria-label="résumé"
-        className="resume-scroll max-h-[26rem] overflow-y-auto sm:max-h-[34rem] soft-card rounded-3xl px-6 pb-6 pt-1 outline-none focus-visible:ring-2 focus-visible:ring-[#a9a5e6] sm:px-8"
-      >
-        <div className="resume-sheet">{children}</div>
-      </div>
+      <ResumePdf key={role ?? "main"} src={role ? `/resume?role=${role}` : "/resume"} fallback={children} />
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-body text-sm">
         <a
           href={role ? `/resume?role=${role}` : "/resume"}
@@ -49,12 +30,14 @@ export default function ResumePreview({
         >
           {downloadLabel}
         </a>
-        <Link
-          href="/resume/print"
+        <a
+          href={role ? `/resume?role=${role}` : "/resume"}
+          target="_blank"
+          rel="noopener noreferrer"
           className="text-ink-soft underline decoration-[#a9a5e6] decoration-2 underline-offset-4 transition hover:text-ink"
         >
           {pageLabel}
-        </Link>
+        </a>
         <EmailResumeLink label={emailLabel} />
       </div>
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import InlineSendButton from "./InlineSendButton";
+
 // A little guestbook: sign a note, see everyone else's, each tagged with an
 // LLM-classified mood. Aggregate, no login. Honeypot for basic spam defense.
 
@@ -100,6 +102,7 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           maxLength={40}
           className="w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
+        <div className="relative">
         <textarea
           rows={4}
           value={message}
@@ -107,8 +110,10 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           placeholder={t("contact.guestbook.placeholder.note")}
           aria-label={t("contact.guestbook.placeholder.note")}
           maxLength={500}
-          className="w-full resize-y rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 font-body leading-relaxed text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
+          className="block h-[126px] w-full resize-none rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 pr-16 font-body leading-relaxed text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
+          <InlineSendButton busy={busy} label={busy ? text("contact.guestbook.busy") : text("contact.guestbook.sign")} />
+        </div>
         {/* honeypot: hidden from people, catches bots */}
         <input
           value={website}
@@ -118,16 +123,7 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           aria-hidden
           className="hidden"
         />
-        <div className="pt-2 text-center">
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-full bg-blush px-7 py-3 font-body font-semibold text-ink transition hover:scale-105 disabled:opacity-50"
-          >
-            {busy ? text("contact.guestbook.busy") : text("contact.guestbook.sign")}
-          </button>
           {msg && <p role="status" className="mt-2 font-body text-xs text-ink-soft">{msg}</p>}
-        </div>
       </form>
 
       </section>

@@ -60,7 +60,7 @@ function Gallery({ keyVal, initialPage, copy, setCopy }: {
         className={`overflow-hidden rounded-2xl border-2 bg-[#fffaf2] text-left text-ink transition focus-visible:outline-2 focus-visible:outline-offset-4 ${draft === p.slug ? "border-[#725877] ring-2 ring-[#725877]/20" : "border-transparent hover:border-[#b8a1b9]"}`}>
         {/* Small, prepared thumbnails keep the gallery from downloading every full painting. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/art/thumbs/${p.slug}.webp`} alt="" width={480} height={300} loading="lazy" decoding="async" className="aspect-[8/5] w-full object-cover" />
+        <img src={`/art/thumbs/${p.slug}.webp`} alt="" width={480} height={300} loading="lazy" decoding="async" className="aspect-[8/5] w-full object-contain" />
         <span className="block p-2 text-xs leading-snug sm:p-3 sm:text-sm">{text(`painting.credit.${p.slug}`)}
           {saved.slug === p.slug && <span className="mt-2 block text-xs font-bold text-[#59465d]">{t("current")}</span>}
         </span>

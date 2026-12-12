@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import RecruiterProjects from "@/components/RecruiterProjects";
 import type { Project } from "@/data/projects";
 import type { CaseStudy } from "@/lib/caseStudies";
@@ -9,6 +9,10 @@ import type { Tailored } from "@/lib/tailor";
 import type { Angles } from "@/lib/angle";
 import { FilledNotes } from "@/components/EntryCard";
 import ResumeByEmail, { type ResumeEmailCopy } from "@/components/ResumeByEmail";
+import { useFeatureCopy } from "./FeatureCopy";
+import { RecruiterEvidence, EvidenceText } from "./RecruiterEvidence";
+import { ROLE_SPECS, isRole } from "@/lib/recruiter";
+import styles from "./RecruiterEvidence.module.css";
 import { metric } from "@/lib/metric";
 
 /**
@@ -69,6 +73,11 @@ export default function RecruiterView({
   /** work, research and education: constant, whatever the posting says */
   children: React.ReactNode;
 }) {
+  const t = useFeatureCopy();
+  const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
+  const [focusedSkill, setFocusedSkill] = useState<string | null>(null);
+  const activeSkill = hoveredSkill ?? focusedSkill;
+  const color = isRole(role) ? ROLE_SPECS[role].color : "#eee6cf";
   const [jd, setJd] = useState("");
   const [state, setState] = useState<"idle" | "working" | "error">("idle");
   const [match, setMatch] = useState<Tailored | null>(null);
@@ -97,6 +106,7 @@ export default function RecruiterView({
         });
         if (!res.ok) throw new Error();
         const d = (await res.json()) as { tailored?: Tailored };
+        if (ctrl.signal.aborted) return;
         setMatch(d.tailored ?? null);
         setState("idle");
         if (d.tailored) metric("recruiter: posting matched");
@@ -126,15 +136,18 @@ export default function RecruiterView({
   // rendered, so the arranged sheet cannot be rebuilt for them here, and the
   // lines are the more exact answer to a posting anyway.
   const showPicks = filtering && match!.entries.length > 0;
-  const showPreview = !filtering && !!resumePreview;
+  const showPreview = !!resumePreview;
+  const matchCount = match?.entries.reduce((count, entry) => count + entry.bullets.length, 0) ?? 0;
 
   return (
-    <>
+    <RecruiterEvidence.Provider value={{ skills: shownSkills, active: activeSkill }}>
+    <div className={styles.root} style={{ "--role-color": color } as CSSProperties}>
       {/* Laid out exactly like the work page's search: the bar, one thin line
           under it saying what it does, then a labelled row of pills. The bar
           leads because it is the more precise of the two ways to ask, and the
           roles are the shortcut for anyone without a posting to hand. */}
       <div className="mt-7">
+        {roleLabel && <p className={`${styles.pill} mb-4 inline-block rounded-full px-4 py-2 font-body text-sm`}>{t("recruiter.ask")} {roleLabel}</p>}
         <section>
           <div className="relative">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg">
@@ -146,12 +159,9 @@ export default function RecruiterView({
               onChange={(e) => {
                 const next = e.target.value;
                 setJd(next);
-                // an emptied field means no question was asked, so the answer
-                // to the last one goes with it
-                if (!next.trim()) {
-                  setMatch(null);
-                  setState("idle");
-                }
+                setMatch(null);
+                setState("idle");
+
               }}
               placeholder={jdPlaceholder}
               aria-label={jdLabel}
@@ -164,9 +174,9 @@ export default function RecruiterView({
               shifts when it starts reading */}
           <p className="mt-2 font-body text-xs text-ink-soft/80">
             {state === "working"
-              ? "reading it ✦"
+              ? t("recruiter.match.reading")
               : state === "error"
-                ? "that did not work. try again?"
+                ? t("recruiter.match.error")
                 : jdHint}
           </p>
           {match?.summary && (
@@ -176,7 +186,7 @@ export default function RecruiterView({
           )}
           {match && match.gaps.length > 0 && (
             <p className="mt-2 font-body text-xs text-ink-soft/70">
-              not evidenced here: {match.gaps.join(" · ")}
+              {t("recruiter.match.gaps")} {match.gaps.join(" · ")}
             </p>
           )}
         </section>
@@ -186,6 +196,33 @@ export default function RecruiterView({
           <ResumeByEmail role={role} roleLabel={roleLabel} posting={jd.trim()} copy={emailCopy} />
         </div>
       </div>
+
+      {shownSkills.length > 0 && (
+        <>
+      <h2 className="mt-14 font-body text-2xl font-bold text-ink">{skillsLabel} 🛠️</h2>
+      {filtering && (
+        <p className="mt-1 font-body text-sm text-ink-soft">
+          {t("recruiter.match.skills")}
+        </p>
+      )}
+      <p className="mt-2 font-body text-sm text-ink-soft">{t("recruiter.match.hint")}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {shownSkills.map((s) => (
+          <button
+            type="button"
+            onMouseEnter={() => setHoveredSkill(s)}
+            onMouseLeave={() => setHoveredSkill(null)}
+            onFocus={() => setFocusedSkill(s)}
+            onBlur={() => setFocusedSkill(null)}
+            key={s}
+            className={`${styles.chip} rounded-full px-4 py-1.5 font-body text-sm font-semibold`}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+        </>
+      )}
 
       {/* The lines of the resume this posting, or this role, actually calls for.
           
@@ -197,6 +234,7 @@ export default function RecruiterView({
       {(showPicks || showPreview) && (
         <section className="mt-12">
           <h2 className="font-body text-2xl font-bold text-ink">{resumeLabel} 📄</h2>
+          {filtering && <p role="status" className="mt-2 font-body text-sm text-ink-soft">{t(matchCount === 1 ? "recruiter.match.countOne" : "recruiter.match.count", { count: matchCount })}</p>}
           {showPreview && <div className="mt-5">{resumePreview}</div>}
           {showPicks && (
           <div className="mt-5 space-y-6">
@@ -213,7 +251,7 @@ export default function RecruiterView({
                       <span aria-hidden className="text-ink-soft/50">
                         ✦
                       </span>
-                      <span>{b}</span>
+                      <EvidenceText selected>{b}</EvidenceText>
                     </li>
                   ))}
                 </ul>
@@ -228,7 +266,7 @@ export default function RecruiterView({
         <>
       <h2 className="mt-14 font-body text-2xl font-bold text-ink">{projectsLabel} 🌱</h2>
       <p className="mt-1 font-body text-sm text-ink-soft">
-        {filtering ? "the ones closest to that posting ✦" : projectsHint}
+        {filtering ? t("recruiter.match.projects") : projectsHint}
       </p>
       <RecruiterProjects
         projects={shownProjects}
@@ -242,27 +280,7 @@ export default function RecruiterView({
       )}
 
       <FilledNotes.Provider value={shownAngles}>{children}</FilledNotes.Provider>
-
-      {shownSkills.length > 0 && (
-        <>
-      <h2 className="mt-14 font-body text-2xl font-bold text-ink">{skillsLabel} 🛠️</h2>
-      {filtering && (
-        <p className="mt-1 font-body text-sm text-ink-soft">
-          the ones that posting asks for, that she can show ✦
-        </p>
-      )}
-      <div className="mt-5 flex flex-wrap gap-2">
-        {shownSkills.map((s) => (
-          <span
-            key={s}
-            className="rounded-full bg-white/70 px-4 py-1.5 font-body text-sm font-semibold text-ink-soft"
-          >
-            {s}
-          </span>
-        ))}
-      </div>
-        </>
-      )}
-    </>
+    </div>
+    </RecruiterEvidence.Provider>
   );
 }
