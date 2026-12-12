@@ -8,12 +8,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminApi } from "@/components/editing";
 import TagPicker from "@/components/TagPicker";
+import DomainPicker from "@/components/DomainPicker";
 import InkEditor from "@/components/InkEditor";
 import {
   categories as ALL_CATEGORIES,
-  domains as ALL_DOMAINS,
-  domainColor,
-  type Domain,
 } from "@/data/projects";
 
 interface AdminProject {
@@ -207,12 +205,10 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
                     domains, tap what applies
                   </p>
                   <div className="mt-1">
-                    <TagPicker
-                      options={ALL_DOMAINS}
+                    <DomainPicker
+                      keyVal={keyVal}
                       value={form.domains}
                       onChange={(v) => setForm({ ...form, domains: v })}
-                      colorFor={(t) => domainColor[t as Domain]}
-                      allowCustom
                     />
                   </div>
                 </div>

@@ -12,18 +12,7 @@ export type Category =
   | "Cybersecurity"
   | "Internet of Things";
 
-export type Domain =
-  | "Healthcare"
-  | "Education"
-  | "Public Sector"
-  | "Legal"
-  | "Human Rights"
-  | "Finance"
-  | "Cybersecurity"
-  | "Agriculture"
-  | "Food & Nutrition"
-  | "Social Media"
-  | "Sports";
+export type Domain = string;
 
 export interface Project {
   name: string;
@@ -484,6 +473,9 @@ export const domains: Domain[] = [
   "Agriculture",
   "Food & Nutrition",
   "Social Media",
+  "Sports",
+  "Climate",
+  "Accessibility",
 ];
 
 // Soft pastel chip colors (paired with dark text for readability).
@@ -518,6 +510,8 @@ export const domainEmoji: Record<Domain, string> = {
   "Food & Nutrition": "🍲",
   "Social Media": "📱",
   Sports: "🏅",
+  Climate: "🌍",
+  Accessibility: "♿",
 };
 
 export const domainColor: Record<Domain, string> = {
@@ -532,4 +526,6 @@ export const domainColor: Record<Domain, string> = {
   "Food & Nutrition": "#f8d4bd",
   "Social Media": "#f0c8e8",
   Sports: "#bfe0e8",
+  Climate: "#c9e8d8",
+  Accessibility: "#e2d6f2",
 };

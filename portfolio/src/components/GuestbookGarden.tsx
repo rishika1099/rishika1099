@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFeatureCopy } from "./FeatureCopy";
-import { Butterfly, GardenScene, MoodFlower, Sky, gardenMoods, moodFor } from "./GardenFlowers";
+import { Butterfly, GardenScene, MoodFlower, gardenMoods, moodFor } from "./GardenFlowers";
 import styles from "./GuestbookGarden.module.css";
 
 export interface GuestEntry {
@@ -18,7 +18,7 @@ const BED_SIZE = 8;
 interface Perch { left: number; top: number; tilt: number; flip: boolean; delay: number }
 
 /** butterflies scattered anywhere in the sky and over the flowers, each at its
- * own angle, never on top of each other or the sun. New spots on every visit. */
+ * own angle, never on top of each other. New spots on every visit. */
 function scatter(count: number, width: number, height: number): Perch[] {
   const out: Perch[] = [];
   for (let i = 0; i < count; i++) {
@@ -27,7 +27,6 @@ function scatter(count: number, width: number, height: number): Perch[] {
     for (let tries = 0; tries < 60; tries++) {
       const left = 7 + Math.random() * 86;
       const top = 3 + Math.random() * 50;
-      if (left > 76 && top < 32) continue; // the sun
       const gap = Math.min(Infinity, ...out.map(o => Math.hypot((o.left - left) * width / 100, (o.top - top) * height / 100)));
       if (gap > bestGap) {
         bestGap = gap;
@@ -75,7 +74,7 @@ export default function GuestbookGarden({ entries }: { entries: GuestEntry[] }) 
 
     </div>
     <div ref={sceneRef} className={styles.scene}>
-      <Sky />
+      <div className={styles.sky} aria-hidden="true" />
       <GardenScene />
       {!entries.length ? <p className={styles.empty}>{t("contact.garden.empty")}</p> :
         <ul className={styles.bed} aria-label={t("contact.garden.garden")}>

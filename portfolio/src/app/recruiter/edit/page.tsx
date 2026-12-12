@@ -4,6 +4,7 @@
 // skill list, which are copy rather than constants precisely so they can be
 // edited here rather than in the source.
 
+import FeatureCopyEditor from "@/components/FeatureCopyEditor";
 import PageShell from "@/components/PageShell";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
@@ -131,5 +132,5 @@ function Editor({ keyVal }: { keyVal: string }) {
 }
 
 export default function RecruiterEditPage() {
-  return <AdminGate>{(keyVal) => <Editor keyVal={keyVal} />}</AdminGate>;
+  return <AdminGate>{(keyVal) => <><Editor keyVal={keyVal} /><FeatureCopyEditor page="recruiter" keyVal={keyVal} /></>}</AdminGate>;
 }

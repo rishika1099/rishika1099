@@ -6,6 +6,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import ArtworkGallery from "@/components/ArtworkGallery";
+import { useFeatureCopy } from "@/components/FeatureCopy";
 import FileDrop from "@/components/FileDrop";
 import { useSearchParams } from "next/navigation";
 import PageShell from "@/components/PageShell";
@@ -70,6 +72,7 @@ const tintOf = (page: string) => PAGE_TINT[page] ?? "#f6d99b";
 // the atelier is organised by what you're editing, not by page. Each cluster is
 // [id, label, tint]; content is wired up in the shell below.
 const CLUSTERS = [
+  ["artwork", "", "#e2d6f2"],
   ["titles", "🔤 titles", "#f6d99b"],
   ["passages", "✍️ passages", "#f6d99b"],
   ["buttons", "🔘 buttons", "#ffd9c0"],
@@ -491,6 +494,7 @@ function CopyTab({
 /* ---------------- shell ---------------- */
 
 function EditRoom() {
+  const text = useFeatureCopy();
   const sp = useSearchParams();
   const tabParam = sp.get("tab");
   const initialTab = (tabParam && CLUSTER_IDS.includes(tabParam as ClusterId)
@@ -520,7 +524,7 @@ function EditRoom() {
                   style={{ backgroundColor: tab === id ? tint : `${tint}66` }}
                   className={`${btn} text-ink ${tab === id ? "ring-2 ring-ink/25" : "hover:ring-1 hover:ring-ink/15"}`}
                 >
-                  {label}
+                  {id === "artwork" ? text("home.whimsy.gallery.tab") : label}
                 </button>
               ))}
             </div>
@@ -566,6 +570,7 @@ function EditRoom() {
             ))}
           </p>
 
+          {tab === "artwork" && <ArtworkGallery keyVal={key} />}
           {tab === "titles" && <CopyTab keyVal={key} kind="title" scopeLabel="titles & headings" />}
           {tab === "passages" && <CopyTab keyVal={key} kind="passage" scopeLabel="passages" />}
           {tab === "buttons" && <CopyTab keyVal={key} kind="button" scopeLabel="button labels" />}

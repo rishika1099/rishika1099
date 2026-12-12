@@ -2,6 +2,7 @@
 
 // In-place editor for the /now page: same layout, every section editable.
 
+import FeatureCopyEditor from "@/components/FeatureCopyEditor";
 import PageShell from "@/components/PageShell";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
@@ -53,5 +54,5 @@ function Editor({ keyVal }: { keyVal: string }) {
 }
 
 export default function NowEdit() {
-  return <AdminGate vibe="honey">{(key) => <Editor keyVal={key} />}</AdminGate>;
+  return <AdminGate vibe="honey">{(key) => <><Editor keyVal={key} /><FeatureCopyEditor page="now" keyVal={key} /></>}</AdminGate>;
 }

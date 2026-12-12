@@ -101,12 +101,13 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           className="w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
         <textarea
+          rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={t("contact.guestbook.placeholder.note")}
           aria-label={t("contact.guestbook.placeholder.note")}
           maxLength={500}
-          className="min-h-20 w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
+          className="w-full resize-y rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 font-body leading-relaxed text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
         {/* honeypot: hidden from people, catches bots */}
         <input
@@ -117,15 +118,15 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           aria-hidden
           className="hidden"
         />
-        <div className="flex items-center gap-3">
+        <div className="pt-2 text-center">
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-ink px-5 py-2 font-body text-sm font-semibold text-cream transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-full bg-blush px-7 py-3 font-body font-semibold text-ink transition hover:scale-105 disabled:opacity-50"
           >
             {busy ? text("contact.guestbook.busy") : text("contact.guestbook.sign")}
           </button>
-          {msg && <span className="font-body text-xs text-ink-soft">{msg}</span>}
+          {msg && <p role="status" className="mt-2 font-body text-xs text-ink-soft">{msg}</p>}
         </div>
       </form>
 

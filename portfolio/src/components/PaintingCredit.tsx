@@ -1,13 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { paintingForPath } from "@/lib/whimsy";
 import { useWhimsy } from "./WhimsyProvider";
 import { FeatureCopy, useFeatureCopy } from "./FeatureCopy";
 
 function Credit() {
-  const { active } = useWhimsy();
-  const painting = paintingForPath(usePathname());
+  const { active, painting } = useWhimsy();
   const text = useFeatureCopy();
   if (!active || !painting) return null;
   return <p className="mb-3 text-sm italic">{text(`painting.credit.${painting.slug}`)}</p>;

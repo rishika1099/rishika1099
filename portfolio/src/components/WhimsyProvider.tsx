@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { paintingForPath } from '@/lib/whimsy';
+import { paintingForPath, type Painting } from '@/lib/whimsy';
 import { preloadPainting } from '@/lib/paintingAssets';
 import './Whimsy.css';
 import { playWhimsyChime } from '@/lib/whimsyChime';
@@ -16,12 +16,12 @@ const subscribe = (notify: () => void) => {
 };
 const snapshot = () => { try { return localStorage.getItem(KEY) === 'on'; } catch { return memoryChoice ?? false; } };
 const serverSnapshot = () => false;
-const Context = createContext({ enabled: false, active: false, toggle: () => {}, prepare: () => {} });
+const Context = createContext({ painting: null as Painting | null, enabled: false, active: false, toggle: () => {}, prepare: () => {} });
 export const useWhimsy = () => useContext(Context);
-export default function WhimsyProvider({children}: {children: React.ReactNode}) {
+export default function WhimsyProvider({children, choices = {}}: {children: React.ReactNode; choices?: Record<string, string>}) {
   const enabled = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const pathname = usePathname();
-  const painting = paintingForPath(pathname);
+  const painting = paintingForPath(pathname, choices);
   const active = enabled && painting !== null;
   const [sparkle, setSparkle] = useState<{ x: number; y: number } | null>(null);
   const busy = useRef(false);
@@ -65,7 +65,7 @@ export default function WhimsyProvider({children}: {children: React.ReactNode}) 
     }
     return () => { delete document.body.dataset.whimsy; delete document.body.dataset.painting; };
   }, [active, painting]);
-  return <Context.Provider value={{enabled,active,toggle,prepare}}>
+  return <Context.Provider value={{enabled,active,toggle,prepare,painting}}>
     {children}
     {sparkle && <div className="whimsy-magic" aria-hidden="true" style={{ '--magic-x': `${sparkle.x}px`, '--magic-y': `${sparkle.y}px` } as React.CSSProperties}>
       <div className="whimsy-wash" />

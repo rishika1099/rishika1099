@@ -3,7 +3,7 @@
 // click, so the recordings stay out of normal page loads.
 export function playWhimsyChime(entering: boolean): () => void {
   if (typeof Audio === "undefined") return () => {};
-  const audio = new Audio(entering ? "/audio/celestial-reveal-v1.mp3" : "/audio/celestial-farewell-v1.mp3");
+  const audio = new Audio(entering ? "/audio/celestial-reveal-short-v2.mp3" : "/audio/celestial-farewell-short-v2.mp3");
   audio.volume = 0.65;
   let disposed = false;
   const timer = window.setTimeout(dispose, 15000);

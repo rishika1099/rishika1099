@@ -171,17 +171,17 @@ export default function Scenery({ vibe }: { vibe: Vibe }) {
         }
       />
 
-      {/* soft sun / moon glow */}
-      <m.div
+      {/* Contact keeps a simple gradient without sky decorations. */}
+      {vibe !== "rose" && <m.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 0.5, scale: 1 }}
         transition={{ duration: 1.6 }}
         className={`absolute right-[8%] top-[8%] h-40 w-40 rounded-full blur-2xl ${
           isNight ? "bg-gold/40" : "bg-white/70"
         }`}
-      />
+      />}
 
-      {!isNight && vibe !== "koi" && (
+      {!isNight && vibe !== "koi" && vibe !== "rose" && (
         <>
           {/* same duration + evenly spaced starts (0, 15, 30, 45 of a 60s loop)
               keeps horizontal spacing even; heights are scrambled (not increasing

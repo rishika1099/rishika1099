@@ -1,8 +1,9 @@
+import { readDomains } from "@/lib/domains";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import WorkGallery from "@/components/WorkGallery";
 import ProjectGalaxy from "@/components/ProjectGalaxy";
-import { categories, domains } from "@/data/projects";
+import { categories } from "@/data/projects";
 import { getAllProjects } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getCopy } from "@/lib/siteCopy";
@@ -25,7 +26,7 @@ export default async function Work() {
   // the built-in taxonomy plus any custom tags added to projects in the atelier,
   // so a hand-added area (reinforcement learning, robotics, …) still gets a filter
   const allCategories = Array.from(new Set([...categories, ...projects.flatMap((p) => p.categories)]));
-  const allDomains = Array.from(new Set([...domains, ...projects.flatMap((p) => p.domains ?? [])]));
+  const allDomains = Array.from(new Set([...readDomains(copy["work.domains.options"]), ...projects.flatMap((p) => p.domains ?? [])]));
 
   return (
     <PageShell vibe="meadow">

@@ -1,5 +1,5 @@
 export type Painting = { slug: string; mode: number; dark: boolean; desktopImage?: string; originalImage?: string };
-const paintings: Record<string, Painting> = {
+export const paintings: Record<string, Painting> = {
   'monet-about': { slug: 'monet-about', desktopImage: '/art/originals/monet-about-extended.webp', originalImage: '/art/originals/monet-about.webp', mode: 5, dark: false },
   'monet-blog': { slug: 'monet-blog', desktopImage: '/art/originals/monet-blog-extended.webp', originalImage: '/art/originals/monet-blog.webp', mode: 5, dark: false },
   'monet-technical': { slug: 'monet-technical', desktopImage: '/art/originals/monet-technical-extended.webp', originalImage: '/art/originals/monet-technical.webp', mode: 5, dark: false },
@@ -16,16 +16,26 @@ const paintings: Record<string, Painting> = {
   'cafe-terrace': { slug: 'cafe-terrace', mode: 4, dark: false },
   'sunflowers': { slug: 'sunflowers', mode: 1, dark: false, desktopImage: '/art/sunflowers-wide.webp' },
 };
-export function paintingForPath(path: string): Painting | null {
+export const paintingPages = [
+  { id: 'home', path: '/', defaultSlug: 'starry-night' },
+  { id: 'about', path: '/about', defaultSlug: 'monet-about' },
+  { id: 'work', path: '/work', defaultSlug: 'monet-work' },
+  { id: 'now', path: '/now', defaultSlug: 'almond-blossom' },
+  { id: 'recruiter', path: '/recruiter', defaultSlug: 'wheatfield' },
+  { id: 'blog', path: '/blog', defaultSlug: 'monet-blog' },
+  { id: 'technical', path: '/blog/technical', defaultSlug: 'monet-technical' },
+  { id: 'poems', path: '/blog/poems', defaultSlug: 'monet-poems' },
+  { id: 'photography', path: '/blog/photography', defaultSlug: 'monet-photos' },
+  { id: 'contact', path: '/contact', defaultSlug: 'monet-contact' },
+] as const;
+
+// These have source records and prepared desktop/phone assets in the repo.
+export const selectablePaintings = Object.values(paintings).filter(p => p.slug !== 'water-lilies');
+export function paintingForPath(path: string, choices: Record<string, string> = {}): Painting | null {
   if (path.split('/').includes('edit')) return null;
-  if (path === '/') return paintings['starry-night'];
-  if (path === '/about') return paintings['monet-about'];
-  // the recruiter page is the work page for one reader, so it shares its art
-  if (path === '/work' || path === '/recruiter') return paintings['monet-work'];
-  if (path.startsWith('/blog/poems')) return paintings['monet-poems'];
-  if (path.startsWith('/blog/photography')) return paintings['monet-photos'];
-  if (path.startsWith('/blog/technical')) return paintings['monet-technical'];
-  if (path === '/blog') return paintings['monet-blog'];
-  if (path === '/contact') return paintings['monet-contact'];
-  return null;
+  const page = paintingPages.find(page => path === page.path ||
+    (page.path.startsWith('/blog/') && path.startsWith(page.path + '/')));
+  if (!page) return null;
+  const choice = choices[`whimsy.artwork.${page.id}`];
+  return selectablePaintings.find(p => p.slug === choice) ?? paintings[page.defaultSlug];
 }

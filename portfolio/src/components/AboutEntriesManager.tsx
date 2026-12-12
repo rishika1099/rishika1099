@@ -11,15 +11,13 @@ import { useRouter } from "next/navigation";
 import InkEditor from "@/components/InkEditor";
 import PdfThumb from "@/components/PdfThumb";
 import TagPicker from "@/components/TagPicker";
+import DomainPicker from "@/components/DomainPicker";
 import { EditableText, adminApi } from "@/components/editing";
 import { copyToHtml, detailsToHtml } from "@/lib/copyRender";
 import { isResearchEntry, stampSection } from "@/lib/aboutSections";
 import type { Attachment, Entry } from "@/data/about";
 import {
   categories as ALL_CATEGORIES,
-  domains as ALL_DOMAINS,
-  domainColor,
-  type Domain,
 } from "@/data/projects";
 import { webImage } from "@/lib/webImage";
 import { sendPdfPreview } from "@/lib/pdfPreview";
@@ -46,6 +44,7 @@ const btnDark = `${btn} bg-ink text-cream hover:opacity-90`;
 const btnSoft = `${btn} bg-white/70 text-ink-soft hover:bg-white`;
 
 function EntryEditor({
+  keyVal,
   entry,
   onChange,
   onRemove,
@@ -53,6 +52,7 @@ function EntryEditor({
   onMove,
   moveLabel,
 }: {
+  keyVal: string;
   entry: Entry;
   onChange: (e: Entry) => void;
   onRemove: () => void;
@@ -162,11 +162,10 @@ function EntryEditor({
             placeholder="extra highlights, use the bullet-list button"
           />
           <p className="pt-1 font-body text-[11px] text-ink-soft/60">domain chips, tap what applies:</p>
-          <TagPicker
-            options={ALL_DOMAINS}
+          <DomainPicker
+            keyVal={keyVal}
             value={entry.domains ?? []}
             onChange={(v) => onChange({ ...entry, domains: v as Entry["domains"] })}
-            colorFor={(t) => domainColor[t as Domain]}
           />
           <p className="pt-1 font-body text-[11px] text-ink-soft/60">tech chips, tap what applies:</p>
           <TagPicker
@@ -438,6 +437,7 @@ export default function AboutEntriesManager({
         )}
         {list.map((e, i) => (
           <EntryEditor
+            keyVal={keyVal}
             key={e._k}
             entry={e}
             onChange={(ne) => (setList as (l: KEntry[]) => void)(list.map((x, j) => (j === i ? (ne as KEntry) : x)))}

@@ -163,7 +163,7 @@ export default async function Recruiter({
           rather than here */}
       <PageTitle>{t("recruiter.title")}</PageTitle>
 
-      <p className="mt-4 max-w-2xl font-body text-base leading-relaxed text-ink-soft sm:text-lg">
+      <p className="whimsy-intro mt-4 max-w-2xl font-body text-base leading-relaxed text-ink-soft sm:text-lg">
         {role ? t(`recruiter.summary.${role}`) : t("recruiter.intro")}
       </p>
 

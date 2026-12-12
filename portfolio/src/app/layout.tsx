@@ -117,9 +117,9 @@ export const metadata: Metadata = {
       "Data scientist & ML engineer in NYC. Projects, writing, poems, and photography.",
     images: [
       {
-        url: "/og.png",
-        width: 1536,
-        height: 1024,
+        url: "/og-otter-v1.jpg",
+        width: 1200,
+        height: 600,
         alt: "Rishika Mamidibathula, Data Scientist",
       },
     ],
@@ -129,7 +129,7 @@ export const metadata: Metadata = {
     title: "Rishika Mamidibathula",
     description:
       "Data scientist & ML engineer in NYC. Projects, writing, poems, and photography.",
-    images: ["/og.png"],
+    images: ["/og-otter-v1.jpg"],
   },
 };
 
@@ -137,6 +137,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const copy = await getCopy();
+  const artworkChoices = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("whimsy.artwork.")));
   const whimsyCopy = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("home.whimsy.")));
   return (
     <html
@@ -146,7 +147,7 @@ export default async function RootLayout({
       <body className="antialiased">
         <script
           // Request only this route's saved painting before React hydration.
-          dangerouslySetInnerHTML={{ __html: paintingPreloadScript }}
+          dangerouslySetInnerHTML={{ __html: paintingPreloadScript(artworkChoices) }}
         />
         <script
           type="application/ld+json"
@@ -173,7 +174,7 @@ export default async function RootLayout({
         >
           skip to content
         </a>
-        <FeatureCopy copy={whimsyCopy}><WhimsyProvider><MotionProvider>
+        <FeatureCopy copy={whimsyCopy}><WhimsyProvider choices={artworkChoices}><MotionProvider>
           <Nav />
           <main id="content" className="relative">{children}</main>
           <SiteFooter />

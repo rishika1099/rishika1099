@@ -9,12 +9,10 @@ import { useRouter } from "next/navigation";
 import { Reorder } from "framer-motion";
 import InkEditor from "@/components/InkEditor";
 import TagPicker from "@/components/TagPicker";
+import DomainPicker from "@/components/DomainPicker";
 import { adminApi } from "@/components/editing";
 import {
   categories as ALL_CATEGORIES,
-  domains as ALL_DOMAINS,
-  domainColor,
-  type Domain,
 } from "@/data/projects";
 import type { RichPost } from "@/lib/richBlogs";
 
@@ -386,7 +384,7 @@ export function AutoPostManager({ keyVal }: { keyVal: string }) {
                   <p className="font-body text-[11px] font-semibold text-ink-soft">tech areas, tap what applies</p>
                   <TagPicker options={ALL_CATEGORIES} value={form.tech} onChange={(v) => setForm({ ...form, tech: v })} />
                   <p className="font-body text-[11px] font-semibold text-ink-soft">domains, tap what applies</p>
-                  <TagPicker options={ALL_DOMAINS} value={form.domains} onChange={(v) => setForm({ ...form, domains: v })} colorFor={(t) => domainColor[t as Domain]} />
+                  <DomainPicker keyVal={keyVal} value={form.domains} onChange={(v) => setForm({ ...form, domains: v })} />
                   <button className={btnDark} onClick={() => save(key)}>save</button>
                 </div>
               )}

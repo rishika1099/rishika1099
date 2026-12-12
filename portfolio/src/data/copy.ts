@@ -1,3 +1,6 @@
+import { paintingPages } from "@/lib/whimsy";
+import { domains } from "@/data/projects";
+
 // Every hand-written passage on the site, editable from the atelier (/edit).
 // These are the repo defaults; overrides live in Blobs and win at render time.
 // **wrapped** text renders bold where the page supports it.
@@ -10,6 +13,33 @@ export interface CopyBlock {
 }
 
 export const featureCopyDefaults: Record<string, CopyBlock> = {
+  ...Object.fromEntries(paintingPages.map(page => [`whimsy.artwork.${page.id}`, {
+    page: page.id, label: `Whimsy artwork for ${page.id}`, text: page.defaultSlug,
+    hint: "Use the artwork gallery to choose a painting.",
+  }])),
+  "home.whimsy.gallery.title": { page: "home", label: "Artwork gallery heading", text: "Your little art museum" },
+  "home.whimsy.gallery.tab": { page: "home", label: "Artwork tab label", text: "🎨 artwork" },
+  "home.whimsy.gallery.intro": { page: "home", label: "Artwork gallery description", text: "Choose a page, then a painting. Its colors and liquid motion come along too." },
+  "home.whimsy.gallery.page": { page: "home", label: "Artwork page selector", text: "Choose a page" },
+  "home.whimsy.gallery.save": { page: "home", label: "Apply artwork button", text: "Use this painting" },
+  "home.whimsy.gallery.saving": { page: "home", label: "Artwork saving status", text: "Saving..." },
+  "home.whimsy.gallery.saved": { page: "home", label: "Artwork saved status", text: "Painting saved. Open the page and click Rishika to see Whimsy mode." },
+  "home.whimsy.gallery.error": { page: "home", label: "Artwork error", text: "Could not load or save the artwork. Please try again." },
+  "home.whimsy.gallery.loading": { page: "home", label: "Artwork loading", text: "Opening the gallery..." },
+  "home.whimsy.gallery.open": { page: "home", label: "Artwork page link", text: "Open page" },
+  "home.whimsy.gallery.current": { page: "home", label: "Current artwork badge", text: "Current painting" },
+  "painting.credit.almond-blossom": { page: "home", label: "Almond Blossom credit", text: "Almond Blossom · Vincent van Gogh" },
+  "painting.credit.wheatfield": { page: "home", label: "Wheatfield credit", text: "Wheatfield under Thunderclouds · Vincent van Gogh" },
+  "painting.credit.rhone": { page: "home", label: "Rhône credit", text: "Starry Night over the Rhône · Vincent van Gogh" },
+  "painting.credit.irises": { page: "home", label: "Van Gogh Irises credit", text: "Irises · Vincent van Gogh" },
+  "painting.credit.cafe-terrace": { page: "home", label: "Café Terrace credit", text: "Café Terrace at Night · Vincent van Gogh" },
+  "painting.credit.sunflowers": { page: "home", label: "Sunflowers credit", text: "Sunflowers · Vincent van Gogh" },
+  "work.domains.options": { page: "work", label: "Shared domain list", text: domains.join("\n"), hint: "One domain per line. Shared by project, About, and blog editors." },
+  "work.domains.add": { page: "work", label: "Add domain button", text: "Add domain" },
+  "work.domains.placeholder": { page: "work", label: "New domain placeholder", text: "New domain name" },
+  "work.domains.saving": { page: "work", label: "Domain saving status", text: "Adding..." },
+  "work.domains.error": { page: "work", label: "Domain error", text: "Could not load or save domains. Please try again." },
+  "work.domains.help": { page: "work", label: "Shared domain help", text: "New domains are shared across editors. Save this item to apply your selection." },
   "painting.credit.starry-night": {"page": "home", "label": "Whimsy painting credit", "text": "The Starry Night · Vincent van Gogh"},
   "painting.credit.monet-about": {"page": "about", "label": "Whimsy painting credit", "text": "Irises · Claude Monet"},
   "painting.credit.monet-work": {"page": "work", "label": "Whimsy painting credit", "text": "Poppy Field (Giverny) · Claude Monet"},
