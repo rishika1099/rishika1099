@@ -1,29 +1,8 @@
 "use client";
 
 import { m, useReducedMotion } from "framer-motion";
-import { usePathname } from "next/navigation";
 import { useFeatureCopy } from "./FeatureCopy";
 import styles from "./Pebble.module.css";
-
-// The launcher mounts in the root layout, outside the vibe wrapper, so it
-// cannot inherit the ground it is floating over. It reads the accent the page
-// publishes, and falls back to this map for anything not built on PageShell.
-// The map alone had to know every route, and quietly served dawn peach to every
-// page nobody had added to it.
-// tint the launcher to the current page's vibe so it feels integrated, the
-// white ring + shadow keep it visible against the matching background
-function launcherTint(path: string): string {
-  if (path.startsWith("/about")) return "#d9c2f0"; // lilac
-  if (path.startsWith("/work")) return "#bfe3b0"; // meadow
-  if (path.startsWith("/blog/technical/under-the-hood")) return "#c5e8d5"; // aurora
-  if (path.startsWith("/blog/technical")) return "#bfe0f0"; // azure
-  if (path.startsWith("/blog/photography")) return "#ffc0a0"; // sunset
-  if (path.startsWith("/blog/poems")) return "#d9c2f0"; // twilight (light pill on dark)
-  if (path.startsWith("/blog")) return "#ffd9a8"; // peach
-  if (path.startsWith("/contact")) return "#f7a8bc"; // rose
-  if (path.startsWith("/analytics")) return "#c7d3f2"; // midnight (moonlit periwinkle)
-  return "#ffd0b0"; // dawn (home, /now + fallback)
-}
 
 export function Otter() {
   return <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={styles.otter}>
@@ -48,17 +27,19 @@ export function Otter() {
 }
 
 
-export default function PebbleLauncher({ open = false, onClick, onWarm }: {
+export default function PebbleLauncher({ open = false, onClick, onWarm, launcherRef }: {
+  launcherRef?: React.Ref<HTMLButtonElement>;
   open?: boolean;
   onClick: () => void;
   onWarm?: () => void;
 }) {
   const t = useFeatureCopy();
   const reducedMotion = useReducedMotion();
-  const tint = launcherTint(usePathname());
   return (
       <m.button
+        ref={launcherRef}
         type="button"
+        tabIndex={0}
         onClick={onClick}
         onPointerEnter={onWarm}
         onFocus={onWarm}
@@ -69,7 +50,10 @@ export default function PebbleLauncher({ open = false, onClick, onWarm }: {
         whileTap={reducedMotion ? undefined : { scale: 0.95 }}
         // the sheet colour, not the accent: the accent was a mid tint of the
         // same gradient it floats over, so the button sank into the page
-        style={{ backgroundColor: `var(--paint-panel, var(--page-surface, ${tint}))` }}
+        style={{
+          backgroundColor: "var(--paint-panel, var(--page-surface, #ffd0b0))",
+          color: "var(--paint-text, var(--page-surface-ink, #4a4a5e))",
+        }}
         className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full px-5 py-3.5 font-body text-sm font-bold text-ink shadow-lg shadow-ink/25 backdrop-blur transition hover:brightness-105"
       >
         <span className={styles.launcherOtter}>{open ? <span aria-hidden="true">✕</span> : <Otter />}</span>

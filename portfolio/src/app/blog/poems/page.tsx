@@ -4,7 +4,7 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import PoemsClient from "@/components/PoemsClient";
 import RichText from "@/components/RichText";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 
 export const metadata = { title: "Poems" };
@@ -12,7 +12,7 @@ export const metadata = { title: "Poems" };
 export const dynamic = "force-dynamic";
 
 export default async function PoemsPage() {
-  const copy = await getCopy();
+  const copy = await getPageCopy("poems.");
   return (
     <FeatureCopy copy={copy}>
     <PageShell vibe="twilight">

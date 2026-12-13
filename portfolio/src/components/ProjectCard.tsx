@@ -8,6 +8,7 @@
  * renderings of one project that drift apart is exactly the bug this avoids.
  */
 
+import { EvidenceHtml, EvidenceWords } from "./RecruiterEvidence";
 import { m } from "framer-motion";
 import Link from "next/link";
 import type { Category, Domain, Project } from "@/data/projects";
@@ -17,12 +18,12 @@ import { categoryStyle, domainColor, domainEmoji } from "@/data/projects";
 export const isHtml = (s: string) => /<[a-z][\s\S]*>/i.test(s);
 export function Blurb({ text }: { text: string }) {
   return isHtml(text) ? (
-    <span
+    <EvidenceHtml as="span"
       className="rich-passage mt-3 block font-body text-sm text-ink-soft"
-      dangerouslySetInnerHTML={{ __html: text }}
+      html={text}
     />
   ) : (
-    <p className="mt-3 font-body text-sm text-ink-soft">{text}</p>
+    <p className="mt-3 font-body text-sm text-ink-soft"><EvidenceWords>{text}</EvidenceWords></p>
   );
 }
 
@@ -83,7 +84,7 @@ export function DomainChips({ domains }: { domains?: Domain[] }) {
           style={{ backgroundColor: domainColor[d] ?? "#e6d7f5" }}
           className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
         >
-          {domainEmoji[d] ?? "✦"} {d}
+          {domainEmoji[d] ?? "✦"} <EvidenceWords>{d}</EvidenceWords>
         </span>
       ))}
     </div>
@@ -100,7 +101,7 @@ export function TechChips({ categories }: { categories: Category[] }) {
           style={{ backgroundColor: categoryStyle[c]?.color ?? "#d8efe2" }}
           className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
         >
-          {categoryStyle[c]?.emoji ?? "✦"} {c}
+          {categoryStyle[c]?.emoji ?? "✦"} <EvidenceWords>{c}</EvidenceWords>
         </span>
       ))}
     </div>
@@ -233,7 +234,7 @@ export default function ProjectCard({
       className={`flex flex-col rounded-3xl p-5 soft-card ${className}`}
     >
       <span className="text-3xl">{p.emoji}</span>
-      <h3 className="mt-1.5 font-body text-base font-bold text-ink">{p.name}</h3>
+      <h3 className="mt-1.5 font-body text-base font-bold text-ink"><EvidenceWords>{p.name}</EvidenceWords></h3>
       <CardBody p={p} blurb={blurb} />
       <CardActions name={p.name} onSimilar={onSimilar} />
       {children}

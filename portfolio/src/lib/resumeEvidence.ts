@@ -25,10 +25,15 @@ const variants: Record<string, string[]> = {
   rag: ["RAG", "retrieval-augmented"],
 };
 
+export function skillPattern(skills: string[]) {
+  const terms = skills.flatMap(skill => [skill, ...(variants[skill.toLowerCase()] ?? [])]);
+  const alternatives = [...new Set(terms.filter(Boolean))]
+    .sort((a, b) => b.length - a.length)
+    .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[ -]+/g, "[\\s-]+"));
+  return new RegExp(`(?<![\\p{L}\\p{N}_])(${alternatives.join("|") || "(?!)"})(?![\\p{L}\\p{N}_])`, "iu");
+}
+
 export function matchesSkill(text: string, skill: string): boolean {
   const plain = text.replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/gi, " ");
-  return [skill, ...(variants[skill.toLowerCase()] ?? [])].some((term) => {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[ -]+/g, "[\\s-]+");
-    return new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "iu").test(plain);
-  });
+  return skillPattern([skill]).test(plain);
 }

@@ -19,7 +19,7 @@ body[data-whimsy] {
   --paint-field: #102849a6;
 }
 body[data-painting="sunflowers"] { --paint-panel:#514b20bd; --paint-hover:#605625dc; --paint-text:#fff4cf; --paint-muted:#eee2b9; --paint-border:#e6bf617d; --paint-button:#806629; --paint-field:#373b1ca6; }
-body[data-painting="almond-blossom"] { --paint-panel:#d6ece3cf; --paint-hover:#e3f2e9e8; --paint-text:#173f43; --paint-muted:#31585a; --paint-border:#fff6d5a6; --paint-button:#bad7ce; --paint-field:#edf5e7c2; }
+body[data-painting="almond-blossom"] { --paint-panel:#d6ece3cf; --paint-hover:#e3f2e9e8; --paint-text:#173f43; --paint-muted:#22494c; --paint-border:#fff6d5a6; --paint-button:#bad7ce; --paint-field:#edf5e7c2; }
 body[data-painting="wheatfield"] { --paint-panel:#243e43c9; --paint-hover:#345152e0; --paint-text:#fff1bd; --paint-muted:#e1dfba; --paint-border:#d4b35380; --paint-button:#62643c; --paint-field:#1c343ba6; }
 body[data-painting="cafe-terrace"] { --paint-panel:#4d3924c9; --paint-hover:#60482cde; --paint-text:#fff0c6; --paint-muted:#ecd9af; --paint-border:#e4ac527d; --paint-button:#80602e; --paint-field:#342e28b3; }
 body[data-painting="rhone"] { --paint-panel:#112f43c9; --paint-hover:#20465bdd; --paint-text:#fff0c7; --paint-muted:#cfdfd9; --paint-border:#dab86280; --paint-button:#35606b; --paint-field:#10283cb3; }
@@ -28,6 +28,7 @@ body[data-whimsy] #content .page-rise { background:transparent; border-color:tra
 body[data-whimsy] .soft-card { --card-hover:var(--paint-hover); background:var(--paint-panel); color:var(--paint-text); border-color:var(--paint-border); backdrop-filter:blur(2px); }
 body[data-whimsy] #content .text-ink { color:var(--paint-text); }
 body[data-whimsy] #content .text-ink-soft { color:var(--paint-muted); }
+body[data-whimsy] #content h1.bg-clip-text { background:none; color:var(--paint-text); }
 body[data-whimsy] #content h1,
 body[data-whimsy] #content .page-rise > .text-ink-soft { text-shadow:0 2px 6px #182522; }
 body[data-painting="almond-blossom"] #content h1,
@@ -65,7 +66,7 @@ body[data-whimsy] #content .soft-card a[class*="bg-gold"] { color:#293441; text-
 body[data-painting="monet-about"] { --paint-panel:#293d38e8; --paint-hover:#344b45f2; --paint-text:#fff6eb; --paint-muted:#e4ebe2; --paint-border:#d8b7c88c; --paint-button:#526554; --paint-field:#243630e8; }
 body[data-painting="monet-blog"] { --paint-panel:#493936e8; --paint-hover:#5a4540f2; --paint-text:#fff5e9; --paint-muted:#f0e0d5; --paint-border:#e7bca78c; --paint-button:#77574c; --paint-field:#3a2e2ce8; }
 body[data-painting="monet-technical"] { --paint-panel:#253d43e8; --paint-hover:#34515af2; --paint-text:#f4f6ef; --paint-muted:#d8e9e6; --paint-border:#a8c6c68c; --paint-button:#47636e; --paint-field:#1e3038e8; }
-body[data-painting="monet-photos"] { --paint-panel:#343c53e8; --paint-hover:#444d65f2; --paint-text:#faf3ff; --paint-muted:#e2e4f0; --paint-border:#bbb9db8c; --paint-button:#5e617f; --paint-field:#2a3045e8; }
+body[data-painting="monet-photos"] { --paint-panel:#343c53e8; --paint-hover:#444d65f2; --paint-text:#faf3ff; --paint-muted:#f4f4ff; --paint-border:#bbb9db8c; --paint-button:#5e617f; --paint-field:#2a3045e8; }
 body[data-painting="monet-poems"] { --paint-panel:#282c48e8; --paint-hover:#363d5af2; --paint-text:#fff1e4; --paint-muted:#e0ddec; --paint-border:#c9afd28c; --paint-button:#595573; --paint-field:#20243be8; }
 body[data-painting="monet-contact"] { --paint-panel:#414631e8; --paint-hover:#555b3ff2; --paint-text:#fff7de; --paint-muted:#e9e7d6; --paint-border:#dec9978c; --paint-button:#6b704a; --paint-field:#303624e8; }
 body[data-painting^="monet-"] #content .soft-card { backdrop-filter:blur(1px); }
@@ -139,7 +140,8 @@ body[data-whimsy] #content .paint-button { background-color:var(--paint-button) 
 
 /* Rich emphasis follows its surface instead of retaining the normal dark ink. */
 body[data-whimsy] #content .rich-passage :is(b, strong) { color:inherit; }
-body[data-whimsy] #content .page-rise > .whimsy-intro {
+body[data-whimsy] #content .page-rise > :is(p, div).text-ink-soft:not(.soft-card),
+body[data-whimsy] #content .whimsy-intro {
   background:var(--paint-panel);
   color:var(--paint-text);
   border:1px solid var(--paint-border);
@@ -148,14 +150,13 @@ body[data-whimsy] #content .page-rise > .whimsy-intro {
   text-shadow:none;
 }
 body[data-whimsy] #content .whimsy-intro a { color:inherit; }
+body[data-whimsy] #content .whimsy-intro h1 { color:var(--paint-text); text-shadow:none; }
 body[data-painting="almond-blossom"] #content .page-rise > h1.text-ink,
 body[data-painting="almond-blossom"] #content .page-rise > h2.text-ink { color:#fff9e9; text-shadow:0 2px 6px #182522; }
 
 body[data-painting="monet-spring-flowers"] { --paint-panel:#35443de8; --paint-hover:#45564df2; --paint-text:#fff7ee; --paint-muted:#e5e8de; --paint-border:#dbbca48c; --paint-button:#556959; --paint-field:#283a31e8; }
 body[data-painting="monet-agapanthus"],
 body[data-painting="monet-lilies-1906"] { --paint-panel:#343e51e8; --paint-hover:#45536bf2; --paint-text:#fff5f6; --paint-muted:#e2e5ef; --paint-border:#c7b6d68c; --paint-button:#5d6180; --paint-field:#293345e8; }
-body[data-painting="whistler-nocturne"],
-body[data-painting="church-moonlight"] { --paint-panel:#152f3ee8; --paint-hover:#244352f2; --paint-text:#fff4dc; --paint-muted:#dbe5e4; --paint-border:#b7c4c18c; --paint-button:#3c5b68; --paint-field:#102732e8; }
 
 /* Role evidence keeps its pastel surface and dark ink in every painting. */
 body[data-whimsy] #content .recruiter-role-chip { color: #293343 !important; text-shadow: none; }

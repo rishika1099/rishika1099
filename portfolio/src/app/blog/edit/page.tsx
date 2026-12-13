@@ -4,10 +4,16 @@
 // their current blurbs), and the three door blurbs are edited in one tidy
 // labeled section below, the same way the home landing cards work.
 
+import { FeatureCopy } from "@/components/FeatureCopy";
+import { featureCopyDefaults } from "@/data/copy";
 import FeatureCopyEditor from "@/components/FeatureCopyEditor";
 import BlogHubClient from "@/components/BlogHubClient";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
+
+const blogLabels = Object.fromEntries(Object.entries(featureCopyDefaults)
+  .filter(([id]) => id.startsWith("blog."))
+  .map(([id, block]) => [id, block.text]));
 
 function Editor({ keyVal }: { keyVal: string }) {
   const { ready, box, bar, titleBox, field, preview } = usePassageEditor(
@@ -18,7 +24,7 @@ function Editor({ keyVal }: { keyVal: string }) {
   if (!ready)
     return <p className="mt-8 text-center font-body text-sm text-ink-soft">unlocking the page… ✦</p>;
   return (
-    <>
+    <FeatureCopy copy={blogLabels}>
       {bar}
       <BlogHubClient
         title={titleBox("blog.title")}
@@ -39,7 +45,7 @@ function Editor({ keyVal }: { keyVal: string }) {
         {field("blog.door.poems", "🕯️ Poems", "font-body text-sm text-ink-soft")}
         {field("blog.door.photography", "📷 Photography", "font-body text-sm text-ink-soft")}
       </div>
-    </>
+    </FeatureCopy>
   );
 }
 

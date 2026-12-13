@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, PDFPageProxy } from "pdfjs-dist";
 import { RecruiterEvidence } from "./RecruiterEvidence";
+import { resumePreviewBytes } from "@/lib/resumePreviewBytes";
 import { useFeatureCopy } from "./FeatureCopy";
 import { matchesSkill } from "@/lib/resumeEvidence";
 import styles from "./ResumePdf.module.css";
@@ -77,10 +78,10 @@ export default function ResumePdf({ src, fallback }: { src: string; fallback: Re
     let loading: PDFDocumentLoadingTask | undefined;
     let document: PDFDocumentProxy | undefined;
     void (async () => {
-      const pdfjs = await import("pdfjs-dist");
+      const [pdfjs, data] = await Promise.all([import("pdfjs-dist"), resumePreviewBytes(src)]);
       if (cancelled) return;
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
-      loading = pdfjs.getDocument({ url: src });
+      loading = pdfjs.getDocument({ data });
       document = await loading.promise;
       const loaded = await Promise.all(Array.from({ length: document.numPages }, (_, index) => document!.getPage(index + 1)));
       if (!cancelled) setPages(loaded);

@@ -178,7 +178,6 @@ function Editor({ keyVal }: { keyVal: string }) {
           initialHtml={copyToHtml(title)}
           onChange={setTitle}
           compact
-          toolbarOnFocus
           surfaceClassName="title-font text-3xl font-normal leading-tight text-shadow-soft text-ink sm:text-4xl"
           placeholder="page title"
         />

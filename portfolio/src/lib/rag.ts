@@ -17,6 +17,7 @@ export interface Answer {
 export type StreamEvent =
   | { type: "sources"; sources: Source[] }
   | { type: "delta"; text: string }
+  | { type: "answered" }
   | { type: "followups"; items: string[] }
   | { type: "error" };
 
@@ -40,14 +41,13 @@ function dot(a: number[], b: number[]): number {
 // Embed the knowledge base once per server instance; re-embed if it changes.
 let cache: { key: string; via: EmbedVia; chunks: Chunk[]; vectors: number[][] } | null = null;
 
-async function getCorpus(openai: AI) {
+async function getCorpus(openai: AI, via: EmbedVia) {
   const chunks = await buildKnowledge();
   // Keyed on what the chunks say, not on which ones exist. Keyed by id alone,
   // editing an About card or a project blurb changed nothing the bot could
   // see: the set of ids was identical, so the cached text and vectors were
   // kept and the edit did not reach it until a card was added or renamed.
   // and on which provider made the vectors, since the two do not compare
-  const via = await embedVia("chat");
   const key = createHash("sha1")
     .update(via + chunks.map((c) => `${c.id}\u0000${c.title}\u0000${c.text}`).join("|"))
     .digest("hex");
@@ -135,12 +135,15 @@ function withTermStatus(text: string, now = new Date()): string {
 
 // Retrieve the top-k chunks for a question and build the prompt context + sources.
 async function retrieve(openai: AI, question: string, k: number, history: Turn[] = []) {
-  const { chunks, vectors, via } = await getCorpus(openai);
-  const q = await openai.embeddings.create({
-    model: "text-embedding-3-small",
-    input: retrievalText(question, history),
-    via,
-  });
+  const via = await embedVia("chat");
+  const [{ chunks, vectors }, q] = await Promise.all([
+    getCorpus(openai, via),
+    openai.embeddings.create({
+      model: "text-embedding-3-small",
+      input: retrievalText(question, history),
+      via,
+    }),
+  ]);
   const qv = normalize(q.data[0].embedding);
   // meaning and words together, with the summaries kept from crowding out the
   // work (lib/ragRank.ts); the words are the visitor's own question, not the
@@ -233,6 +236,7 @@ export async function* answerStream(
     }
   }
 
+  if (full) yield { type: "answered" };
   const items = await suggestFollowups(openai, question, full, context);
   yield { type: "followups", items };
 }

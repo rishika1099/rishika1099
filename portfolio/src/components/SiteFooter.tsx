@@ -8,7 +8,7 @@ import { copyToHtml } from "@/lib/copyRender";
 export default async function SiteFooter() {
   const copy = await getCopy();
   return (
-    <footer className="relative px-5 py-8 text-center font-body text-xs text-ink-soft/70">
+    <footer className="relative px-5 py-8 text-center font-body text-xs text-ink">
       <PaintingCredit copy={Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("painting.credit.")))} />
       <span className="mr-1">©</span>
       {new Date().getFullYear()}{" "}

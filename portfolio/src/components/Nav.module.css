@@ -1,0 +1,28 @@
+.wordmark {
+  --logo: url("/rishika-logo.png");
+  aspect-ratio: 447 / 161;
+  background: var(--logo) center / contain no-repeat;
+}
+
+/* Keep the original lettering, shadows, hearts and stars at every tint. */
+@supports (mask-image: url("")) and (background-blend-mode: luminosity) {
+  .wordmark {
+    mask: var(--logo) center / contain no-repeat;
+    background-color: var(--page-accent, #ffd0b0);
+    background-blend-mode: luminosity;
+    filter: saturate(1.35) contrast(1.08);
+  }
+  body[data-whimsy] .wordmark {
+    background-color: var(--paint-text);
+    background-color: rgb(from var(--paint-border) r g b / 1);
+    filter: saturate(1.4) brightness(1.16);
+  }
+  body[data-whimsy="light"] .wordmark {
+    background-color: var(--paint-text);
+    filter: contrast(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark { transition: background-color .3s, filter .3s; }
+}

@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled } from "@/lib/blobs";
 import { cleanFrame, type Frame } from "@/lib/frame";
-import type { RoleResumeKind } from "@/lib/roleResume";
+import { roleOfKind, roleResumeName, type RoleResumeKind } from "@/lib/roleResume";
 
 export type FileKind = "resume" | RoleResumeKind | "portrait" | "icon" | "icon-small" | "icon-apple";
 
@@ -29,10 +29,23 @@ export interface StoredFile {
   mime: string;
 }
 
+// Status checks never need the actual image or PDF bytes.
+export async function hasFileKind(kind: FileKind): Promise<boolean> {
+  if (blobsEnabled()) return !!(await (await filesStore()).getMetadata(kind));
+  if (fs.existsSync(path.join(LOCAL_DIR, kind))) return true;
+  const role = roleOfKind(kind);
+  return !!role && process.env.NODE_ENV === "development" &&
+    fs.existsSync(path.join(process.cwd(), "..", "resumes", roleResumeName(role)));
+}
+
 export async function readFileKind(kind: FileKind): Promise<StoredFile | null> {
   try {
     if (blobsEnabled()) {
       const s = await filesStore();
+      if (isPdf(kind)) {
+        const bytes = await s.get(kind, { type: "arrayBuffer" });
+        return bytes ? { buf: Buffer.from(bytes), mime: "application/pdf" } : null;
+      }
       const meta = (await s.get(`${kind}${META_SUFFIX}`, { type: "json" })) as { mime?: string } | null;
       const ab = await s.get(kind, { type: "arrayBuffer" });
       if (!ab) return null;
@@ -40,7 +53,14 @@ export async function readFileKind(kind: FileKind): Promise<StoredFile | null> {
     }
     const f = path.join(LOCAL_DIR, kind);
     const m = path.join(LOCAL_DIR, `${kind}${META_SUFFIX}`);
-    if (!fs.existsSync(f)) return null;
+    if (!fs.existsSync(f)) {
+      const role = roleOfKind(kind);
+      if (role && process.env.NODE_ENV === "development") {
+        const file = path.join(process.cwd(), "..", "resumes", roleResumeName(role));
+        return { buf: fs.readFileSync(file), mime: "application/pdf" };
+      }
+      return null;
+    }
     const mime = fs.existsSync(m)
       ? (JSON.parse(fs.readFileSync(m, "utf8")) as { mime?: string }).mime ?? "application/octet-stream"
       : "application/octet-stream";

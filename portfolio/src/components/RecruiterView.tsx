@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useMemo, useEffect, useState, type CSSProperties } from "react";
+import { skillPattern } from "@/lib/resumeEvidence";
 import RecruiterProjects from "@/components/RecruiterProjects";
 import type { Project } from "@/data/projects";
 import type { CaseStudy } from "@/lib/caseStudies";
@@ -76,7 +77,8 @@ export default function RecruiterView({
   const t = useFeatureCopy();
   const [hoveredSkill, setHoveredSkill] = useState<string | null>(null);
   const [focusedSkill, setFocusedSkill] = useState<string | null>(null);
-  const activeSkill = hoveredSkill ?? focusedSkill;
+  const [highlight, setHighlight] = useState(true);
+  const activeSkill = highlight ? hoveredSkill ?? focusedSkill : null;
   const color = isRole(role) ? ROLE_SPECS[role].color : "#eee6cf";
   const [jd, setJd] = useState("");
   const [state, setState] = useState<"idle" | "working" | "error">("idle");
@@ -127,6 +129,7 @@ export default function RecruiterView({
     ? shownProjects.map((p) => (p.repo || "").split("/").pop()?.toLowerCase() ?? "")
     : slugs;
   const shownSkills = filtering && match!.skills.length ? match!.skills : skills;
+  const pattern = useMemo(() => highlight && shownSkills.length ? skillPattern(shownSkills) : null, [highlight, shownSkills]);
   // A posting's angles beat the role's, and the cards read them through the
   // same context the About page uses, so nothing about the card changes: only
   // which note it is handed.
@@ -140,14 +143,14 @@ export default function RecruiterView({
   const matchCount = match?.entries.reduce((count, entry) => count + entry.bullets.length, 0) ?? 0;
 
   return (
-    <RecruiterEvidence.Provider value={{ skills: shownSkills, active: activeSkill }}>
+    <RecruiterEvidence.Provider value={{ skills: highlight ? shownSkills : [], active: activeSkill, pattern, color }}>
     <div className={styles.root} style={{ "--role-color": color } as CSSProperties}>
       {/* Laid out exactly like the work page's search: the bar, one thin line
           under it saying what it does, then a labelled row of pills. The bar
           leads because it is the more precise of the two ways to ask, and the
           roles are the shortcut for anyone without a posting to hand. */}
       <div className="mt-7">
-        {roleLabel && <p className={`${styles.pill} mb-4 inline-block rounded-full px-4 py-2 font-body text-sm`}>{t("recruiter.ask")} {roleLabel}</p>}
+
         <section>
           <div className="relative">
             <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg">
@@ -197,9 +200,37 @@ export default function RecruiterView({
         </div>
       </div>
 
-      {shownSkills.length > 0 && (
+      {(showPicks || showPreview) && (
+        <section className="mt-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-body text-xl font-bold text-ink">
+              {roleLabel ? t("recruiter.pdf.role", { role: roleLabel }) : resumeLabel}
+            </h2>
+            {(role || filtering) && (
+              <fieldset className={styles.modes}>
+                <legend className="sr-only">{t("recruiter.pdf.view")}</legend>
+                {[true, false].map(enabled => (
+                  <label key={String(enabled)}>
+                    <input
+                      type="radio"
+                      name="resume-view"
+                      value={enabled ? "highlight" : "clean"}
+                      checked={highlight === enabled}
+                      onChange={() => {
+                        setHighlight(enabled);
+                        setHoveredSkill(null);
+                        setFocusedSkill(null);
+                      }}
+                    />
+                    {enabled ? t("recruiter.pdf.highlight") : role ? t("recruiter.pdf.clean") : resumeLabel}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </div>
+      {highlight && shownSkills.length > 0 && (
         <>
-      <h2 className="mt-14 font-body text-2xl font-bold text-ink">{skillsLabel} 🛠️</h2>
+      <h2 className="mt-4 font-body text-base font-bold text-ink">{skillsLabel} 🛠️</h2>
       {filtering && (
         <p className="mt-1 font-body text-sm text-ink-soft">
           {t("recruiter.match.skills")}
@@ -210,10 +241,12 @@ export default function RecruiterView({
         {shownSkills.map((s) => (
           <button
             type="button"
-            onMouseEnter={() => setHoveredSkill(s)}
-            onMouseLeave={() => setHoveredSkill(null)}
+            onPointerEnter={e => { if (e.pointerType === "mouse") setHoveredSkill(s); }}
+            onPointerLeave={() => setHoveredSkill(null)}
+            onClick={e => e.currentTarget.focus()}
             onFocus={() => setFocusedSkill(s)}
             onBlur={() => setFocusedSkill(null)}
+            data-active={activeSkill === s || undefined}
             key={s}
             className={`${styles.chip} rounded-full px-4 py-1.5 font-body text-sm font-semibold`}
           >
@@ -224,19 +257,9 @@ export default function RecruiterView({
         </>
       )}
 
-      {/* The lines of the resume this posting, or this role, actually calls for.
-          
-          Deliberately the bullets and not the jobs: the jobs are already down
-          the page under Experience and Research, and repeating them here would
-          make the page say everything twice. What is not anywhere else is which
-          three lines out of a job answer this particular posting, which is the
-          whole of what the model was asked to choose. */}
-      {(showPicks || showPreview) && (
-        <section className="mt-12">
-          <h2 className="font-body text-2xl font-bold text-ink">{resumeLabel} 📄</h2>
-          {filtering && <p role="status" className="mt-2 font-body text-sm text-ink-soft">{t(matchCount === 1 ? "recruiter.match.countOne" : "recruiter.match.count", { count: matchCount })}</p>}
+          {highlight && filtering && <p role="status" className="mt-2 font-body text-sm text-ink-soft">{t(matchCount === 1 ? "recruiter.match.countOne" : "recruiter.match.count", { count: matchCount })}</p>}
           {showPreview && <div className="mt-5">{resumePreview}</div>}
-          {showPicks && (
+          {highlight && showPicks && (
           <div className="mt-5 space-y-6">
             {match!.entries.map((e, i) => (
               <div key={`${e.title}-${i}`}>

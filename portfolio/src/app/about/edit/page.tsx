@@ -128,7 +128,6 @@ function EntryEditor({
             initialHtml={copyToHtml(entry.when)}
             onChange={(v) => onChange({ ...entry, when: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-sm italic text-ink-soft"
             placeholder="when (e.g. Jan 2026 – Present)"
           />
@@ -136,7 +135,6 @@ function EntryEditor({
             initialHtml={copyToHtml(entry.title)}
             onChange={(v) => onChange({ ...entry, title: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-lg font-bold text-ink"
             placeholder="title"
           />
@@ -144,7 +142,6 @@ function EntryEditor({
             initialHtml={copyToHtml(entry.subtitle ?? "")}
             onChange={(v) => onChange({ ...entry, subtitle: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-lg font-bold text-ink"
             placeholder="second line, e.g. the field of study"
           />
@@ -152,7 +149,6 @@ function EntryEditor({
             initialHtml={copyToHtml(entry.place)}
             onChange={(v) => onChange({ ...entry, place: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-sm font-semibold text-ink-soft"
             placeholder="place"
           />
@@ -160,7 +156,6 @@ function EntryEditor({
             initialHtml={copyToHtml(entry.note)}
             onChange={(v) => onChange({ ...entry, note: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-sm text-ink-soft"
             placeholder="a one-line description"
           />
@@ -171,7 +166,6 @@ function EntryEditor({
             initialHtml={detailsToHtml(entry.details)}
             onChange={(v) => onChange({ ...entry, details: v })}
             compact
-            toolbarOnFocus
             surfaceClassName="font-body text-sm text-ink-soft"
             placeholder="extra highlights, use the bullet-list button"
           />
@@ -491,7 +485,6 @@ function Editor({ keyVal }: { keyVal: string }) {
         initialHtml={copyToHtml(copy["about.title"] ?? "")}
         onChange={(v) => setCopy((c) => ({ ...c, "about.title": v }))}
         compact
-        toolbarOnFocus
         surfaceClassName="title-font text-3xl font-normal leading-tight text-shadow-soft text-ink sm:text-4xl"
         placeholder="page title"
       />

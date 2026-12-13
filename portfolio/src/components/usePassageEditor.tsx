@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SaveBar, adminApi } from "@/components/editing";
+import { editorCopy } from "./editorCopy";
 import InkEditor from "@/components/InkEditor";
 
 export function usePassageEditor(keyVal: string, ids: string[], viewHref: string) {
@@ -17,13 +18,13 @@ export function usePassageEditor(keyVal: string, ids: string[], viewHref: string
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
-    api<{ blocks: { id: string; text: string }[] }>("/api/admin/copy")
-      .then((d) => {
-        const map: Record<string, string> = {};
-        for (const id of ids) map[id] = d.blocks.find((b) => b.id === id)?.text ?? "";
-        setTexts(map);
+    let active = true;
+    editorCopy(keyVal)
+      .then(copy => {
+        if (active) setTexts(Object.fromEntries(ids.map(id => [id, copy[id] ?? ""])));
       })
-      .catch(() => setMsg("couldn't load, refresh?"));
+      .catch(() => { if (active) setMsg("couldn't load, refresh?"); });
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -86,10 +87,8 @@ export function usePassageEditor(keyVal: string, ids: string[], viewHref: string
     setMsg("");
     try {
       await api(`/api/admin/copy?ids=${encodeURIComponent(ids.join(","))}`, { method: "DELETE" });
-      const d = await api<{ blocks: { id: string; text: string }[] }>("/api/admin/copy");
-      const map: Record<string, string> = {};
-      for (const id of ids) map[id] = d.blocks.find((b) => b.id === id)?.text ?? "";
-      setTexts(map);
+      const copy = await editorCopy(keyVal);
+      setTexts(Object.fromEntries(ids.map(id => [id, copy[id] ?? ""])));
       setMsg("reverted to the default ✓");
     } catch {
       setMsg("couldn't revert, try again?");
@@ -138,7 +137,6 @@ export function usePassageEditor(keyVal: string, ids: string[], viewHref: string
         initialHtml={texts[id]}
         onChange={(v) => setTexts((t) => (t ? { ...t, [id]: v } : t))}
         compact
-        toolbarOnFocus
         surfaceClassName={`title-font text-3xl font-normal leading-tight text-shadow-soft sm:text-4xl ${className}`}
         placeholder="page title"
       />

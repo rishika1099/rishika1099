@@ -3,7 +3,7 @@
 import { useWhimsy } from "./WhimsyProvider";
 import { useFeatureCopy } from "./FeatureCopy";
 import Link from "next/link";
-import Image from "next/image";
+import styles from "./Nav.module.css";
 import { usePathname } from "next/navigation";
 import { m } from "framer-motion";
 import { useState } from "react";
@@ -44,14 +44,7 @@ export default function Nav() {
       <nav className="mx-auto mt-3 flex max-w-5xl items-center justify-between rounded-full px-4 py-2 soft-card sm:px-6">
         <div className="flex shrink-0 items-center gap-1">
         <button type="button" className="name-toggle flex items-center" aria-pressed={enabled} onClick={toggle} onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} aria-label={t("home.whimsy.nameLabel")}>
-          <Image
-            src="/rishika-logo.png"
-            alt="rishika"
-            width={447}
-            height={161}
-            priority
-            className="h-8 w-auto sm:h-9"
-          />
+          <span aria-hidden="true" className={`${styles.wordmark} h-8 sm:h-9`} />
         </button>
         </div>
 

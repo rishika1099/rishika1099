@@ -40,7 +40,7 @@ function isEntries(v: unknown): v is TailoredEntry[] {
   );
 }
 
-export async function resumeForRole(role: Role): Promise<TailoredEntry[]> {
+export async function resumeForRole(role: Role, cacheOnly = false): Promise<TailoredEntry[]> {
   const tex = await getResumeTex();
   const { flat } = flattenResume(parseResumeTex(tex));
   if (!process.env.OPENAI_API_KEY || !flat.length) return [];
@@ -61,6 +61,7 @@ export async function resumeForRole(role: Role): Promise<TailoredEntry[]> {
     }
   }
 
+  if (cacheOnly) return [];
   const openai = ai("recruiter");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",

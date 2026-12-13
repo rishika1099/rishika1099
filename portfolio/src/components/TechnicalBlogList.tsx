@@ -107,7 +107,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                       ))}
                   </div>
                 )}
-                <span className="mt-3 inline-block font-body text-sm font-semibold text-[#c77dba]">
+                <span className="mt-3 inline-block font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
                   {p.external ? "read on Substack ↗" : "read on →"}
                 </span>
               </>

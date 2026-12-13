@@ -6,7 +6,7 @@ import ProjectGalaxy from "@/components/ProjectGalaxy";
 import { categories } from "@/data/projects";
 import { getAllProjects } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import RichText from "@/components/RichText";
 
@@ -19,8 +19,10 @@ export const dynamic = "force-dynamic";
 
 export default async function Work() {
   // card-length descriptions from the first paint, not after a fetch
-  const projects = await withFittedBlurbs(await getAllProjects());
-  const copy = await getCopy();
+  const [projects, copy] = await Promise.all([
+    getAllProjects().then(projects => withFittedBlurbs(projects)),
+    getPageCopy("work."),
+  ]);
   const intro = copyToHtml(copy["work.intro"]).replace("{count}", String(projects.length));
 
   // the built-in taxonomy plus any custom tags added to projects in the atelier,

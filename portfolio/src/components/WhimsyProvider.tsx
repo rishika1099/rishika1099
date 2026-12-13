@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { paintingForPath, type Painting } from '@/lib/whimsy';
@@ -7,19 +7,10 @@ import { preloadPainting } from '@/lib/paintingAssets';
 import './Whimsy.css';
 import { playWhimsyChime } from '@/lib/whimsyChime';
 const InteractiveNight = dynamic(() => import('./InteractiveNight'), { ssr: false });
-const KEY = 'portfolio-whimsy';
-let memoryChoice: boolean | undefined;
-const subscribe = (notify: () => void) => {
-  window.addEventListener('whimsy-change', notify);
-  window.addEventListener('storage', notify);
-  return () => { window.removeEventListener('whimsy-change', notify); window.removeEventListener('storage', notify); };
-};
-const snapshot = () => { try { return localStorage.getItem(KEY) === 'on'; } catch { return memoryChoice ?? false; } };
-const serverSnapshot = () => false;
 const Context = createContext({ painting: null as Painting | null, enabled: false, active: false, toggle: () => {}, prepare: () => {} });
 export const useWhimsy = () => useContext(Context);
 export default function WhimsyProvider({children, choices = {}}: {children: React.ReactNode; choices?: Record<string, string>}) {
-  const enabled = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const [enabled, setEnabled] = useState(false);
   const pathname = usePathname();
   const painting = paintingForPath(pathname, choices);
   const active = enabled && painting !== null;
@@ -27,10 +18,24 @@ export default function WhimsyProvider({children, choices = {}}: {children: Reac
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
   const stopSound = useRef<(() => void) | null>(null);
-  useEffect(() => () => {
-    timers.current.forEach(window.clearTimeout);
-    stopSound.current?.();
-    document.documentElement.classList.remove('whimsy-switching');
+  useEffect(() => {
+    const cancel = () => {
+      timers.current.forEach(window.clearTimeout);
+      stopSound.current?.();
+      busy.current = false;
+      document.documentElement.classList.remove('whimsy-switching');
+    };
+    // A browser may restore the entire document from its back/forward cache.
+    const reset = () => {
+      cancel();
+      setSparkle(null);
+      setEnabled(false);
+    };
+    window.addEventListener('pagehide', reset);
+    return () => {
+      window.removeEventListener('pagehide', reset);
+      cancel();
+    };
   }, []);
   const prepare = () => {
     if (!painting || enabled) return;
@@ -41,12 +46,8 @@ export default function WhimsyProvider({children, choices = {}}: {children: Reac
     prepare();
     if (busy.current) return;
     stopSound.current?.();
-    try { stopSound.current = playWhimsyChime(!enabled); } catch { /* Sound is optional. */ }
-    const commit = () => {
-    memoryChoice = !enabled;
-    try { localStorage.setItem(KEY, memoryChoice ? 'on' : 'off'); } catch { /* tab-local fallback */ }
-    window.dispatchEvent(new Event('whimsy-change'));
-    };
+    try { stopSound.current = playWhimsyChime(!enabled, choices); } catch { /* Sound is optional. */ }
+    const commit = () => setEnabled(!enabled);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { commit(); return; }
     const name = document.querySelector('.name-toggle')?.getBoundingClientRect();
     setSparkle({ x: name ? name.left + name.width / 2 : innerWidth / 2, y: name ? name.top + name.height / 2 : 50 });

@@ -116,7 +116,7 @@ export default function ContactManager({ keyVal }: { keyVal: string }) {
       </div>
       <div className="mt-4">
         <p className="mb-2 font-body text-xs font-semibold text-ink-soft">the little icon in the browser tab</p>
-        <IconSwap keyVal={keyVal} />
+        <IconSwap keyVal={keyVal} hasIcon={files.has.icon} />
       </div>
       {framing && (
         <div className="mt-3 max-w-md">

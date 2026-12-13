@@ -6,7 +6,7 @@
 // tab (large and small), and one on a white ground for an iPhone's home
 // screen, which paints transparency black. Nothing is cropped, so a wide drawing keeps its edges.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { adminApi } from "@/components/editing";
 import { webImage } from "@/lib/webImage";
@@ -31,19 +31,12 @@ async function square(file: File, size: number, ground: string | null, inset: nu
   return canvas.toDataURL("image/png").split(",")[1] ?? "";
 }
 
-export default function IconSwap({ keyVal }: { keyVal: string }) {
+export default function IconSwap({ keyVal, hasIcon }: { keyVal: string; hasIcon: boolean }) {
   const api = adminApi(keyVal);
-  const [own, setOwn] = useState(false);
+  const [own, setOwn] = useState<boolean | null>(null);
   const [preview, setPreview] = useState("/site-icon");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    api<{ icon?: boolean }>("/api/admin/files")
-      .then((d) => setOwn(!!d.icon))
-      .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   async function upload(picked: File) {
     setBusy(true);
@@ -119,7 +112,7 @@ export default function IconSwap({ keyVal }: { keyVal: string }) {
             />
           </label>
         </FileDrop>
-        {own && (
+        {(own ?? hasIcon) && (
           <button
             type="button"
             title="back to the otter"

@@ -152,7 +152,7 @@ function Editor({ keyVal }: { keyVal: string }) {
         <p className="mb-3 font-body text-[11px] text-ink-soft/60">
           any picture works; it is fitted into a square, whole, with nothing cut off:
         </p>
-        <IconSwap keyVal={keyVal} />
+        <IconSwap keyVal={keyVal} hasIcon={files.has.icon} />
       </div>
 
       <div className="mx-auto mt-5 max-w-xl rounded-3xl p-5 soft-card">

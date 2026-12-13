@@ -81,6 +81,12 @@ export const getCopy = cache(async (): Promise<CopyMap> => {
   return out;
 });
 
+// Only serialize the namespaces a client view actually renders.
+export async function getPageCopy(...prefixes: string[]): Promise<CopyMap> {
+  const copy = await getCopy();
+  return Object.fromEntries(Object.entries(copy).filter(([id]) => prefixes.some(prefix => id.startsWith(prefix))));
+}
+
 /** True when a pinned baseline exists (so "revert" returns to your edits). */
 export async function hasBaseline(): Promise<boolean> {
   const b = await readBaseline();

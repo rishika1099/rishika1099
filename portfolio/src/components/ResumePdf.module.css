@@ -4,8 +4,8 @@
 .loading { position: absolute; inset: 20px; font-size: 14px; color: #293343 !important; }
 .overlays { position: absolute; inset: 0; pointer-events: none; }
 .overlays > span { position: absolute; transition: opacity 150ms ease, box-shadow 150ms ease; }
-.marker { background: var(--role-color, #eee6cf); opacity: .65; mix-blend-mode: multiply; border-radius: 20% 5% 18% 4%; transform: scaleY(.85) translateY(12%); }
-.focus { opacity: 1; box-shadow: 0 0 6px 2px var(--role-color, #eee6cf); }
+.marker { background: var(--role-color, #eee6cf); opacity: .97; mix-blend-mode: multiply; border-radius: 20% 5% 18% 4%; transform: scaleY(1.05) translateY(8%); }
+.focus { opacity: 1; filter: saturate(2); box-shadow: 0 0 6px 2px var(--role-color, #eee6cf); }
 .dimmed { background: #ffffff9e; opacity: .38; }
 @media (prefers-reduced-motion: reduce) { .overlays > span { transition: none; } }
 @media print { .overlays { display: none; } }

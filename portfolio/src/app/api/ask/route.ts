@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { answerQuestion, answerStream, type Turn } from "@/lib/rag";
 import { recordQuestion } from "@/lib/analytics";
 import { allowVisitor } from "@/lib/rateLimit";
@@ -48,11 +48,11 @@ export async function POST(request: Request) {
   }
 
   // Private question log (what visitors actually ask), must never break asking.
-  try {
-    // the weekly eval and the tour ask scripted questions; logging them would
-    // bury the real ones people asked
-    if (!request.headers.get("x-no-track")) await recordQuestion(question);
-  } catch {}
+  if (!request.headers.get("x-no-track")) {
+    after(async () => {
+      try { await recordQuestion(question); } catch { /* Optional analytics. */ }
+    });
+  }
 
   // Non-streaming JSON mode (used by the eval harness).
   if (!wantStream) {

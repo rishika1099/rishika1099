@@ -98,7 +98,7 @@ export default function HomeClient({
           </div>
         </div>
 
-        <div className="flex-1">
+        <div className="@container w-full min-w-0 flex-1">
           <m.div
             initial={{ y: 10 }}
             animate={{ y: 0 }}
@@ -115,7 +115,7 @@ export default function HomeClient({
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 120 }}
-            className="mt-10 flex flex-col items-center gap-6 font-name text-[2.1rem] font-normal leading-[1.15] text-ink text-shadow-soft sm:mt-14 sm:text-6xl"
+            className="mt-10 flex flex-col items-center gap-6 font-name text-[min(9.4cqw,3.75rem)] font-normal leading-[1.15] text-ink text-shadow-soft sm:mt-14"
           >
             <m.span
               className="block"

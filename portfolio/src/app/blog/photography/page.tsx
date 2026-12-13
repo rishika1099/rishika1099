@@ -4,7 +4,7 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import PhotoGallery from "@/components/PhotoGallery";
 import { getPhotoData } from "@/lib/photos";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import RichText from "@/components/RichText";
 
@@ -12,7 +12,7 @@ export const metadata = { title: "Photography" };
 export const dynamic = "force-dynamic";
 
 export default async function Photography() {
-  const [{ groups, silhouette }, copy] = await Promise.all([getPhotoData(), getCopy()]);
+  const [{ groups, silhouette }, copy] = await Promise.all([getPhotoData(), getPageCopy("photography.")]);
   const grouped = silhouette !== null && groups.length > 1;
   return (
     <FeatureCopy copy={copy}>

@@ -1,6 +1,6 @@
 import { FeatureCopy } from "@/components/FeatureCopy";
 import ContactClient from "@/components/ContactClient";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import { getContactLinks } from "@/lib/contactLinks";
 
@@ -9,7 +9,7 @@ export const metadata = { title: "Contact" };
 export const dynamic = "force-dynamic";
 
 export default async function Contact() {
-  const [copy, links] = await Promise.all([getCopy(), getContactLinks()]);
+  const [copy, links] = await Promise.all([getPageCopy("contact."), getContactLinks()]);
   return (
     <FeatureCopy copy={copy}>
     <ContactClient

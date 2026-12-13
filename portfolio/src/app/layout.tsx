@@ -23,7 +23,6 @@ import { Suspense } from "react";
 import MotionProvider from "@/components/MotionProvider";
 import VisitPing from "@/components/VisitPing";
 import Metrics from "@/components/Metrics";
-import { paintingPreloadScript } from "@/lib/paintingPreload";
 
 const cattalague = localFont({
   src: "./fonts/Cattalague.ttf",
@@ -137,7 +136,7 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const copy = await getCopy();
-  const artworkChoices = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("whimsy.artwork.")));
+  const whimsyChoices = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("whimsy.")));
   const whimsyCopy = Object.fromEntries(Object.entries(copy).filter(([key]) => key.startsWith("home.whimsy.")));
   return (
     <html
@@ -145,10 +144,6 @@ export default async function RootLayout({
       className={`${nunito.variable} ${caveat.variable} ${cormorant.variable} ${cattalague.variable} ${halimun.variable} ${playfair.variable} ${dancing.variable} ${pacifico.variable} ${quicksand.variable} ${spaceMono.variable}`}
     >
       <body className="antialiased">
-        <script
-          // Request only this route's saved painting before React hydration.
-          dangerouslySetInnerHTML={{ __html: paintingPreloadScript(artworkChoices) }}
-        />
         <script
           type="application/ld+json"
           // Person structured data so search engines understand who this is
@@ -174,7 +169,7 @@ export default async function RootLayout({
         >
           skip to content
         </a>
-        <FeatureCopy copy={whimsyCopy}><WhimsyProvider choices={artworkChoices}><MotionProvider>
+        <FeatureCopy copy={whimsyCopy}><WhimsyProvider choices={whimsyChoices}><MotionProvider>
           <Nav />
           <main id="content" className="relative">{children}</main>
           <SiteFooter />

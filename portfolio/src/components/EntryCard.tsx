@@ -9,6 +9,7 @@
  * renderings of one job that behave differently is how they drift apart.
  */
 
+import { EvidenceHtml, EvidenceWords } from "./RecruiterEvidence";
 import { m } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -115,7 +116,7 @@ function Attachments({ entry }: { entry: Entry }) {
             ) : (
               <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
             )}
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink/60 px-1.5 py-0.5 text-left font-body text-[9px] font-semibold text-cream">
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink/90 px-1.5 py-0.5 text-left font-body text-[9px] font-semibold text-cream">
               {a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim()}
             </span>
           </button>
@@ -218,14 +219,14 @@ function EntryDialog({ entry, onClose }: { entry: Entry; onClose: () => void }) 
               className="rich-passage font-body text-sm italic text-ink-soft"
               dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
             />
-            <h3
+            <EvidenceHtml as="h3"
               className="rich-passage font-body text-xl font-bold text-ink"
-              dangerouslySetInnerHTML={{ __html: copyToHtml(entry.title) }}
+              html={copyToHtml(entry.title)}
             />
             {entry.subtitle && (
-              <div
+              <EvidenceHtml as="div"
                 className="rich-passage font-body text-base font-semibold text-ink/80"
-                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.subtitle) }}
+                html={copyToHtml(entry.subtitle)}
               />
             )}
             <div
@@ -242,13 +243,13 @@ function EntryDialog({ entry, onClose }: { entry: Entry; onClose: () => void }) 
             ✕
           </button>
         </div>
-        <div
+        <EvidenceHtml as="div"
           className="rich-passage mt-3 font-body text-sm text-ink-soft"
-          dangerouslySetInnerHTML={{ __html: copyToHtml(entry.note) }}
+          html={copyToHtml(entry.note)}
         />
-        <div
+        <EvidenceHtml as="div"
           className="rich-passage entry-details mt-4 font-body text-sm text-ink-soft [&_li]:mt-2 [&_ul]:list-none"
-          dangerouslySetInnerHTML={{ __html: detailsToHtml(entry.details) }}
+          html={detailsToHtml(entry.details)}
         />
         <Attachments entry={entry} />
       </m.div>
@@ -355,14 +356,14 @@ export default function EntryCard({
               className="rich-passage font-body text-sm italic text-ink-soft"
               dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
             />
-            <h3
+            <EvidenceHtml as="h3"
               className="rich-passage font-body text-lg font-bold text-ink"
-              dangerouslySetInnerHTML={{ __html: copyToHtml(entry.title) }}
+              html={copyToHtml(entry.title)}
             />
             {entry.subtitle && (
-              <div
+              <EvidenceHtml as="div"
                 className="rich-passage font-body text-base font-semibold text-ink/80"
-                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.subtitle) }}
+                html={copyToHtml(entry.subtitle)}
               />
             )}
             <div
@@ -372,9 +373,9 @@ export default function EntryCard({
           </div>
         </div>
         <div className={hasDetails ? "pr-9" : ""}>
-          <div
+          <EvidenceHtml as="div"
             className="rich-passage mt-2 font-body text-sm text-ink-soft"
-            dangerouslySetInnerHTML={{ __html: copyToHtml(filledNote) }}
+            html={copyToHtml(filledNote)}
           />
           {Boolean(entry.domains?.length || entry.tech?.length) && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -385,7 +386,7 @@ export default function EntryCard({
                   style={{ backgroundColor: domainColor[d] }}
                   className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
                 >
-                  {d}
+                  <EvidenceWords>{d}</EvidenceWords>
                 </span>
               ))}
               {entry.tech?.map((t) => (
@@ -393,7 +394,7 @@ export default function EntryCard({
                   key={t}
                   className="rounded-full bg-mint/70 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft"
                 >
-                  {t}
+                  <EvidenceWords>{t}</EvidenceWords>
                 </span>
               ))}
             </div>

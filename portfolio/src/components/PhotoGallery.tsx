@@ -40,8 +40,8 @@ function Frame({
   const zoom = frame?.zoom ?? 1;
   return (
     <m.figure
-      initial={{ opacity: 0, y: 20, rotate }}
-      whileInView={{ opacity: 1, y: 0, rotate }}
+      initial={{ y: 20, rotate }}
+      whileInView={{ y: 0, rotate }}
       viewport={{ once: true }}
       transition={{ delay: (i % 4) * 0.08 }}
       whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
@@ -84,8 +84,8 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
         {placeholders.map((p, i) => (
           <m.figure
             key={i}
-            initial={{ opacity: 0, y: 20, rotate: p.rotate }}
-            whileInView={{ opacity: 1, y: 0, rotate: p.rotate }}
+            initial={{ y: 20, rotate: p.rotate }}
+            whileInView={{ y: 0, rotate: p.rotate }}
             viewport={{ once: true }}
             transition={{ delay: (i % 4) * 0.08 }}
             whileHover={{ rotate: 0, scale: 1.04, y: -6 }}

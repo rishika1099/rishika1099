@@ -57,11 +57,19 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
       text: "",
     },
   ]);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const latestRequest = useRef(0);
+  useEffect(() => {
+    if (open) inputRef.current?.focus({ preventScroll: true });
+    else launcherRef.current?.focus({ preventScroll: true });
+  }, [open]);
+
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: reducedMotion ? "instant" : "smooth" });
-  }, [messages, busy, open, reducedMotion]);
+  }, [messages, busy, open, reducedMotion, followups]);
 
   // Deep-link: project cards dispatch "ask-question" to open the chat
   // pre-loaded with a question about themselves.
@@ -80,6 +88,8 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
   async function ask(question: string) {
     const q = question.trim();
     if (!q || busy) return;
+    const request = ++latestRequest.current;
+    let answered = false;
     setInput("");
     setFollowups([]);
     // push the user turn + an empty bot placeholder that fills in as tokens stream
@@ -120,6 +130,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
       let buf = "";
       while (true) {
         const { done, value } = await reader.read();
+        if (request !== latestRequest.current) return;
         if (done) break;
         buf += decoder.decode(value, { stream: true });
         let nl;
@@ -137,6 +148,10 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
             setMessages((m) => withLastBot(m, (b) => ({ ...b, sources: ev.sources })));
           } else if (ev.type === "delta") {
             setMessages((m) => withLastBot(m, (b) => ({ ...b, text: b.text + (ev.text ?? "") })));
+          } else if (ev.type === "answered") {
+            // Suggestions may still be streaming when the next turn starts.
+            answered = true;
+            setBusy(false);
           } else if (ev.type === "followups") {
             setFollowups(ev.items ?? []);
           } else if (ev.type === "error") {
@@ -158,6 +173,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
         ),
       );
     } catch {
+      if (answered || request !== latestRequest.current) return;
       setMessages((m) =>
         withLastBot(m, (b) => ({
           ...b,
@@ -165,7 +181,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
         })),
       );
     } finally {
-      setBusy(false);
+      if (request === latestRequest.current && !answered) setBusy(false);
     }
   }
   // kept current after each render, for the listener above that was set up once
@@ -177,7 +193,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
 
   return (
     <>
-      <PebbleLauncher open={open} onClick={() => setOpen((o) => !o)} />
+      <PebbleLauncher launcherRef={launcherRef} open={open} onClick={() => setOpen((o) => !o)} />
 
       <AnimatePresence>
         {open && (
@@ -285,6 +301,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
               className="flex items-center gap-2 border-t border-ink/10 bg-white/60 px-3 py-3"
             >
               <input
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("chat.placeholder")}

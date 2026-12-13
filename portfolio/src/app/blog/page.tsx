@@ -3,7 +3,7 @@ import BlogHubClient from "@/components/BlogHubClient";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 import { listPoems } from "@/lib/poems-store";
 import { listPhotos } from "@/lib/photos";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 
 export const metadata = { title: "Blog" };
@@ -11,7 +11,7 @@ export const metadata = { title: "Blog" };
 export const dynamic = "force-dynamic";
 
 export default async function BlogHub() {
-  const [copy, posts, poems, photos] = await Promise.all([getCopy(), getTechnicalPosts(), listPoems(), listPhotos()]);
+  const [copy, posts, poems, photos] = await Promise.all([getPageCopy("blog."), getTechnicalPosts(), listPoems(), listPhotos()]);
   return (
     <FeatureCopy copy={copy}>
     <BlogHubClient

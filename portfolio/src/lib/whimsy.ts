@@ -3,8 +3,6 @@ export const paintings: Record<string, Painting> = {
   'monet-spring-flowers': { slug: 'monet-spring-flowers', mode: 5, dark: false },
   'monet-agapanthus': { slug: 'monet-agapanthus', mode: 5, dark: false },
   'monet-lilies-1906': { slug: 'monet-lilies-1906', mode: 5, dark: false },
-  'whistler-nocturne': { slug: 'whistler-nocturne', mode: 3, dark: true },
-  'church-moonlight': { slug: 'church-moonlight', mode: 3, dark: true },
   'monet-about': { slug: 'monet-about', desktopImage: '/art/originals/monet-about-extended.webp', originalImage: '/art/originals/monet-about.webp', mode: 5, dark: false },
   'monet-blog': { slug: 'monet-blog', desktopImage: '/art/originals/monet-blog-extended.webp', originalImage: '/art/originals/monet-blog.webp', mode: 5, dark: false },
   'monet-technical': { slug: 'monet-technical', desktopImage: '/art/originals/monet-technical-extended.webp', originalImage: '/art/originals/monet-technical.webp', mode: 5, dark: false },

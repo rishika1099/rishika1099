@@ -6,7 +6,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import ArtworkGallery from "@/components/ArtworkGallery";
+import dynamic from "next/dynamic";
 import { useFeatureCopy } from "@/components/FeatureCopy";
 import FileDrop from "@/components/FileDrop";
 import { useSearchParams } from "next/navigation";
@@ -14,19 +14,23 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import OwnerLogin from "@/components/OwnerLogin";
 import InkEditor from "@/components/InkEditor";
-import ProjectManager from "@/components/ProjectManager";
-import CaseStudyManager from "@/components/CaseStudyManager";
-import GeneratedManager from "@/components/GeneratedManager";
-import AiModelSwitch from "@/components/AiModelSwitch";
-import { RichPostManager, AutoPostManager } from "@/components/BlogManagers";
-import AboutEntriesManager from "@/components/AboutEntriesManager";
-import ContactManager from "@/components/ContactManager";
-import GuestbookManager from "@/components/GuestbookManager";
-import PoemArtManager from "@/components/PoemArtManager";
-import PoemOrderList from "@/components/PoemOrderList";
-import RegroupButton from "@/components/RegroupButton";
-import PhotoGroupNames from "@/components/PhotoGroupNames";
 import { webImage } from "@/lib/webImage";
+
+// Keep inactive tabs out of the initial editor download.
+const ArtworkGallery = dynamic(() => import("@/components/ArtworkGallery"));
+const ProjectManager = dynamic(() => import("@/components/ProjectManager"));
+const CaseStudyManager = dynamic(() => import("@/components/CaseStudyManager"));
+const GeneratedManager = dynamic(() => import("@/components/GeneratedManager"));
+const AiModelSwitch = dynamic(() => import("@/components/AiModelSwitch"));
+const AboutEntriesManager = dynamic(() => import("@/components/AboutEntriesManager"));
+const ContactManager = dynamic(() => import("@/components/ContactManager"));
+const GuestbookManager = dynamic(() => import("@/components/GuestbookManager"));
+const PoemArtManager = dynamic(() => import("@/components/PoemArtManager"));
+const PoemOrderList = dynamic(() => import("@/components/PoemOrderList").then(m => m.default<Poem>));
+const RegroupButton = dynamic(() => import("@/components/RegroupButton"));
+const PhotoGroupNames = dynamic(() => import("@/components/PhotoGroupNames"));
+const RichPostManager = dynamic(() => import("@/components/BlogManagers").then(m => m.RichPostManager));
+const AutoPostManager = dynamic(() => import("@/components/BlogManagers").then(m => m.AutoPostManager));
 
 interface Poem {
   slug: string;
@@ -357,14 +361,14 @@ function CopyTab({
 
   const reload = async () => {
     const d = await api<{ blocks: CopyBlockRow[]; hasBaseline: boolean }>("/api/admin/copy");
-    setBlocks(d.blocks);
+    setBlocks(d.blocks.filter(b => !b.id.startsWith("whimsy.sound.")));
     setPinned(d.hasBaseline);
   };
 
   useEffect(() => {
     api<{ blocks: CopyBlockRow[]; hasBaseline: boolean }>("/api/admin/copy")
       .then((d) => {
-        setBlocks(d.blocks);
+        setBlocks(d.blocks.filter(b => !b.id.startsWith("whimsy.sound.")));
         setPinned(d.hasBaseline);
       })
       .catch(() => setMsg("couldn't load passages"));

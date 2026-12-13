@@ -22,6 +22,12 @@ function guard(request: Request): NextResponse | null {
 export async function GET(request: Request) {
   const denied = guard(request);
   if (denied) return denied;
+  if (new URL(request.url).searchParams.get("view") === "editor") {
+    // Editors already ship the defaults. Send only differences, including pinned edits.
+    const texts = await getCopy();
+    const overrides = Object.fromEntries(Object.entries(texts).filter(([id, value]) => value !== copyDefaults[id].text));
+    return NextResponse.json({ overrides }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const [texts, pinned] = await Promise.all([getCopy(), hasBaseline()]);
   const blocks = Object.entries(copyDefaults).map(([id, b]) => ({
     id,

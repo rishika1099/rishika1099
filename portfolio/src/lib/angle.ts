@@ -36,6 +36,7 @@ export async function angleEntries(
   entries: Entry[],
   focus: string,
   cacheKey?: string,
+  cacheOnly = false,
 ): Promise<Angles> {
   if (!process.env.OPENAI_API_KEY || !entries.length || !focus.trim()) return {};
 
@@ -61,6 +62,7 @@ export async function angleEntries(
     }
   }
 
+  if (cacheOnly) return {};
   const openai = ai("recruiter");
   const res = await openai.chat.completions.create({
     model: "gpt-4o-mini",

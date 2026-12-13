@@ -3,7 +3,7 @@ import { adminConfigured, isAdmin } from "@/lib/adminAuth";
 import {
   deleteFileKind,
   getPortraitFrame,
-  readFileKind,
+  hasFileKind,
   setPortraitFrame,
   writeFileKind,
   type FileKind,
@@ -51,17 +51,18 @@ function guard(request: Request): NextResponse | null {
 export async function GET(request: Request) {
   const denied = guard(request);
   if (denied) return denied;
+  const includeRoles = new URL(request.url).searchParams.get("roles") !== "0";
   const [resume, portrait, icon, frame, roles] = await Promise.all([
-    readFileKind("resume"),
-    readFileKind("portrait"),
-    readFileKind("icon"),
+    hasFileKind("resume"),
+    hasFileKind("portrait"),
+    hasFileKind("icon"),
     getPortraitFrame(),
-    Promise.all(ROLES.map(async (r) => [r, !!(await readFileKind(roleResumeKind(r)))] as const)),
+    includeRoles ? Promise.all(ROLES.map(async r => [r, await hasFileKind(roleResumeKind(r))] as const)) : [],
   ]);
   return NextResponse.json({
-    resume: !!resume,
-    portrait: !!portrait,
-    icon: !!icon,
+    resume,
+    portrait,
+    icon,
     frame,
     roleResumes: Object.fromEntries(roles),
   });

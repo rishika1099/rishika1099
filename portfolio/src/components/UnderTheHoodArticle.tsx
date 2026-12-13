@@ -15,8 +15,8 @@ import PageShell from "@/components/PageShell";
 function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 22 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay }}
     >
@@ -66,7 +66,7 @@ function MetricBar({ label, value, display }: { label: string; value: number; di
 function Concept({ children }: { children: React.ReactNode }) {
   return (
     <div className="my-5 rounded-2xl border border-lavender/40 bg-lavender/15 p-5">
-      <p className="mb-2 font-body text-xs font-bold uppercase tracking-wide text-[#6a5aa0]">
+      <p className="mb-2 font-body text-xs font-bold uppercase tracking-wide text-[color:var(--paint-text,#6a5aa0)]">
         💡 the concept
       </p>
       <div className="space-y-2 font-body text-[15px] leading-relaxed text-ink-soft">{children}</div>
@@ -150,7 +150,7 @@ function SearchDemo() {
         {results.map(([name, score], i) => {
           const weak = score < THRESHOLD;
           return (
-            <div key={name} className={weak ? "opacity-45" : ""}>
+            <div key={name}>
               <div className="flex items-center justify-between font-body text-sm">
                 <span className="text-ink">{name}</span>
                 <span className="font-semibold text-ink-soft">
@@ -215,7 +215,7 @@ export default function UnderTheHoodArticle({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mt-4 text-center"
+          className="whimsy-intro mt-4 text-center"
         >
           <p className="font-body text-sm italic text-ink-soft">📌 pinned · a tour of the build</p>
           {renderSlot ? (
@@ -224,7 +224,7 @@ export default function UnderTheHoodArticle({
               {slot("tour.title", "font-display text-3xl font-bold text-ink sm:text-4xl")}
             </div>
           ) : (
-            <h1 className="mt-2 bg-gradient-to-r from-[#c77dba] via-[#8e7bd6] to-[#6aa6d6] bg-clip-text font-display text-4xl font-bold leading-tight text-transparent sm:text-5xl">
+            <h1 className="mt-2 bg-gradient-to-r from-[#904580] via-[#6854ab] to-[#316292] bg-clip-text font-display text-4xl font-bold leading-tight text-transparent sm:text-5xl">
               {titleNode ?? "The Data Science Hiding in My Portfolio"}
             </h1>
           )}
@@ -254,7 +254,7 @@ export default function UnderTheHoodArticle({
         </m.div>
 
         <Reveal delay={0.1}>
-          <div className="mt-8">{slot("tour.lead", "font-body text-base leading-relaxed text-ink")}</div>
+          <div className="whimsy-intro mt-8">{slot("tour.lead", "font-body text-base leading-relaxed text-ink")}</div>
         </Reveal>
 
         <Section id="embeddings" emoji="🧭" title="The one idea everything is built on: embeddings">
@@ -266,7 +266,7 @@ export default function UnderTheHoodArticle({
           <Concept>{slot("tour.rag.concept")}</Concept>
           {slot("tour.rag.grounded")}
           {slot("tour.rag.memory")}
-          <div className="mt-4 rounded-2xl bg-white/50 p-5">
+          <div className="mt-4 rounded-2xl bg-[var(--paint-field,rgba(255,255,255,0.5))] p-5">
             <MetricBar label="Retrieval hit rate (right chunk in top-k)" value={1} display="100%" />
             <MetricBar label="Answer accuracy (contains the fact)" value={1} display="100%" />
             <MetricBar label="Refusal correctness (declines out-of-scope)" value={1} display="100%" />
@@ -296,7 +296,7 @@ export default function UnderTheHoodArticle({
 
         <Section id="clustering" emoji="📸" title="Photo clustering (k-means + silhouette + CLIP)">
           <Concept>{slot("tour.cluster.concept")}</Concept>
-          <div className="mt-4 rounded-2xl bg-white/50 p-5">
+          <div className="mt-4 rounded-2xl bg-[var(--paint-field,rgba(255,255,255,0.5))] p-5">
             <MetricBar label="silhouette with caption-text embeddings" value={0.076 / 0.2} display="0.076" />
             <MetricBar label="silhouette with CLIP image embeddings" value={0.143 / 0.2} display="0.143" />
           </div>
@@ -347,7 +347,7 @@ export default function UnderTheHoodArticle({
         </Section>
 
         <Reveal>
-          <div className="my-12 text-center">
+          <div className="whimsy-intro my-12 text-center">
             {slot("tour.close", "font-serif text-xl italic text-ink-soft")}
           </div>
         </Reveal>

@@ -9,7 +9,7 @@ const pdf = (buf: Buffer, mime: string, filename: string) =>
     headers: {
       "Content-Type": mime,
       "Content-Disposition": `inline; filename="${filename}"`,
-      "Cache-Control": "no-store",
+      "Cache-Control": "private, max-age=60",
     },
   });
 

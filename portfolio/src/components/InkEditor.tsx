@@ -5,6 +5,8 @@
 // color from the palette. Output is HTML, sanitized again on the server.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import styles from "./InkDock.module.css";
 import RephrasePanel from "@/components/RephrasePanel";
 
 const FONTS: [string, string][] = [
@@ -50,16 +52,14 @@ export default function InkEditor({
   minHeight = "16rem",
   compact = false,
   surfaceClassName = "font-body text-base leading-relaxed text-ink",
-  toolbarOnFocus = false,
   dark = false,
 }: {
   initialHtml: string;
   onChange: (html: string) => void;
   placeholder?: string;
   minHeight?: string;
-  compact?: boolean; // slimmer toolbar + surface for in-page passages
+  compact?: boolean; // slimmer surface for in-page passages
   surfaceClassName?: string; // typography matching the page being edited
-  toolbarOnFocus?: boolean; // hide the toolbar until focused (many editors on one screen)
   dark?: boolean; // dark surface (the poem room) so writing is WYSIWYG
 }) {
   // themed toolbar so a dark editor (poems) reads correctly on its own bg
@@ -68,6 +68,8 @@ export default function InkEditor({
     : "rounded-full bg-white/80 px-2.5 py-1 font-body text-xs font-semibold text-ink transition hover:bg-white";
   const sep = dark ? "mx-0.5 h-4 w-px bg-white/20" : "mx-0.5 h-4 w-px bg-ink/15";
   const ref = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
   // which toolbar dropdown (font/size/color/head/align) is open, if any
   const [menu, setMenu] = useState<string | null>(null);
   // format-painter: styles captured from a selection, to paint onto the next one
@@ -91,6 +93,7 @@ export default function InkEditor({
   // remember the live selection + track the selected text's font size (for the
   // size stepper) whenever the selection is a real range inside the editor
   useEffect(() => {
+    if (!active) return;
     const onSel = () => {
       const s = window.getSelection();
       if (s && s.rangeCount && !s.isCollapsed && ref.current?.contains(s.anchorNode)) {
@@ -102,7 +105,25 @@ export default function InkEditor({
     };
     document.addEventListener("selectionchange", onSel);
     return () => document.removeEventListener("selectionchange", onSel);
-  }, []);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active) return;
+    function outside(event: Event) {
+      const target = event.target;
+      if (!(target instanceof Node) || ref.current?.contains(target) || dock.current?.contains(target)) return;
+      setActive(false);
+      setMenu(null);
+      setPainter(null);
+      lastRange.current = null;
+    }
+    document.addEventListener("focusin", outside);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [active]);
 
   const emit = () => onChange(ref.current?.innerHTML ?? "");
 
@@ -262,6 +283,10 @@ export default function InkEditor({
   }
 
   function cmd(name: string, value?: string) {
+    if (dock.current?.contains(document.activeElement)) {
+      ref.current?.focus({ preventScroll: true });
+      ensureSelection();
+    }
     document.execCommand(name, false, value);
     emit();
   }
@@ -370,19 +395,20 @@ export default function InkEditor({
     </div>
   );
 
-  return (
-    <div
-      className={`group relative rounded-3xl border shadow-sm backdrop-blur transition focus-within:border-blush focus-within:ring-2 focus-within:ring-blush/50 ${
-        menu ? "z-30" : ""
-      } ${dark ? "border-white/15 bg-[#1c1c24]/95" : "border-white/70 bg-white/70"}`}
-    >
+  const tools = active && (
       <div
+        ref={dock}
+        role="group"
         onMouseDown={keepSel}
-        className={`${
-          toolbarOnFocus ? "hidden group-focus-within:flex" : "flex"
-        } flex-wrap items-center gap-1.5 rounded-t-3xl border-b px-3 py-2 ${
-          dark ? "border-white/10 bg-white/5" : "border-ink/10 bg-white/60"
-        }`}
+        onKeyDown={event => {
+          if (event.key === "Escape") {
+            setMenu(null);
+            ref.current?.focus({ preventScroll: true });
+            ensureSelection();
+          }
+        }}
+        className={styles.dock}
+        data-dark={dark || undefined}
       >
         <button type="button" title="undo (⌘Z)" onClick={() => cmd("undo")} className={tbBtn}>↺</button>
         <button type="button" title="redo (⌘⇧Z)" onClick={() => cmd("redo")} className={tbBtn}>↻</button>
@@ -632,15 +658,31 @@ export default function InkEditor({
         <button type="button" title="add a link" onClick={link} className={tbBtn}>🔗</button>
         <button type="button" title="clear formatting (removes bullets/headings too)" onClick={clearBlock} className={tbBtn}>⌫</button>
       </div>
+  );
+
+  return (
+    <div
+      className={`group relative rounded-3xl border shadow-sm backdrop-blur transition focus-within:border-blush focus-within:ring-2 focus-within:ring-blush/50 ${
+        menu ? "z-30" : ""
+      } ${dark ? "border-white/15 bg-[#1c1c24]/95" : "border-white/70 bg-white/70"}`}
+    >
+      {active && createPortal(tools, document.body)}
       <div
         ref={ref}
         contentEditable
         suppressContentEditableWarning
         onInput={emit}
+        onFocus={() => setActive(true)}
+        onKeyDown={event => {
+          if (event.altKey && event.key === "F10") {
+            event.preventDefault();
+            dock.current?.querySelector("button")?.focus({ preventScroll: true });
+          }
+        }}
         onMouseDown={() => setMenu(null)}
         data-placeholder={placeholder}
         style={{ minHeight: compact ? "3.5rem" : minHeight }}
-        className={`ink-editor-surface rounded-b-3xl outline-none ${compact ? "px-3 py-2" : "px-5 py-4"} ${surfaceClassName}`}
+        className={`ink-editor-surface rounded-3xl scroll-mb-24 outline-none ${compact ? "px-3 py-2" : "px-5 py-4"} ${surfaceClassName}`}
       />
     </div>
   );

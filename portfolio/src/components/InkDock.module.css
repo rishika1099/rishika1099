@@ -1,0 +1,63 @@
+.dock {
+  position: fixed;
+  z-index: 150;
+  inset: auto 8px max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  overflow-x: auto;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid #ffffffdb;
+  border-radius: 22px;
+  background: #fffaf5;
+  box-shadow: 0 5px 24px #45304129, 0 1px 4px #45304112;
+  scrollbar-width: thin;
+}
+.dock[data-dark] {
+  color: #fff8f0;
+  background: #292836;
+  border-color: #ffffff30;
+}
+.dock[data-dark] > div > div { color: #fff8f0; }
+.dock > * { flex: none; }
+.dock > span:empty { display: none; }
+.dock > button, .dock > div > button, .dock > span > button {
+  min-width: 36px;
+  min-height: 36px;
+  color: #373748;
+  background: #f0edf5;
+}
+.dock button:hover, .dock button:focus-visible {
+  background: #ffdce6;
+  color: #373748;
+}
+.dock > div > div {
+  position: fixed;
+  inset: auto auto calc(76px + env(safe-area-inset-bottom)) 12px;
+  max-height: 45dvh;
+  width: min(19rem, calc(100vw - 24px));
+  overflow: auto;
+  color: #373748;
+}
+/* Leave the local development indicator clear of the undo button. */
+@media (max-width: 1249px), (max-height: 639px) {
+  body:has(nextjs-portal) .dock { left: 62px; }
+}
+@media (min-width: 1250px) and (min-height: 640px) {
+  .dock {
+    inset: 50% auto auto 12px;
+    translate: 0 -50%;
+    width: 124px;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+  }
+  .dock > button, .dock > div > button { min-width: 46px; padding-inline: 6px; }
+  .dock > span > button { min-width: 29px; padding-inline: 5px; }
+  .dock > div > div {
+    inset: 50% auto auto calc(100% + 10px);
+    translate: 0 -50%;
+    max-height: 75dvh;
+  }
+}

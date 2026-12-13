@@ -22,7 +22,8 @@ async function showNewPortrait() {
 
 export function useFileSwap(keyVal: string) {
   const api = adminApi(keyVal);
-  const [has, setHas] = useState<{ resume: boolean; portrait: boolean }>({
+  const [has, setHas] = useState({
+    icon: false,
     resume: false,
     portrait: false,
   });
@@ -30,9 +31,9 @@ export function useFileSwap(keyVal: string) {
   const [frame, setFrame] = useState<Frame | null>(null);
 
   const refresh = () =>
-    api<{ resume: boolean; portrait: boolean; frame?: Frame | null }>("/api/admin/files")
+    api<{ resume: boolean; portrait: boolean; icon: boolean; frame?: Frame | null }>("/api/admin/files?roles=0")
       .then((d) => {
-        setHas({ resume: d.resume, portrait: d.portrait });
+        setHas({ icon: d.icon, resume: d.resume, portrait: d.portrait });
         setFrame(d.frame ?? null);
       })
       .catch(() => {});
