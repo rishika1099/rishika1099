@@ -38,5 +38,5 @@ export default function CaseStudyLoader({
   }, [slug]);
 
   if (!study) return null;
-  return <CaseStudyOpener study={study} name={name} pipeline={pipeline} image={image} />;
+  return <CaseStudyOpener slug={slug} study={study} name={name} pipeline={pipeline} image={image} />;
 }

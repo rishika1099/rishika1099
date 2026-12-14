@@ -1,3 +1,4 @@
+import { FeatureCopy } from "@/components/FeatureCopy";
 import { readDomains } from "@/lib/domains";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
@@ -6,7 +7,7 @@ import ProjectGalaxy from "@/components/ProjectGalaxy";
 import { categories } from "@/data/projects";
 import { getAllProjects } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
-import { getPageCopy } from "@/lib/siteCopy";
+import { getProjectCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import RichText from "@/components/RichText";
 
@@ -21,7 +22,7 @@ export default async function Work() {
   // card-length descriptions from the first paint, not after a fetch
   const [projects, copy] = await Promise.all([
     getAllProjects().then(projects => withFittedBlurbs(projects)),
-    getPageCopy("work."),
+    getProjectCopy("work.intro", "work.title", "work.galaxy.", "work.domains.", "work.action.", "work.diagram."),
   ]);
   const intro = copyToHtml(copy["work.intro"]).replace("{count}", String(projects.length));
 
@@ -40,15 +41,17 @@ export default async function Work() {
       {/* Featured blooms, then the galaxy, then the shelves. The galaxy used to
           sit at the very bottom, where read-depth said only about a third of
           visits ever reached, so the best thing on the page went unseen. */}
-      <WorkGallery
-        projects={projects}
-        categories={allCategories}
-        domains={allDomains}
-        // Keyed because it is handed across as a prop and lands where React
-        // treats it as a list child; without one it warns about a missing key
-        // on every render of this page.
-        afterFeatured={<ProjectGalaxy key="galaxy" copy={copy} />}
-      />
+      <FeatureCopy copy={copy}>
+        <WorkGallery
+          projects={projects}
+          categories={allCategories}
+          domains={allDomains}
+          // Keyed because it is handed across as a prop and lands where React
+          // treats it as a list child; without one it warns about a missing key
+          // on every render of this page.
+          afterFeatured={<ProjectGalaxy key="galaxy" copy={copy} />}
+        />
+      </FeatureCopy>
     </PageShell>
   );
 }

@@ -19,7 +19,7 @@ import ResumeSheet from "@/components/ResumeSheet";
 import ResumePreview from "@/components/ResumePreview";
 import type { ResumeEmailCopy } from "@/components/ResumeByEmail";
 import { repoSlug } from "@/lib/projectOverrides";
-import { getPageCopy } from "@/lib/siteCopy";
+import { getProjectCopy } from "@/lib/siteCopy";
 import { isResearchEntry } from "@/lib/aboutSections";
 import {
   ROLES,
@@ -68,7 +68,7 @@ export default async function Recruiter({
   const [projects, { education, timeline, teaching }, copy, tex] = await Promise.all([
     role ? getAllProjects() : Promise.resolve([]),
     getAboutEntries(),
-    getPageCopy("recruiter."),
+    getProjectCopy("recruiter.", "work.action.", "work.diagram."),
     getResumeTex(),
   ]);
   const t = (k: string) => plain(copy[k], 2000);

@@ -11,7 +11,8 @@ import fs from "node:fs";
 import { cache } from "react";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
-import { copyDefaults, type CopyMap } from "@/data/copy";
+import { readProjectOverrides } from "./projectOverrides";
+import { studyCopy, copyDefaults, type CopyMap } from "@/data/copy";
 
 const OVERRIDES_KEY = "overrides";
 const BASELINE_KEY = "baseline";
@@ -85,6 +86,21 @@ export const getCopy = cache(async (): Promise<CopyMap> => {
 export async function getPageCopy(...prefixes: string[]): Promise<CopyMap> {
   const copy = await getCopy();
   return Object.fromEntries(Object.entries(copy).filter(([id]) => prefixes.some(prefix => id.startsWith(prefix))));
+}
+
+// Report defaults load with the expanded card. Send only edited fields and
+// headlines (which identify the cards with a full report) in the page payload.
+export async function getProjectCopy(...prefixes: string[]): Promise<CopyMap> {
+  const [base, projects] = await Promise.all([getCopy(), readProjectOverrides()]);
+  const copy = { ...base };
+  for (const [slug, project] of Object.entries(projects)) {
+    if (project.featured && project.study && !base[`work.study.${slug}.headline`]) {
+      Object.assign(copy, studyCopy(slug, project.study));
+    }
+  }
+  return Object.fromEntries(Object.entries(copy).filter(([id]) =>
+    (id.startsWith("work.study.") && (id.endsWith(".headline") || copy[id] !== copyDefaults[id]?.text || id.split(".").length === 3)) ||
+    prefixes.some(prefix => id.startsWith(prefix))));
 }
 
 /** True when a pinned baseline exists (so "revert" returns to your edits). */

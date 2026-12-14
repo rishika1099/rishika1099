@@ -8,7 +8,10 @@ import {
   saveProjectOverride,
   type ProjectOverride,
 } from "@/lib/projectOverrides";
-import { sanitizeRichHtml } from "@/lib/richHtml";
+import { evidence } from "@/data/studyEvidence";
+import { readFeaturedReport } from "@/lib/featuredReport";
+import { getCopy } from "@/lib/siteCopy";
+import { richToText, sanitizeRichHtml } from "@/lib/richHtml";
 
 export const runtime = "nodejs";
 
@@ -21,12 +24,15 @@ function guard(request: Request): NextResponse | null {
 export async function GET(request: Request) {
   const denied = guard(request);
   if (denied) return denied;
-  const [projects, overrides] = await Promise.all([getAllProjects(), readProjectOverrides()]);
+  const [projects, overrides, copy] = await Promise.all([getAllProjects(), readProjectOverrides(), getCopy()]);
   return NextResponse.json({
+    labels: Object.fromEntries(Object.entries(copy).filter(([id]) => id.startsWith("work.study.") && id.split(".").length === 3)
+      .map(([id, text]) => [id.slice("work.study.".length), richToText(text)])),
     projects: projects.map((p) => {
       const slug = repoSlug(p.repo);
       return {
         slug,
+        study: Object.hasOwn(evidence, slug) ? undefined : overrides[slug]?.study,
         name: p.name,
         blurb: p.blurb,
         featured: !!p.featured,
@@ -81,8 +87,32 @@ export async function POST(request: Request) {
       emoji: typeof body.emoji === "string" ? body.emoji.trim().slice(0, 8) : undefined,
       image: readImage(body.image),
     };
+    let reportUnavailable = false;
+    if ((o.featured || body.study) && !Object.hasOwn(evidence, slug)) {
+      const existing = (await readProjectOverrides())[slug]?.study;
+      if (existing && body.study && typeof body.study === "object") {
+        const edits = body.study as Record<string, unknown>;
+        o.study = { ...existing };
+        for (const key of [...Object.keys(existing), "contribution"]) {
+          const value = edits[key];
+          if (typeof value !== "string") continue;
+          const text = value.trim().replace(/[\u2013\u2014]/g, ", ");
+          if (text && text.length <= 4000 && (!key.startsWith("value") || /^([0-9]+(\.[0-9]+)?|\.[0-9]+)$/.test(text))) {
+            o.study[key] = text;
+          } else if (!text && key === "contribution") delete o.study[key];
+          else return NextResponse.json({ error: "invalid-study" }, { status: 400 });
+        }
+      } else if (o.featured && !existing) {
+        const project = (await getAllProjects()).find(p => repoSlug(p.repo) === slug);
+        if (project) {
+          const report = await readFeaturedReport(project.repo, richToText(project.blurb)).catch(() => null);
+          if (report) o.study = report;
+        }
+        reportUnavailable = !o.study;
+      }
+    }
     await saveProjectOverride(slug, o);
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, reportUnavailable });
   } catch {
     return NextResponse.json({ error: "bad-request" }, { status: 400 });
   }

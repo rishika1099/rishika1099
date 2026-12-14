@@ -1,7 +1,10 @@
 "use client";
 
+import { ProjectIcon } from "./ProjectIcon";
+
 import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "framer-motion";
+import BloomStudyOpener from "./BloomStudyOpener";
 import { Carousel } from "@/components/Carousel";
 import ProjectCard, {
   CardActions,
@@ -280,7 +283,7 @@ export default function WorkGallery({
                   className="flex flex-col rounded-3xl p-5 soft-card"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-3xl">{p.emoji}</span>
+                    <ProjectIcon project={p} />
                     <ScoreBadge score={p.score} />
                   </div>
                   <h3 className="mt-1.5 font-body text-base font-bold text-ink">{p.name}</h3>
@@ -330,10 +333,12 @@ export default function WorkGallery({
                   whileHover={{ y: -5 }}
                   className="flex flex-col rounded-3xl p-5 soft-card"
                 >
-                  <span className="text-3xl">{p.emoji}</span>
+                  <ProjectIcon project={p} />
                   <h3 className="mt-1.5 font-body text-base font-bold text-ink">{p.name}</h3>
                   <CardBody p={p} blurb={blurbFor(p)} />
-                  <CardActions name={p.name} onSimilar={() => findSimilar(p.name)} />
+                  <CardActions name={p.name} onSimilar={() => findSimilar(p.name)}>
+                    <BloomStudyOpener project={p} />
+                  </CardActions>
                 </m.article>
               ))}
             </AnimatePresence>
@@ -384,10 +389,14 @@ export default function WorkGallery({
             whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }}
             className="flex flex-col rounded-3xl p-6 soft-card"
           >
-            <span className="animate-float-med text-4xl">{p.emoji}</span>
+            <span className="animate-float-med">
+              <ProjectIcon project={p} size={48} />
+            </span>
             <h3 className="mt-2 font-body text-xl font-bold text-ink">{p.name}</h3>
             <CardBody p={p} blurb={blurbFor(p)} />
-                <CardActions name={p.name} onSimilar={() => findSimilar(p.name)} />
+                <CardActions name={p.name} onSimilar={() => findSimilar(p.name)}>
+                  <BloomStudyOpener project={p} />
+                </CardActions>
               </m.article>
             ))}
           </div>

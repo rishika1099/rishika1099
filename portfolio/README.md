@@ -1,10 +1,13 @@
 # 🌸 Rishika Mamidibathula's Portfolio
 
-A personal portfolio + creative corner, built as a Studio-Ghibli-pastel, soft-animated
-Next.js site. It doubles as a little playground for data-science and AI ideas: the
-content isn't just *displayed*, parts of it are *generated, organized, and answered by models*.
+A personal portfolio built with Next.js 16. Explore data science projects, read the
+engineering decisions behind them, or visit the poetry and photography collections.
 
-Live: https://rishika-m.com
+[Home](https://rishika-m.com) · [Work](https://rishika-m.com/work) · [Recruiter view](https://rishika-m.com/recruiter) · [Blog](https://rishika-m.com/blog) · [Now](https://rishika-m.com/now) · [Contact](https://rishika-m.com/contact)
+
+**A hidden detail.** Click Rishika’s name in the navigation bar to reveal a painting.
+Move your pointer through it to stir the brushstrokes. Click the name again to
+return to the pastel theme.
 
 ---
 
@@ -67,21 +70,18 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   restating the project's own name, consultant filler like "leveraging" and "seamless") are
   checked in code afterwards, with the offenders re-asked and the retry only accepted if it
   actually fixed the violation. (`src/lib/explain.ts`)
-- **Pipeline diagrams, drawn not uploaded.** Nobody screenshots ninety-eight repos, but a
-  README usually describes a pipeline and a pipeline draws well. The stages are read out of
-  each README once and rendered as inline SVG in the same pastels the chips use, so it is in
-  the HTML with no client JavaScript and no chart library. A README with no pipeline in it
-  caches the empty answer and shows nothing, because an absent picture beats an invented
-  one. (`src/lib/pipeline.ts`, `src/components/PipelineDiagram.tsx`)
+- **Project diagrams.** Featured projects can display full-resolution snapshots from
+  their READMEs. For other projects, the pipeline renderer can turn stages extracted
+  from the README into an inline SVG. It skips the diagram when it finds no stages.
+  (`src/components/ReadmeDiagram.tsx`, `src/lib/pipeline.ts`)
 - **Case studies drafted from the repo.** Every project on the recruiter page opens into a
   deep dive: the problem, how it works, what it found, and up to four headline numbers,
   drafted from the README and never estimated or rounded. A hand-written case study always
   wins, and the two live in separate stores so a draft can never overwrite one.
   (`src/lib/caseStudyAuto.ts`, `src/lib/caseStudies.ts`)
-- **Paste a job description, and the page answers it.** The four role buttons are a
-  guess at what a reader wants; a posting is the thing itself. It ranks the projects
-  against it and re-angles her experience toward it. Two details make it honest rather
-  than flattering. **The skills are checked, not claimed**: asked for "the skills this
+- **Job posting matches.** Paste a posting to rank projects and bring relevant work
+  and research forward. The matcher checks requested skills against the portfolio.
+  This check came from an early test. Asked for "the skills this
   posting asks for that the resume evidences", the model returned Swift, SwiftUI, Core
   Data and UIKit for an iOS posting, which are the posting's requirements and not her
   skills, so a skill now survives only if the words carrying its meaning appear in her
@@ -112,7 +112,7 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   identical, and one new repo rebuilds exactly one entry. Netlify Blobs in production, a
   gitignored file in dev, where without it every restart re-paid for the lot.
   (`src/lib/genCache.ts`)
-- **Ask-my-portfolio chatbot (RAG).** A floating "ask about me" widget answers questions
+- **Ask Pebble (RAG).** The otter chatbot answers questions
   grounded in a knowledge base built from the bio, education, experience, research,
   **every project's GitHub README** (fetched and cleaned), and her **Substack posts** (pulled
   from the RSS feed). It retrieves the top chunks by embedding similarity, then **streams**
@@ -122,16 +122,11 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   correctness on a labeled question set (currently 100% on all three).
   (`src/lib/rag.ts`, `src/lib/knowledge.ts`, `src/lib/github-readme.ts`,
   `src/lib/substack.ts`, `src/app/api/ask/route.ts`, `src/components/AskMe.tsx`)
-- **Live GitHub project sync + auto-categorization.** The Work tab fetches public repos
-  straight from GitHub (ISR, hourly) and **classifies each one** into a technical area
-  (Generative AI, Causal Inference, Computer Vision, etc.) and a domain (Healthcare,
-  Finance, …) using a keyword/topic matcher, so new projects appear on their own. Each one
-  is also assigned an **on-theme emoji** from its own words across ~46 keyword themes
-  (a gateway → 🚦, a benchmark → 🧪, a camera trap → 🦌). Each theme offers several icons,
-  and when they run out a project reuses its own theme's icon rather than reaching for an
-  unrelated one: a sensible repeat beats a unique absurdity at 80+ projects. Any guess can
-  be overridden by hand in the project editor, so a wrong icon is a ten-second fix rather
-  than a regex change. (`src/lib/github-projects.ts`)
+- **GitHub project discovery.** The Work page checks public repositories hourly.
+  To surface team projects, it includes forks with a description and a push more
+  than a day after the fork was created. This timing rule is a heuristic.
+  Keywords and topics suggest technical areas and domains. For example, "stuttering"
+  and "Take Your Time" both match Accessibility. (`src/lib/github-projects.ts`)
 - **Auto-pulled blog with embedding zero-shot tagging.** New Substack posts flow into the
   Technical Blogs page on their own (RSS, ISR hourly): the title, date, and subtitle (the
   RSS `<description>`) are parsed out, and each post is **tagged by an embedding zero-shot
@@ -160,75 +155,76 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
 - **Per-tab "vibes":** each page has its own pastel gradient scenery, drifting clouds,
   twinkling sparkles, and a synced card-hover tint. The active nav tab tints to match the
   page it leads to.
-- **Home:** flower-framed portrait, animated cursive name, quick links.
+- **Home.** Each visit picks eight distinct pixel flowers from a set of 16 and
+  shuffles them around the portrait. Switching to Whimsy replaces them with stars.
+- **Now.** A snapshot of current work, learning, experiments and life away from the
+  keyboard, maintained in `/now/edit`.
 - **About:** expandable education/teaching/work/research/certification cards, plus
   certifications and volunteering as side-scrolling shelves, a sticky jump bar
   linking straight to each section (and `#research` style deep links), and the skills
   network graph.
-- **Work:** semantic search box + ELI5/expert toggle + featured blooms, then every project
-  **grouped by technical area**. Each area is a horizontal shelf that advances a card at a
-  time on its own (pausing on hover, focus, touch, off-screen, and under reduced motion),
-  with dots showing where you are and `show all as a grid` to open it out. A project
-  appears under **every** area it belongs to, so an IoT intrusion detector shows up under
-  Internet of Things, Computer Vision and Cybersecurity alike. A "patch" menu jumps between
-  areas; the domain menu filters across areas and offers a way back. The areas are **tabs**
-  rather than a stack: twelve of them rendered one under the other ran the page to 8486px,
-  ten screens to reach the last, and side by side they fit in 3322px. Every panel still
-  renders, hidden rather than unmounted, so the projects stay in the HTML for search.
-  Areas and domains each carry their own emoji and tint, used identically on the chips, the
-  headings and the menus. Then the embeddings galaxy.
-- **Project cards:** code + live demo, plus optional 📊 results-dashboard and 📰 article
-  (Substack) links, freely editable tags (anything, not just the built-in taxonomy), and
-  inline first-page previews for PDF attachments.
-- **Recruiter mode (`/recruiter`):** the same material with the volume down, for someone
-  hiring for one specific role. It asks which of six roles (Data Scientist, ML Engineer,
-  AI Engineer, Software Engineer, Forward Deployed Engineer, AI Product Manager) and then
-  shows only what argues for it: the résumé lines that role calls for, selected projects,
-  research, experience, education and skills. Relevance decides which projects are eligible;
-  whether she wrote a project up decides the order among them, weighted far above the area
-  tags, because dozens of small experiments carry a generic tag and a tie broken
-  alphabetically put "Car Price Prediction" above the KV-cache work. The role lives in the
-  URL so a chosen view is a link she can send, the page is `noindex` so it does not compete
-  with the real pages, and the résumé is downloadable from the top. It uses the *same*
-  project and entry cards the Work and About pages use, not copies of them. There is also
-  a box to paste the posting itself, which filters the same page rather than producing a
-  second one, and re-angles her experience toward what it asks for. Work, research and
-  education are visible before any role is picked, since they do not depend on one. The
-  résumé lines are selection and never writing: the model picks her real entries and
-  bullets by index, so it cannot return a line she did not write, and they are chosen once
-  per role and kept, with a posting's picks replacing a tile's until the box is cleared.
-  One role names its projects outright instead of ranking them by area, because product
-  work is filed under whatever it is built with: those projects carry a generic Machine
-  Learning tag like dozens of experiments, so ranking by area handed every slot to the
-  flagship AI work. (`src/lib/resumePicks.ts`) The résumé itself is on the page, in a
-  window that scrolls inside it, rather than a link to a PDF: as written before a role is
-  picked, and arranged for the role once one is. Arranged, not rewritten: the entries and
-  lines that role calls for rise to the top, in her words. The one section that changes
-  content is Projects, which takes the projects that role's cards lead with, keeping a
-  project's résumé lines when it has them and otherwise using the project's own card text.
-  (`src/lib/resumeArrange.ts`) A recruiter can also have the résumé
-  emailed to them: the PDF attached, led by the lines their role or pasted posting calls
-  for, sent from `resume@rishika-m.com` through Resend with replies going to her, and a
-  note of each request sent to her. A hidden field, a minimum time on the form and daily
-  caps per visitor, per address and overall keep it from being used to send mail to
-  strangers. (`src/lib/resumeEmail.ts`)
+- **Work.** Search projects by meaning, switch between plain and technical
+  descriptions, or browse Featured Blooms. Filter by domain across technical areas,
+  explore a shelf or grid, and use the galaxy to find related projects.
+- **Pixel icons.** Work and Recruiter share 113 repository mappings. A project
+  keeps its icon when its display name changes. Unmapped projects use their emoji.
+  (`src/data/projectIcons.ts`, `src/components/ProjectIcon.tsx`)
+- **Featured Bloom case studies.** Open a study beside the similar-project and
+  chat actions. The card expands over the gallery. Close it or press Escape to
+  return to the same spot. The 11 hand-written studies explain the problem, Rishika’s contribution, how
+  the system works, trade-offs, results, failed experiments and next steps.
+  Readers can step through the architecture and follow available code, demo and
+  article links. Studies with comparable measurements show them side by side.
+- **Automatic case studies.** Star a project in `/work/edit` or the atelier to
+  build its expanded card from the GitHub README. The editor saves a snapshot,
+  so readers never wait on GitHub. Use Markdown headings such as Problem,
+  Architecture, Results and Limitations. A comparison table with a Model or
+  Method column and consistent numeric units can produce up to three charts.
+  Open the project's edit form to revise the text, add your contribution or
+  correct the data. Removing the star hides the generated study and keeps your
+  edits for next time. If the README is unavailable or too sparse, the star
+  still saves. Star it again after updating the README to retry.
+- **Study evidence.** The hand-written reports include 17 figures, with keyboard-accessible
+  values, expandable tables and links to the repository evidence. The trial
+  report plots confidence intervals. Doppelganger shows the distribution of
+  held-out cases. Edit the labels, measurements and notes in `/work/edit` or the
+  atelier. For intervals, enter the estimate, lower bound and upper bound as
+  three comma-separated numbers. (`src/data/studyEvidence.ts`)
+- **README diagrams.** Ten of those studies use 11 local diagrams. The colon
+  cancer study has separate diagrams for the randomized trial and observational
+  analysis. Open a diagram at full size or expand the text walkthrough. The KV-cache
+  study uses the interactive walkthrough directly.
+  (`src/data/bloomStudies.ts`, `src/components/BloomStudy.tsx`, `public/study-diagrams/`)
+- **Recruiter view.** Choose Data Scientist, Machine Learning Engineer, Software
+  Engineer, Forward Deployed Engineer, AI Product Manager or AI Engineer. Each
+  role has a pastel color and a shareable URL. Pasting a job posting updates the
+  matches and shows how many résumé lines support it.
+- **Experience highlights.** Hover over a skill or focus it with the keyboard to
+  trace the evidence across the résumé, work and research. Switch to the clean
+  role view to read without highlights.
+- **PDF preview.** The preview and download use the same PDF. A role uses its own
+  uploaded file when available and the main résumé otherwise. If rendering fails,
+  the page shows a text version. Recruiters can also request a copy by email.
+  (`src/components/ResumePreview.tsx`, `src/lib/resumeEmail.ts`)
 - **One surface per page.** Dialogs portal to `<body>`, outside the page's vibe wrapper, so
   they cannot inherit the ground they were opened from and were hardcoded cream everywhere.
   Each page now publishes its own colour on the root element and anything rendered outside
   it (entry dialogs, the case-study modal, the floating ask launcher) reads
   `var(--page-surface)`. The same dialog paints periwinkle on the recruiter page and lilac
   on About, with no props passed. (`src/components/VibeSurface.tsx`)
-- **Writing room (Blog):** three doors, Technical Blogs (Markdown + Substack posts pulled
-  and tagged automatically by embedding similarity), Poems (password-gated and **re-locking
-  on every refresh**, with AI art + mood
-  filter), and Photography (auto-captioned + auto-clustered).
+- **Writing room.** The blog cards visualize collection sizes with koi for
+  technical posts, stars for poems and lit windows for photos. For larger
+  collections, the caption explains how many items each marker represents.
+  The poems page pairs a moon phase with an interactive Stellarium sky. The
+  poems themselves stay behind a password. Photography groups images by visual
+  similarity and offers captions.
 - **Quick jump (⌘K):** a command palette to fuzzy-jump to any page or project.
-- **Ask-about-me chatbot:** a floating widget, available site-wide, that answers questions
-  about Rishika from her real portfolio with source citations.
+- **Ask Pebble.** Ask the floating otter about Rishika or start a conversation
+  from a specific project card. Answers include links to supporting sources.
 - **Editable in place:** nearly everything on the site is edited from the site itself, not in
   code. A key-gated **atelier** (plus little `/edit` rooms on each page) covers page copy,
   project names/blurbs/tags/links, About and Education entries, photos and their captions,
-  the guestbook, and the LaTeX résumé. Edits are stored as overrides in **Netlify Blobs** and
+  the guestbook, Featured Bloom study text, and the LaTeX résumé. Edits are stored as overrides in **Netlify Blobs** and
   win at render time, so they go live instantly with no rebuild; the pages that read them
   render per request so an edit can never get stuck behind a cached build.
   (`src/lib/siteCopy.ts`, `aboutData.ts`, `projectOverrides.ts`)
@@ -239,10 +235,14 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   recenter, slide to zoom) is saved beside the photo rather than cropped into it, the same
   as the gallery's. A replaced portrait purges its CDN copy by tag, so it shows at once.
   (`src/lib/webImage.ts`, `frame.ts`, `siteIcon.ts`, `cdnPurge.ts`)
-- **Whimsy:** a butterfly cursor companion (desktop, respects reduced-motion).
-- **Contact:** ways to reach me + a message form.
-- **SEO:** sitemap, robots, and an auto-generated Open Graph preview image so links unfurl
-  nicely. (`src/app/sitemap.ts`, `robots.ts`, `opengraph-image.tsx`)
+- **Whimsy.** Page-specific paintings respond to movement, with matching colors
+  for the interface and Pebble. The artwork gallery shows which pages use each
+  painting. The editor also has separate sound settings for entering and leaving.
+- **Contact.** Send a private message or sign the public guestbook. Tap a butterfly
+  to read a note and see the flower associated with its mood. A neighboring photo
+  card lets you meet another cat or dog.
+- **Link previews.** Open Graph and Twitter cards share the garden image
+  (`public/og-garden-v1.jpg`). The site also publishes a sitemap and robots rules.
 - **Kept safe:** the private rooms take the key and then a six-digit code emailed to her,
   which opens a signed, `__Host-` prefixed session cookie for a day, so a leaked key alone
   opens nothing (on her own machine the key is enough). The chatbot, both searches, the
@@ -258,31 +258,31 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
 
 A few of the projects showcased on the Work tab:
 
-- **Folio: Clinical Multimodal RAG** — a multimodal medical-record companion unifying RAG,
+- **Folio: Clinical Multimodal RAG**. A multimodal medical-record companion unifying RAG,
   document understanding, speech, and vision; consensus extraction across LLMs hit 85.1%
   micro-F1 with sub-2s latency.
   ([code](https://github.com/rishika1099/Folio-Clinical-Multimodal-RAG) ·
   [demo](https://folio-health.vercel.app))
-- **KV-Cache Optimization for LLM Inference** — benchmarked KIVI quantization, TopK
+- **KV-Cache Optimization for LLM Inference**. Benchmarked KIVI quantization, TopK
   sparsity, SnapKV eviction & MLA on Llama-2-7B with Triton kernels: 4× cache compression,
   1.93× faster decode, 3.1× peak throughput.
   ([code](https://github.com/rishika1099/KV-Cache-Optimization) ·
   [writeup](https://rishika1099.substack.com/p/kv-cache-optimization))
-- **Colon Cancer Trial Causal Analysis** — causal re-analysis of the Moertel 1990 trial
+- **Colon Cancer Trial Causal Analysis**. Causal re-analysis of the Moertel 1990 trial
   (n=929): ATE, CATE, mediation, transport; showed collider bias reversing the effect.
   ([code](https://github.com/rishika1099/Colon-Cancer-Trial-Causal-Analysis) ·
   [writeup](https://open.substack.com/pub/rishika1099/p/prediction-vs-causation))
-- **Federal Eagle: AI Legal Assistant** — a multi-agent CrewAI system for U.S. federal legal
+- **Federal Eagle: AI Legal Assistant**. A multi-agent CrewAI system for U.S. federal legal
   analysis: semantic USC retrieval, precedent search, elements analysis, draft generation.
   ([code](https://github.com/rishika1099/Federal-Eagle-AI-Legal-Assistant) ·
   [demo](https://federal-eagle.streamlit.app/))
-- **This portfolio** — the site itself: RAG chatbot, semantic search, embeddings galaxy,
+- **This portfolio**. The site itself: RAG chatbot, semantic search, embeddings galaxy,
   CLIP photo clustering, and an LLM poem-mood classifier.
   ([code](https://github.com/rishika1099/rishika1099) ·
   [live](https://rishika-m.com))
 
-The full, always-current list is generated live on the Work tab (curated entries plus every
-public GitHub repo, auto-categorized).
+Find the full collection on [Work](https://rishika-m.com/work), including
+curated entries and projects discovered through GitHub.
 
 ---
 
@@ -313,8 +313,8 @@ source of truth for photos, captions and groups; add photos from the atelier.
 
 Environment variables live in `.env.local` (never committed). See `.env.example`.
 
-- `OPENAI_API_KEY` — required for search, the chatbot, and media generation.
-- `GITHUB_TOKEN` — optional; lifts GitHub's unauthenticated rate limit when the chatbot
+- `OPENAI_API_KEY` is required for search, the chatbot, and media generation.
+- `GITHUB_TOKEN` is optional. It raises the rate limit when the chatbot
   fetches project READMEs. A scopeless classic token is enough.
 - `RESEND_API_KEY`: sends the résumé from the recruiter page. A sending-only key for
   the verified `rishika-m.com` domain; without it, local dev logs the email instead.
@@ -326,7 +326,11 @@ Environment variables live in `.env.local` (never committed). See `.env.example`
   the weekly backup, sent as `Authorization: Bearer`. Unset means no token is accepted.
 - `SESSION_SECRET`: signs the poem and owner session cookies. Changing it, or either
   key, signs everyone out.
-- `NETLIFY_SITE_ID` / `NETLIFY_AUTH_TOKEN` — used by `npm run sync`.
+- `NETLIFY_SITE_ID` and `NETLIFY_AUTH_TOKEN` are used by `npm run sync`.
 
 > Poems and photos are intentionally kept out of Git. Generated art, captions, clusters,
 > and moods are too.
+
+## Credits
+
+[Icons by Icons8](https://icons8.com/) · [More artwork credits](./CREDITS.md)

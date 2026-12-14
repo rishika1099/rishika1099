@@ -19,6 +19,7 @@ interface AdminProject {
   name: string;
   blurb: string;
   featured: boolean;
+  study?: Record<string, string>;
   categories: string[];
   domains: string[];
   tags: string[];
@@ -46,9 +47,17 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
 
+  const [busy, setBusy] = useState(false);
+  const [labels, setLabels] = useState<Record<string, string>>({});
   const refresh = () =>
-    api<{ projects: AdminProject[] }>("/api/admin/projects")
-      .then((d) => setProjects(d.projects))
+    api<{ projects: AdminProject[]; labels: Record<string, string> }>("/api/admin/projects")
+      .then((d) => {
+        setProjects(d.projects);
+        setLabels(d.labels);
+        setForm(current => current && !current.study
+          ? { ...current, study: d.projects.find(p => p.slug === current.slug)?.study }
+          : current);
+      })
       .catch(() => setMsg("couldn't load projects"));
 
   useEffect(() => {
@@ -57,12 +66,21 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
   }, []);
 
   async function toggleFeatured(p: AdminProject) {
-    await api("/api/admin/projects", {
-      method: "POST",
-      body: JSON.stringify({ slug: p.slug, featured: !p.featured }),
-    });
-    refresh();
-    router.refresh();
+    setBusy(true);
+    setMsg(!p.featured && !p.study ? labels.building : "");
+    try {
+      const result = await api<{ reportUnavailable: boolean }>("/api/admin/projects", {
+        method: "POST",
+        body: JSON.stringify({ slug: p.slug, featured: !p.featured }),
+      });
+      setMsg(result.reportUnavailable ? labels.unavailable : "saved ✓");
+      await refresh();
+      router.refresh();
+    } catch {
+      setMsg("save failed, try again?");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveForm() {
@@ -82,6 +100,7 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
           article: form.article,
           emoji: form.emoji,
           image: form.image,
+          study: form.study,
         }),
       });
       setOpen(null);
@@ -121,7 +140,7 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
-      {msg && <p className="mt-2 font-body text-sm text-ink-soft">{msg}</p>}
+      {msg && <p role="status" className="mt-2 font-body text-sm text-ink-soft">{msg}</p>}
       <ul className="mt-3 max-h-[32rem] space-y-1.5 overflow-y-auto pr-1">
         {projects === null && (
           <p className="font-body text-sm text-ink-soft">gathering the seedlings… ✦</p>
@@ -136,6 +155,8 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={busy}
+                aria-pressed={p.featured}
                 onClick={() => toggleFeatured(p)}
                 title={p.featured ? "remove from featured blooms" : "make it a featured bloom"}
                 className={`text-lg transition hover:scale-125 ${p.featured ? "" : "opacity-25 grayscale"}`}
@@ -262,14 +283,30 @@ export default function ProjectManager({ keyVal }: { keyVal: string }) {
                     onChange={(e) => setForm({ ...form, article: e.target.value })}
                   />
                 </div>
+                {form.study && (
+                  <details>
+                    <summary className="cursor-pointer text-sm font-bold">{labels.full}</summary>
+                    {Object.entries({ contribution: "", ...form.study }).map(([key, text]) => {
+                      const [, kind, number, row] = key.match(/^([a-z]+)([0-9]+)?(?:_([0-9]+))?$/) ?? [];
+                      const suffix = number ? Number(number) + (kind === "step" || kind === "detail" ? 0 : 1) : "";
+                      return (
+                        <label className="mt-2 block text-xs" key={key}>
+                          {labels[kind === "series" ? "group" : kind]} {suffix}{row && "." + (Number(row) + 1)}
+                          <textarea className={field} rows={text.length > 90 ? 4 : 1} value={text}
+                            onChange={e => setForm({ ...form, study: { ...form.study, [key]: e.target.value } })} />
+                        </label>
+                      );
+                    })}
+                  </details>
+                )}
                 <p className="font-body text-[11px] text-ink-soft/70">
                   deselect everything (or clear a text field) and save to hand it back to the automatic pipeline ✦
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button className={btnDark} onClick={saveForm}>
+                  <button disabled={busy} className={btnDark} onClick={saveForm}>
                     save project
                   </button>
-                  <button className={btnSoft} onClick={() => resetAuto(p.slug)}>
+                  <button disabled={busy} className={btnSoft} onClick={() => resetAuto(p.slug)}>
                     reset to auto
                   </button>
                 </div>

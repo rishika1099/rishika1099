@@ -1,4 +1,5 @@
 import { paintingPages } from "@/lib/whimsy";
+import { bloomCopy } from "./bloomStudies";
 import { domains } from "@/data/projects";
 
 // Every hand-written passage on the site, editable from the atelier (/edit).
@@ -12,7 +13,52 @@ export interface CopyBlock {
   hint?: string;
 }
 
+export function studyCopy(slug: string, fields: CopyMap): CopyMap {
+  return Object.fromEntries(Object.entries(fields).map(([key, text]) => [`work.study.${slug}.${key}`, text]));
+}
+
 export const featureCopyDefaults: Record<string, CopyBlock> = {
+  "work.study.overview": { page: "work", label: "Study overview", text: "Overview" },
+  "work.study.approach": { page: "work", label: "Study approach", text: "How it works" },
+  "work.study.headline": { page: "work", label: "Study headline label", text: "Summary" },
+  "work.study.unavailable": { page: "work", label: "Missing report", text: "Star saved. No usable README found. Remove the star and add it again to retry." },
+  "work.study.building": { page: "work", label: "Preparing report", text: "Preparing case study…" },
+  "work.study.plot": { page: "work", label: "Chart title field", text: "Chart title" },
+  "work.study.step": { page: "work", label: "Study step", text: "Step" },
+  "work.study.detail": { page: "work", label: "Study detail", text: "Step details" },
+  ...bloomCopy,
+  "work.study.number": { page: "work", label: "Case study number", text: "Figure {number}" },
+  "work.study.full": { page: "work", label: "Case study full", text: "Full case study" },
+  "work.study.evidence": { page: "work", label: "Case study evidence", text: "Source data" },
+  "work.study.interval": { page: "work", label: "Case study interval", text: "95% confidence interval" },
+  "work.study.value": { page: "work", label: "Case study value", text: "Value" },
+  "work.study.group": { page: "work", label: "Case study group", text: "Group" },
+  "work.study.data": { page: "work", label: "Case study data", text: "View data table" },
+  "work.study.reading": { page: "work", label: "Case study reading", text: "Reading the results" },
+  "work.study.method": { page: "work", label: "Case study method", text: "Evaluation design" },
+  "work.study.close": { page: "work", label: "Close expanded project", text: "Close case study" },
+  "work.diagram.alt": { page: "work", label: "README diagram description", text: "{name} architecture from the project README" },
+  "work.diagram.trial": { page: "work", label: "Trial diagram description", text: "Causal diagram for the randomized trial" },
+  "work.diagram.observational": { page: "work", label: "Observational diagram description", text: "Causal diagram for the observational analysis" },
+  "work.diagram.expand": { page: "work", label: "Full diagram link", text: "Open full diagram" },
+  "work.diagram.steps": { page: "work", label: "Text walkthrough", text: "Step by step" },
+  "work.action.similar": { page: "work", label: "Similar projects action", text: "find similar" },
+  "work.action.ask": { page: "work", label: "Project chat action", text: "ask about this" },
+  "work.action.short.similar": { page: "work", label: "Similar projects on narrow cards", text: "similar" },
+  "work.action.short.ask": { page: "work", label: "Project chat on narrow cards", text: "ask" },
+  "work.action.short.study": { page: "work", label: "Case study on narrow cards", text: "case study" },
+  "work.study.open": { page: "work", label: "Case study button", text: "Read the case study" },
+  "work.study.problem": { page: "work", label: "Study problem", text: "The problem" },
+  "work.study.contribution": { page: "work", label: "Study contribution", text: "My contribution" },
+  "work.study.stages": { page: "work", label: "Study architecture", text: "How it works" },
+  "work.study.decision": { page: "work", label: "Study decisions", text: "Decisions and trade-offs" },
+  "work.study.results": { page: "work", label: "Study results", text: "Results" },
+  "work.study.lesson": { page: "work", label: "Study lessons", text: "What didn’t work" },
+  "work.study.next": { page: "work", label: "Study next steps", text: "What I’d improve" },
+  "work.study.try": { page: "work", label: "Study links", text: "Try it yourself" },
+  "work.study.demo": { page: "work", label: "Study demo", text: "Live demo" },
+  "work.study.source": { page: "work", label: "Study source", text: "GitHub" },
+  "work.study.article": { page: "work", label: "Study write-up", text: "Read the article" },
   "recruiter.pdf.role": { page: "recruiter", label: "Selected résumé", text: "{role} résumé" },
   "recruiter.pdf.view": { page: "recruiter", label: "Résumé view selector", text: "Résumé view" },
   "recruiter.pdf.highlight": { page: "recruiter", label: "Show highlights", text: "Highlight experience in Resume" },

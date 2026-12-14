@@ -9,6 +9,7 @@ import { blobsEnabled, store } from "@/lib/blobs";
 import type { Category, Domain } from "@/data/projects";
 
 export interface ProjectOverride {
+  study?: Record<string, string>;
   name?: string;
   blurb?: string;
   featured?: boolean;
@@ -35,7 +36,7 @@ export async function readProjectOverrides(): Promise<OverrideMap> {
     let raw: string | null = null;
     if (blobsEnabled()) {
       const s = await store("projects");
-      raw = (await s.get(KEY, { type: "text" })) ?? null;
+      raw = (await s.get(KEY, { type: "text", consistency: "strong" })) ?? null;
     } else if (fs.existsSync(LOCAL_FILE)) {
       raw = fs.readFileSync(LOCAL_FILE, "utf8");
     }
@@ -64,6 +65,7 @@ async function writeAll(map: OverrideMap): Promise<void> {
 export async function saveProjectOverride(slug: string, o: ProjectOverride): Promise<void> {
   const map = await readProjectOverrides();
   const next: ProjectOverride = { ...(map[slug] ?? {}) };
+  if (o.study) next.study = o.study;
   if (o.name !== undefined) {
     if (o.name.trim()) next.name = o.name.trim();
     else delete next.name;

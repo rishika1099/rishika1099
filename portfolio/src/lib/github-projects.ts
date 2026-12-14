@@ -155,6 +155,7 @@ const DOMAIN_RULES: [Domain, RegExp][] = [
   ["Food & Nutrition", /\b(food|recipe|nutrition|diet|meal|cook|pantry)/i],
   ["Social Media", /\b(social|media|post|tweet|twitter|instagram|reddit|feed|influencer|content)/i],
   ["Public Sector", /\b(public|government|policy|civic|municipal)/i],
+  ["Accessibility", /\b(accessibility|a11y|assistive technology|screen reader|stutter(?:s|ing|er|ers)?|take-your-time)\b/i],
   ["Sports", /\b(sport|fitness|exercise|workout|athlet|gym|coach)/i],
 ];
 

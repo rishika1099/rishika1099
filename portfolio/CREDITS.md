@@ -23,3 +23,7 @@ When you add glittery sticker SVGs, log them here. Recommended sources:
 ## Photography
 Photos placed in `/public/photos` are the author's own work
 (© Rishika Mamidibathula) unless noted otherwise.
+
+Project illustrations use [Icons8 Color Pixels](https://icons8.com/icons/color-pixels).
+
+The portrait uses ten flowers from [Wildflower Pack by MutterPixel Studio](https://mutterpixel-studio.itch.io/wildflower-pack-free-pixel-art-asset-pack) and six blooms from [Free Pixel Flowers Set by ranju](https://ranju.itch.io/2d-flower-set).

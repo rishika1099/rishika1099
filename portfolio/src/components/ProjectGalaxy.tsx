@@ -1,5 +1,7 @@
 "use client";
 
+import { ProjectIcon } from "./ProjectIcon";
+
 import { useEffect, useState } from "react";
 import { m } from "framer-motion";
 
@@ -276,7 +278,7 @@ export default function ProjectGalaxy({ copy }: { copy?: Record<string, string> 
                     } ${isActive || isNear ? "scale-[1.6]" : "hover:scale-[1.6]"}`}
                     style={{ backgroundColor: colorFor(p.category) }}
                   >
-                    {p.emoji}
+                    <ProjectIcon project={p} size={18} />
                   </button>
                   {isActive && (
                     <div
@@ -285,7 +287,7 @@ export default function ProjectGalaxy({ copy }: { copy?: Record<string, string> 
                       } ${popLeft ? "right-0" : "left-1/2 -translate-x-1/2"}`}
                     >
                       <p className="font-body text-sm font-bold leading-snug text-ink">
-                        {p.emoji} {p.name}
+                        <ProjectIcon project={p} size={18} /> {p.name}
                       </p>
                       <p className="mt-0.5 font-body text-[11px] font-semibold text-ink-soft">
                         {p.category}

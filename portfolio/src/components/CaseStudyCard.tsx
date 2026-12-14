@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import ProjectActionLabel from "./ProjectActionLabel";
+
+import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CaseStudy } from "@/lib/caseStudies";
+import { ReadmeDiagram } from "./ReadmeDiagram";
+import { useFeatureCopy } from "./FeatureCopy";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import type { Pipeline } from "@/lib/pipeline";
 
@@ -17,11 +21,15 @@ import type { Pipeline } from "@/lib/pipeline";
 
 export default function CaseStudyOpener({
   study,
+  children,
   name,
   pipeline,
   image,
+  slug,
 }: {
-  study: CaseStudy;
+  slug: string;
+  study?: CaseStudy;
+  children?: React.ReactNode;
   name: string;
   /** the stages read out of the repo, drawn as the architecture at a glance */
   pipeline?: Pipeline | null;
@@ -35,82 +43,85 @@ export default function CaseStudyOpener({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-4 py-1.5 font-body text-sm font-semibold text-ink-soft transition hover:bg-white hover:text-ink"
+        className="text-left font-body text-xs font-semibold text-ink-soft/80 transition hover:text-ink"
       >
-        ⤢ read the case study
+        ⤢ <ProjectActionLabel action="study" />
       </button>
       {open && (
         <CaseStudyDialog
+          slug={slug}
           study={study}
           name={name}
           pipeline={pipeline}
           image={image}
           onClose={() => setOpen(false)}
-        />
+        >{children}</CaseStudyDialog>
       )}
     </>
   );
 }
 
 function CaseStudyDialog({
+  slug,
   study,
+  children,
   name,
   pipeline,
   image,
   onClose,
 }: {
-  study: CaseStudy;
+  study?: CaseStudy;
+  children?: React.ReactNode;
   name: string;
   pipeline?: Pipeline | null;
   image?: { id: string; name: string };
+  slug: string;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    // the page behind must not scroll while the sheet is open
+  const t = useFeatureCopy();
+  const dialog = useRef<HTMLDialogElement>(null);
+  // Close before the portal is removed so the browser restores focus to the opener.
+  useLayoutEffect(() => {
+    const sheet = dialog.current!;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    sheet.showModal();
     return () => {
-      window.removeEventListener("keydown", onKey);
+      sheet.close();
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
-
-  if (typeof document === "undefined") return null;
+  }, []);
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${name}: case study`}
+    <dialog
+      ref={dialog}
+      aria-label={name}
+      onCancel={onClose}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-3xl overflow-visible rounded-3xl bg-transparent backdrop:bg-ink/60 backdrop:backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         // the ground of whatever page opened it, published by PageShell
         style={{ backgroundColor: "var(--page-surface, #fff8f0)" }}
-        className="max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-3xl p-6 shadow-2xl sm:p-8"
+        className="max-h-[85dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl px-4 pb-6 shadow-2xl sm:px-8 sm:pb-8"
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-inherit py-4">
           <div className="min-w-0">
             <h2 className="font-body text-2xl font-bold text-ink">{name}</h2>
-            {study.tagline && (
-              <p className="mt-1 font-body text-[15px] text-ink-soft">{study.tagline}</p>
-            )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="close"
-            className="shrink-0 rounded-full bg-white/70 px-3 py-1 font-body text-sm font-semibold text-ink-soft transition hover:bg-white hover:text-ink"
+            aria-label={t("work.study.close")}
+            className="size-11 shrink-0 rounded-full bg-white/70 font-body text-sm font-semibold text-ink-soft transition hover:bg-white hover:text-ink"
           >
             ✕
           </button>
         </div>
 
-        {study.metrics.length > 0 && (
+        {study?.tagline && <p className="font-body text-[15px] text-ink-soft">{study.tagline}</p>}
+        {study && study.metrics.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-3">
             {study.metrics.map((m) => (
               <div
@@ -147,21 +158,24 @@ function CaseStudyDialog({
           </figure>
         )}
 
-        {pipeline && (
-          <section className="mt-6">
-            <h3 className="font-body text-base font-bold text-ink">Architecture</h3>
-            <PipelineDiagram pipeline={pipeline} label={name} />
-          </section>
+        {study && !children && (
+          <ReadmeDiagram slug={slug} name={name} fallback={pipeline && (
+            <section className="mt-6">
+              <h3 className="font-body text-base font-bold text-ink">{t("work.study.stages")}</h3>
+              <PipelineDiagram pipeline={pipeline} label={name} />
+            </section>
+          )} />
         )}
 
-        {study.body && (
+        {children}
+        {study?.body && (
           <div
             className="rich-passage mt-6 font-body text-[15px] leading-relaxed text-ink-soft [&_h2]:mt-6 [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mt-5 [&_h3]:font-bold [&_h3]:text-ink [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5"
             dangerouslySetInnerHTML={{ __html: study.body }}
           />
         )}
       </div>
-    </div>,
+    </dialog>,
     document.body,
   );
 }

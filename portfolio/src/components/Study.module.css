@@ -1,0 +1,52 @@
+.paper {
+  container-type: inline-size;
+  color: #30354a;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.paper a, .paper summary { color: #265f58; font-weight: 700; cursor: pointer; }
+.paper a { text-decoration: underline; text-underline-offset: .23em; }
+.headline { margin-bottom: 1.25rem; font-size: 1.12rem; font-weight: 600; }
+.paper h3 { font-size: 1.32rem; font-weight: 800; margin-bottom: .5rem; line-height: 1.3; }
+.paper section { margin-top: 2rem; border-top: 1px solid #d9dedb; padding-top: 1.5rem; }
+.columns, .metrics, .steps { display: grid; gap: .8rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.columns > :only-child { grid-column: 1 / -1; }
+.metrics div { display: flex; flex-direction: column-reverse; justify-content: end; border-radius: 1.1rem; padding: 1rem; background: #daf0e6; }
+.metrics div:nth-child(2) { background: #eee8fa; }
+.metrics div:last-child { background: #fae7d9; }
+.metrics dt { font-size: .88rem; }
+.metrics dd { font-size: 1.65rem; line-height: 1.35; font-weight: 800; }
+.steps button, .detail { border-radius: .8rem; background: #edf4f1; padding: .75rem; }
+.steps button { font-weight: 700; }
+.steps button[aria-pressed=true] { color: white; background: #265f58; }
+.detail { margin-top: .75rem; padding: 1rem; }
+.chart { background: #fff; border: 1px solid #dbe1e4; border-radius: 1.2rem; margin: 1.25rem 0; padding: clamp(1rem, 3vw, 2rem); font-size: .92rem; font-variant-numeric: tabular-nums; }
+.chart small { display: block; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #566375; }
+.chart strong { font-size: 1.1rem; }
+.graph { position: relative; margin-top: 1rem; background-image: linear-gradient(to right, #dee4ea 1px, transparent 1px); border-right: 1px solid #dee4ea; }
+.row { position: relative; padding-bottom: 1rem; }
+.label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; background: #fff; padding-bottom: .3rem; }
+.track { position: relative; height: .95rem; }
+.bar, .interval, .dot, .nullLine { position: absolute; display: block; }
+.bar { height: 100%; background: #397b73; border-radius: 0 .22rem .22rem 0; }
+.row:first-child .bar { background: #7862a4; }
+.nullLine { top: 0; bottom: 0; border-left: 2px dashed #8a5378; }
+.interval { height: 100%; border-inline: 2px solid #256359; background: linear-gradient(#256359,#256359) center / 100% 2px no-repeat; }
+.dot { border-radius: 50%; width: .95rem; height: .95rem; transform: translateX(-50%); background: #574480; }
+.tip { display: none; position: absolute; bottom: 110%; right: 0; z-index: 1; padding: .3rem .65rem; border-radius: .5rem; background: #30354a; color: white; }
+.row:is(:hover,:focus-visible) .tip { display: block; }
+.axis { position: relative; height: 2.5rem; border-top: 1px solid #768698; font-size: .78rem; }
+.axis span { white-space: nowrap; position: absolute; transform: translateX(-50%); padding-top: .25rem; }
+.chart table { width: 100%; margin-top: .5rem; font-size: .88rem; }
+.chart :is(td, th) { text-align: right; padding: .4rem; border-bottom: 1px solid #dbe1e4; }
+.chart td, .chart th:nth-child(2) { white-space: nowrap; }
+.chart th:first-child { text-align: left; }
+@container (max-width: 640px) {
+  .columns, .metrics, .steps { grid-template-columns: 1fr; gap: .5rem; }
+  .metrics div { flex-direction: row-reverse; justify-content: space-between; align-items: center; padding: .6rem 1rem; gap: .6rem; }
+  .metrics dd { font-size: 1.2rem; }
+  .metrics dt { text-align: right; }
+  .chart table { font-size: .78rem; }
+  .chart :is(td, th) { padding: .25rem; }
+}

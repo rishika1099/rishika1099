@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import BloomStudyOpener from "./BloomStudyOpener";
 import ProjectCard from "@/components/ProjectCard";
 import CaseStudyOpener from "@/components/CaseStudyCard";
 import CaseStudyLoader from "@/components/CaseStudyLoader";
@@ -99,21 +100,24 @@ export default function RecruiterProjects({
     <div className="mt-5 grid gap-5 lg:grid-cols-2">
       {projects.map((p, i) => (
         <ProjectCard key={p.name} p={p} blurb={p.blurb} onSimilar={() => findSimilar(p.name)}>
-          {studies[i] ? (
-            <CaseStudyOpener
-              study={studies[i]!}
-              name={p.name}
-              pipeline={pipelines[i]}
-              image={images[i]}
-            />
-          ) : (
-            <CaseStudyLoader
-              slug={slugs[i]}
-              name={p.name}
-              pipeline={pipelines[i]}
-              image={images[i]}
-            />
-          )}
+          <BloomStudyOpener project={{ ...p, image: images[i] ?? p.image }} summary={studies[i]} pipeline={pipelines[i]}>
+            {studies[i] ? (
+              <CaseStudyOpener
+                slug={slugs[i]}
+                study={studies[i]!}
+                name={p.name}
+                pipeline={pipelines[i]}
+                image={images[i]}
+              />
+            ) : (
+              <CaseStudyLoader
+                slug={slugs[i]}
+                name={p.name}
+                pipeline={pipelines[i]}
+                image={images[i]}
+              />
+            )}
+          </BloomStudyOpener>
         </ProjectCard>
       ))}
     </div>

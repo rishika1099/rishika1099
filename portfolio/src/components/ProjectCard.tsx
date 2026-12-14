@@ -1,5 +1,10 @@
 "use client";
 
+import BloomStudyOpener from "./BloomStudyOpener";
+import ProjectActionLabel from "./ProjectActionLabel";
+
+import { ProjectIcon } from "./ProjectIcon";
+
 /**
  * The project card, and the pieces it is built from.
  *
@@ -170,16 +175,16 @@ export function ScoreBadge({ score }: { score: number }) {
 
 // Card footer actions: "find similar" narrows the grid by embedding
 // similarity; "ask about this" opens the chatbot pre-loaded with the project.
-export function CardActions({ name, onSimilar }: { name: string; onSimilar?: () => void }) {
+export function CardActions({ name, onSimilar, children }: { name: string; onSimilar?: () => void; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-3 pt-3">
+    <div className="@container flex items-center gap-3 pt-1 [&>*]:min-h-8 [&>*]:min-w-0 [&>*]:wrap-anywhere">
       {onSimilar ? (
         <button
           type="button"
           onClick={onSimilar}
           className="text-left font-body text-xs font-semibold text-ink-soft/80 transition hover:text-ink"
         >
-          ✦ find similar
+          ✦ <ProjectActionLabel action="similar" />
         </button>
       ) : (
         // no grid on this page to narrow, so the search runs on the one that has it
@@ -187,7 +192,7 @@ export function CardActions({ name, onSimilar }: { name: string; onSimilar?: () 
           href={`/work?similar=${encodeURIComponent(name)}`}
           className="text-left font-body text-xs font-semibold text-ink-soft/80 transition hover:text-ink"
         >
-          ✦ find similar
+          ✦ <ProjectActionLabel action="similar" />
         </Link>
       )}
       <button
@@ -201,8 +206,9 @@ export function CardActions({ name, onSimilar }: { name: string; onSimilar?: () 
         }
         className="text-left font-body text-xs font-semibold text-ink-soft/80 transition hover:text-ink"
       >
-        💬 ask about this
+        💬 <ProjectActionLabel action="ask" />
       </button>
+      {children}
     </div>
   );
 }
@@ -233,11 +239,10 @@ export default function ProjectCard({
       whileHover={{ y: -5 }}
       className={`flex flex-col rounded-3xl p-5 soft-card ${className}`}
     >
-      <span className="text-3xl">{p.emoji}</span>
+      <ProjectIcon project={p} />
       <h3 className="mt-1.5 font-body text-base font-bold text-ink"><EvidenceWords>{p.name}</EvidenceWords></h3>
       <CardBody p={p} blurb={blurb} />
-      <CardActions name={p.name} onSimilar={onSimilar} />
-      {children}
+      <CardActions name={p.name} onSimilar={onSimilar}>{children ?? <BloomStudyOpener project={p} />}</CardActions>
     </m.article>
   );
 }
