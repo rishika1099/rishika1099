@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { resetCurrentWork } from "@/lib/workNavigation";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
 import { byFeaturedOrder, projects } from "@/data/projects";
@@ -45,6 +46,7 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
   const [open, setOpen] = useState(initiallyOpen);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const resultsRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
@@ -82,19 +84,29 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
   useEffect(() => { onReady?.(); }, [onReady]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 20);
+    if (!open) return;
+    const previous = document.activeElement;
+    const timer = setTimeout(() => inputRef.current?.focus(), 20);
+    return () => {
+      clearTimeout(timer);
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (open) resultsRef.current?.children[active]?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [active, open, query]);
 
   function go(item: Item) {
     setOpen(false);
     if (item.external) window.open(item.href, "_blank", "noreferrer");
-    else router.push(item.href);
+    else if (!resetCurrentWork(item.href)) router.push(item.href);
   }
 
   function onListKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, results.length - 1));
+      setActive((a) => Math.max(0, Math.min(a + 1, results.length - 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
@@ -142,7 +154,7 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
               </kbd>
             </div>
 
-            <ul className="max-h-[50vh] overflow-y-auto p-2">
+            <ul ref={resultsRef} className="max-h-[50vh] overflow-y-auto p-2">
               {results.length === 0 && (
                 <li className="px-3 py-6 text-center font-body text-sm text-ink-soft">
                   nothing here ✦
@@ -154,6 +166,7 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
                     type="button"
                     onClick={() => go(item)}
                     onMouseMove={() => setActive(i)}
+                    onFocus={() => setActive(i)}
                     className={`flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-left font-body text-sm transition ${
                       i === active ? "bg-lavender/60 text-ink" : "text-ink-soft"
                     }`}

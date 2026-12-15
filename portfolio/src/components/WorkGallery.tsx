@@ -2,6 +2,7 @@
 
 import { ProjectIcon } from "./ProjectIcon";
 
+import { clearSimilarParam } from "@/lib/workNavigation";
 import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import BloomStudyOpener from "./BloomStudyOpener";
@@ -55,9 +56,28 @@ export default function WorkGallery({
   const [similarHits, setSimilarHits] = useState<SearchHit[]>([]);
   const [similarLoading, setSimilarLoading] = useState(false);
 
+  const relatedRequest = useRef<AbortController | null>(null);
   const searching = query.trim().length >= 2;
 
-
+  useEffect(() => {
+    function reset() {
+      typeQuery("");
+      setDomain("All");
+      setPatch("");
+      setOpenCats({});
+      relatedRequest.current?.abort();
+      setSimilarTo(null);
+      setSimilarHits([]);
+      setSimilarLoading(false);
+      setLevel("default");
+      setExplaining(false);
+    }
+    window.addEventListener("reset-work-gallery", reset);
+    return () => {
+      relatedRequest.current?.abort();
+      window.removeEventListener("reset-work-gallery", reset);
+    };
+  }, []);
 
   // Narrow the grid to the projects most similar to `name`, like a filter.
   // Where the reader was standing when they asked. The similar view replaces
@@ -67,6 +87,10 @@ export default function WorkGallery({
   const returnTo = useRef(0);
 
   async function findSimilar(name: string) {
+    relatedRequest.current?.abort();
+    const controller = new AbortController();
+    relatedRequest.current = controller;
+    const { signal } = controller;
     returnTo.current = window.scrollY;
     setQuery("");
     setHits([]);
@@ -75,13 +99,13 @@ export default function WorkGallery({
     setSimilarLoading(true);
     setSimilarHits([]);
     try {
-      const res = await fetch(`/api/related-projects?name=${encodeURIComponent(name)}`);
+      const res = await fetch(`/api/related-projects?name=${encodeURIComponent(name)}`, { signal });
       const data = (await res.json()) as { results?: SearchHit[] };
-      setSimilarHits(data.results ?? []);
+      if (!signal.aborted) setSimilarHits(data.results ?? []);
     } catch {
-      setSimilarHits([]);
+      if (!signal.aborted) setSimilarHits([]);
     } finally {
-      setSimilarLoading(false);
+      if (!signal.aborted) setSimilarLoading(false);
     }
   }
 
@@ -145,6 +169,8 @@ export default function WorkGallery({
       setStatus("idle");
     } else {
       setStatus("loading");
+      relatedRequest.current?.abort();
+      clearSimilarParam();
       setSimilarTo(null);
     }
   }
@@ -302,6 +328,8 @@ export default function WorkGallery({
             <button
               type="button"
               onClick={() => {
+                relatedRequest.current?.abort();
+                clearSimilarParam();
                 setSimilarTo(null);
                 // after the shelves are back, not before: restoring against the
                 // short layout would clamp to its height

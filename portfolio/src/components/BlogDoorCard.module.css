@@ -9,11 +9,21 @@
 
 /* Continuous small movements, with extra depth when a card is explored. */
 .tail{animation-play-state:running;animation-duration:.9s;}.fish{animation:none;}
-.star{animation:starlight 3.7s ease-in-out infinite;}.sunHalo{animation:sunlight 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starlight ease-in-out infinite;
+}
+.sunHalo{animation:sunlight 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
 .cloud{animation:clouds 12s ease-in-out infinite;}.birds{animation:birds 14s ease-in-out infinite;}.reflection{animation:waterlight 4s ease-in-out infinite;}
 .window{animation:windowlight 7s ease-in-out infinite;}.card:hover .window,.card:focus-visible .window{animation:none;fill:#ffe7af;}
 .nearCity{transform:translateX(calc(var(--drift-x) * .22));transition:transform 1.2s ease;}.distantCity{transform:translateX(calc(var(--drift-x) * -.18));transition:transform 1.5s ease;}
-@keyframes starlight{50%{opacity:.9;}}@keyframes sunlight{50%{transform:scale(1.15);opacity:.17;}}
+@keyframes starlight {
+  0%, 100% { opacity: .58; transform: scale(.76); }
+  45% { opacity: 1; transform: scale(1.15); }
+  70% { opacity: .85; transform: scale(.94); }
+}
+@keyframes sunlight{50%{transform:scale(1.15);opacity:.17;}}
 @keyframes clouds{50%{transform:translateX(18px);}}@keyframes birds{50%{transform:translate(30px,-6px);}}@keyframes waterlight{50%{opacity:.2;transform:translateX(7px);}}@keyframes windowlight{0%,35%,100%{opacity:1;}50%,70%{opacity:.3;}}
 @media(prefers-reduced-motion:reduce){.tail,.star,.sunHalo,.cloud,.birds,.reflection,.window{animation:none!important;}.nearCity,.distantCity{transform:none;transition:none;}}
 .boat{animation:harbor-crossing 24s ease-in-out infinite alternate;}.photography .scene{background:#d9a99c;}.photography .copy{background:linear-gradient(0deg,#f6e4d7,#e8c9c4);}

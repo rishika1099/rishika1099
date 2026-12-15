@@ -22,6 +22,14 @@ export default async function About() {
       certifications={certifications}
       teaching={teaching}
       volunteering={volunteering}
+      volunteerSummaries={{
+        "Department Representative": copy["about.volunteer.egsc"],
+        "Student Council Voting Member": copy["about.volunteer.dsi"],
+        "LGBTQIA+ Volunteer": copy["about.volunteer.pride"],
+        "enABLE Networks Volunteer": copy["about.volunteer.enable"],
+        "Program Representative": copy["about.volunteer.vit"],
+        "Student Assistant": copy["about.volunteer.ayuda"],
+      }}
       bioHtml={copyToHtml(copy["about.bio"])}
       title={<RichText html={copyToHtml(copy["about.title"])} />}
       navLabels={{

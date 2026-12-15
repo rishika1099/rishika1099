@@ -11,12 +11,12 @@ const encode = (data: Record<string, string>) =>
     .join("&");
 
 const inputClass =
-  "rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 font-body text-ink outline-none transition focus:border-blush focus:ring-2 focus:ring-blush/40";
+  "min-w-0 w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 font-body text-ink outline-none transition focus:border-blush focus:ring-2 focus:ring-blush/40";
 
 const FORM_DEFAULTS = {
   "contact.form.title": "send me a message 💌",
-  "contact.form.private": "📮 just between us · goes straight to my inbox, never shown here",
-  "contact.form.placeholder.message": "say hi, share an idea, or a poem you loved…",
+  "contact.form.private": "📮 private · only I see your message",
+  "contact.form.placeholder.message": "share an idea or a poem you love…",
   "contact.form.send": "send ✦",
   "contact.form.sent": "thank you, your note is on its way ✦",
 } as const;
@@ -47,7 +47,7 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
       <m.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="mt-10 w-full max-w-xl rounded-3xl p-6 text-left soft-card"
+        className="w-full text-left"
       >
         <div className="text-4xl">💌</div>
         <p className="mt-2 font-body text-lg font-semibold text-ink">{t("contact.form.sent")}</p>
@@ -65,7 +65,7 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
       transition={{ delay: 0.2 }}
       onSubmit={submit}
       name="contact"
-      className="mt-10 w-full max-w-xl rounded-3xl p-6 text-left soft-card"
+      className="w-full text-left"
     >
       <input type="hidden" name="form-name" value="contact" />
       <p className="hidden">
@@ -75,9 +75,10 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
       </p>
 
       <h2 className="font-body text-xl font-bold text-ink">{t("contact.form.title")}</h2>
-      <p className="mt-1 font-body text-sm text-ink-soft">{t("contact.form.private")}</p>
+      <p className="mt-1.5 self-start rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">{t("contact.form.private")}</p>
+      <p className="mt-2 font-body text-sm text-ink-soft">{text("contact.form.hint")}</p>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-auto grid grid-cols-2 gap-3 pt-4">
         <input
           name="name"
           required

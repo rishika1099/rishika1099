@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { richToText } from "@/lib/richHtml";
 import { Carousel } from "@/components/Carousel";
 import EntryCard, { FilledNotes } from "@/components/EntryCard";
 import PageShell from "@/components/PageShell";
@@ -16,6 +17,7 @@ export default function AboutClient({
   certifications = [],
   teaching = [],
   volunteering = [],
+  volunteerSummaries,
   bioHtml,
   title,
   heads,
@@ -26,6 +28,7 @@ export default function AboutClient({
   certifications?: Entry[];
   teaching?: Entry[];
   volunteering?: Entry[];
+  volunteerSummaries: Record<string, string>;
   bioHtml: string;
   title: React.ReactNode;
   navLabels: {
@@ -182,15 +185,16 @@ export default function AboutClient({
               of the whole page and more than work or research took. Same
               carousel the project shelves use. */}
           <div className="mt-5">
-            <Carousel label="certification">
+            <Carousel label="certification" aligned>
               {certifications.map((e, i) => (
                 <EntryCard
                   key={e.title}
                   entry={e}
                   i={i}
                   noMark
+                  inlineFiles
                   showAttachments
-                  className="w-[21rem] shrink-0 snap-start"
+                  className="row-span-2 grid grid-rows-subgrid snap-start"
                 />
               ))}
             </Carousel>
@@ -208,13 +212,14 @@ export default function AboutClient({
             {heads.volunteering}
           </h2>
           <div className="mt-5">
-            <Carousel label="volunteer role">
+            <Carousel label="volunteer role" aligned>
               {volunteering.map((e, i) => (
                 <EntryCard
+                  summary={volunteerSummaries[richToText(e.title)]}
                   key={e.title}
                   entry={e}
                   i={i}
-                  className="w-[21rem] shrink-0 snap-start"
+                  className="row-span-2 grid grid-rows-subgrid snap-start"
                 />
               ))}
             </Carousel>

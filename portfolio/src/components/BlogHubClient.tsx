@@ -56,16 +56,17 @@ export default function BlogHubClient({
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[
-              ["rag", "bg-blush/50"],
-              ["embeddings", "bg-lavender/50"],
-              ["zeroShot", "bg-mint/60"],
-              ["pca", "bg-dawn/60"],
-              ["clustering", "bg-petal/50"],
+              ["rag", "#ffd6e1"],
+              ["embeddings", "#e5dafb"],
+              ["zeroShot", "#cceedd"],
+              ["pca", "#ffe2c9"],
+              ["clustering", "#d3e6fc"],
             ].map(([tag, tint]) => (
               <span
                 key={tag}
                 data-pastel-label
-                className={`rounded-full ${tint} px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink`}
+                style={{ backgroundColor: tint }}
+                className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
               >
                 {t(`blog.featured.tag.${tag}`)}
               </span>

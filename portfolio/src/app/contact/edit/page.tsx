@@ -19,6 +19,7 @@ import type { ContactLink } from "@/lib/contactLinks";
 const FORM_FIELDS: [id: string, label: string][] = [
   ["contact.form.title", "form heading"],
   ["contact.form.private", "privacy note"],
+  ["contact.form.hint", "sub-note"],
   ["contact.form.placeholder.message", "message box placeholder"],
   ["contact.form.send", "send button"],
   ["contact.form.sent", "sent confirmation"],

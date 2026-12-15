@@ -9,13 +9,13 @@
  * renderings of one job that behave differently is how they drift apart.
  */
 
-import { EvidenceHtml, EvidenceWords } from "./RecruiterEvidence";
+import { EvidenceHtml } from "./RecruiterEvidence";
 import { m } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PdfThumb from "@/components/PdfThumb";
 import type { Attachment, Entry } from "@/data/about";
-import { domainColor } from "@/data/projects";
+import { DomainChips, TechChips } from "./ProjectChips";
 import { copyToHtml, detailsToHtml, hasDetails as entryHasDetails } from "@/lib/copyRender";
 import { richToText } from "@/lib/richHtml";
 
@@ -265,6 +265,8 @@ export default function EntryCard({
   noMark = false,
   showFiles = false,
   showAttachments = false,
+  inlineFiles = false,
+  summary,
 }: {
   entry: Entry;
   i: number;
@@ -281,6 +283,8 @@ export default function EntryCard({
    * behind the click and says so with showFiles instead.
    */
   showAttachments?: boolean;
+  inlineFiles?: boolean;
+  summary?: string;
   /** set when the card sits on a shelf rather than in a stack */
   className?: string;
   /** certifications show no mark: no logo, and an emoji adds nothing there */
@@ -294,7 +298,7 @@ export default function EntryCard({
   // certificate is there.
   const hasDetails = entryHasDetails(entry.details) || files.length > 0;
   const fills = useContext(FilledNotes);
-  const filledNote = fills[richToText(entry.title)] ?? entry.note;
+  const filledNote = summary ?? (inlineFiles ? entry.note : fills[richToText(entry.title)] ?? entry.note);
   return (
     <m.div
       initial={{ opacity: 0, x: -16 }}
@@ -304,7 +308,7 @@ export default function EntryCard({
       data-carousel-item
       className={`group relative rounded-3xl p-5 soft-card transition duration-200 ${className} ${
         hasDetails ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg" : ""
-      } ${showAttachments ? "flex flex-col" : ""}`}
+      } ${showAttachments && !inlineFiles ? "flex flex-col" : ""}`}
     >
       {/* The whole card opens it, not just the corner icon. The button sits
           under the content and the content lets clicks through, so a file tile
@@ -342,7 +346,7 @@ export default function EntryCard({
         </span>
       )}
       <div
-        className={`relative z-10 w-full text-left ${hasDetails ? "pointer-events-none" : ""}`}
+        className={`relative z-10 w-full text-left ${inlineFiles || summary ? "row-span-2 grid grid-rows-subgrid" : ""} ${hasDetails ? "pointer-events-none" : ""}`}
       >
         {/* The heading stays beside the mark, the prose runs under it.
             Letting the title itself wrap around a float dropped its last word
@@ -372,42 +376,29 @@ export default function EntryCard({
             />
           </div>
         </div>
-        <div className={hasDetails ? "pr-9" : ""}>
-          <EvidenceHtml as="div"
-            className="rich-passage mt-2 font-body text-sm text-ink-soft"
-            html={copyToHtml(filledNote)}
-          />
-          {Boolean(entry.domains?.length || entry.tech?.length) && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {entry.domains?.map((d) => (
-                <span
-                  key={d}
-                  data-pastel-label
-                  style={{ backgroundColor: domainColor[d] }}
-                  className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
-                >
-                  <EvidenceWords>{d}</EvidenceWords>
-                </span>
-              ))}
-              {entry.tech?.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full bg-mint/70 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft"
-                >
-                  <EvidenceWords>{t}</EvidenceWords>
-                </span>
-              ))}
+        <div className={inlineFiles || summary ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
+          {inlineFiles && files.length > 0 && (
+            <div className="pointer-events-auto w-[4.5rem] shrink-0">
+              <Attachments entry={entry} />
             </div>
           )}
-          {showFiles && files.length > 0 && (
-            <p className="mt-2.5 font-body text-[11px] font-semibold text-ink-soft/70">
-              📎 {files.length} {files.length === 1 ? "file" : "files"} inside
-            </p>
-          )}
+          <div className="min-w-0">
+            <EvidenceHtml as="div"
+              className="rich-passage mt-2 font-body text-sm text-ink-soft"
+              html={copyToHtml(filledNote)}
+            />
+            <DomainChips domains={entry.domains} />
+            {entry.tech && <TechChips categories={entry.tech} />}
+            {showFiles && files.length > 0 && (
+              <p className="mt-2.5 font-body text-[11px] font-semibold text-ink-soft/70">
+                📎 {files.length} {files.length === 1 ? "file" : "files"} inside
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
-      {showAttachments && (
+      {showAttachments && !inlineFiles && (
         // Above the overlay, so a tile opens the file it shows, and at the foot
         // of the card. Every card in a shelf is as tall as the wordiest one, so
         // a shorter one has slack to put somewhere: above the certificate it

@@ -17,7 +17,7 @@ import { EvidenceHtml, EvidenceWords } from "./RecruiterEvidence";
 import { m } from "framer-motion";
 import Link from "next/link";
 import type { Category, Domain, Project } from "@/data/projects";
-import { categoryStyle, domainColor, domainEmoji } from "@/data/projects";
+import { DomainChips, TechChips } from "./ProjectChips";
 
 // blurbs written in the ink editor are HTML; older ones are plain text
 export const isHtml = (s: string) => /<[a-z][\s\S]*>/i.test(s);
@@ -77,41 +77,6 @@ export function Links({ p }: { p: Pick<Project, "repo" | "demo" | "results" | "a
   );
 }
 
-
-export function DomainChips({ domains }: { domains?: Domain[] }) {
-  if (!domains?.length) return null;
-  return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
-      {domains.map((d) => (
-        <span
-          key={d}
-          data-pastel-label
-          style={{ backgroundColor: domainColor[d] ?? "#e6d7f5" }}
-          className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
-        >
-          {domainEmoji[d] ?? "✦"} <EvidenceWords>{d}</EvidenceWords>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-export function TechChips({ categories }: { categories: Category[] }) {
-  return (
-    <div className="mt-1.5 flex flex-wrap gap-1.5">
-      {categories.map((c) => (
-        <span
-          key={c}
-          data-pastel-label
-          style={{ backgroundColor: categoryStyle[c]?.color ?? "#d8efe2" }}
-          className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
-        >
-          {categoryStyle[c]?.emoji ?? "✦"} <EvidenceWords>{c}</EvidenceWords>
-        </span>
-      ))}
-    </div>
-  );
-}
 
 /** What every card carries under its title. Order is deliberate: the chips say
  *  what a project *is* and belong with the name, the links say what you can *do*

@@ -18,6 +18,12 @@ export function studyCopy(slug: string, fields: CopyMap): CopyMap {
 }
 
 export const featureCopyDefaults: Record<string, CopyBlock> = {
+  "about.volunteer.egsc": { page: "about", label: "Department Representative summary", text: "My classmates elected me to represent Data Science on Columbia Engineering’s graduate council. I bring their concerns and ideas to the council and school leaders." },
+  "about.volunteer.dsi": { page: "about", label: "Student Council Voting Member summary", text: "I vote on the DSI Student Council and help plan social and career events. I also share internship openings, research opportunities and career resources with students." },
+  "about.volunteer.pride": { page: "about", label: "LGBTQIA+ Volunteer summary", text: "I helped organize workshops and discussions for LGBTQ+ colleagues at Shell. I also advocated for policies that reflected the experiences of employees across the company." },
+  "about.volunteer.enable": { page: "about", label: "enABLE Networks Volunteer summary", text: "I helped organize events about accessibility at Shell through the enABLE network. I also advocated for policies to support colleagues with disabilities at work." },
+  "about.volunteer.vit": { page: "about", label: "Program Representative summary", text: "For three years, I brought student concerns and curriculum feedback to faculty. I also mentored younger students and organized events for classmates in my program." },
+  "about.volunteer.ayuda": { page: "about", label: "Student Assistant summary", text: "I helped Ayuda organize outreach programs for children and marginalized communities. I also worked on fundraisers and campaigns to raise awareness of their needs." },
   "work.study.overview": { page: "work", label: "Study overview", text: "Overview" },
   "work.study.approach": { page: "work", label: "Study approach", text: "How it works" },
   "work.study.headline": { page: "work", label: "Study headline label", text: "Summary" },
@@ -915,7 +921,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.featured.description": {
     "page": "blog",
     "label": "Featured article description",
-    "text": "A tour of the ML and LLM pipelines behind this whole site, with the concepts explained, a live demo, and an eval for every claim."
+    "text": "How does Pebble find an answer, and how does the guestbook pick a mood for your note? Try the live demos and see how I tested the AI behind each feature."
   },
   "blog.featured.link": {
     "page": "blog",
@@ -1280,16 +1286,17 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "recruiter.heading.skills": { page: "recruiter", label: "skills heading", text: "Skills" },
   "contact.title": { page: "contact", label: "page title", text: "let's say hello 💌" },
   "contact.form.title": { page: "contact", label: "message form heading", text: "send me a message 💌" },
-  "contact.form.private": { page: "contact", label: "message form privacy note", text: "📮 just between us · goes straight to my inbox, never shown here" },
-  "contact.form.placeholder.message": { page: "contact", label: "message box placeholder", text: "say hi, share an idea, or a poem you loved…" },
+  "contact.form.hint": { page: "contact", label: "message form sub-note", text: "your message goes straight to my inbox." },
+  "contact.form.private": { page: "contact", label: "message form privacy note", text: "📮 private · only I see your message" },
+  "contact.form.placeholder.message": { page: "contact", label: "message box placeholder", text: "share an idea or a poem you love…" },
   "contact.form.send": { page: "contact", label: "message send button", text: "send ✦" },
   "contact.form.sent": { page: "contact", label: "message sent confirmation", text: "thank you, your note is on its way ✦" },
   "contact.neighbor": { page: "contact", label: "neighbouring site shout-out", text: "And while you're here, check out <a href=\"https://prajesh.tech/\" target=\"_blank\" rel=\"noreferrer\">this neighboring corner of the internet</a>.<br />(A totally unbiased recommendation, of course. 😌✨)" },
   "contact.guestbook.title": { page: "contact", label: "guestbook heading", text: "📖 sign the guestbook" },
-  "contact.guestbook.public": { page: "contact", label: "guestbook public-wall badge", text: "🌸 public wall · everyone who visits sees this" },
-  "contact.guestbook.hint": { page: "contact", label: "guestbook sub-note", text: "leave a little note, it gets a mood ✦ (a model reads the vibe, not you)" },
+  "contact.guestbook.public": { page: "contact", label: "guestbook public-wall badge", text: "🌸 public · anyone can read your note" },
+  "contact.guestbook.hint": { page: "contact", label: "guestbook sub-note", text: "a model tags the mood of your note, not you." },
   "contact.guestbook.placeholder.name": { page: "contact", label: "guestbook name placeholder", text: "your name (optional)" },
-  "contact.guestbook.placeholder.note": { page: "contact", label: "guestbook note placeholder", text: "say hi…" },
+  "contact.guestbook.placeholder.note": { page: "contact", label: "guestbook note placeholder", text: "leave a hello for the next visitor…" },
   "contact.guestbook.empty": { page: "contact", label: "guestbook empty state", text: "no notes yet, be the first to pin one up ✦" },
   "now.title": { page: "now", label: "page title", text: "what i'm up to, now 🧭" },
   "poems.title": { page: "poems", label: "page title", text: "poems 🕯️" },

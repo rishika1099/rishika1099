@@ -134,10 +134,26 @@ function SolarScene({ count }: { count: number }) {
   const id = useId().replace(/:/g, "");
   return <svg ref={ref} viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
     <defs>
+      <radialGradient id={`${id}-glow`}>
+        <stop stopColor="#fff5d9" stopOpacity=".75" />
+        <stop offset="1" stopColor="#e3baff" stopOpacity="0" />
+      </radialGradient>
       <radialGradient id={`${id}-sun`} cx="35%" cy="30%"><stop stopColor="#fff1bc"/><stop offset=".65" stopColor="#f4c474"/><stop offset="1" stopColor="#dc9454"/></radialGradient>
       {planets.map((planet,index)=><radialGradient key={planet.name} id={`${id}-planet-${index}`} cx="30%" cy="25%" r="80%"><stop stopColor="#fff6dc"/><stop offset=".35" stopColor={planet.color}/><stop offset="1" stopColor="#514254"/></radialGradient>)}
     </defs>
-    {Array.from({length:count},(_,i)=><circle className={i%5===0?styles.star:undefined} key={i} cx={(i*79+17)%320} cy={(i*47+13)%250} r={i%5===0?1.3:.7} fill="#e9dced" opacity={.25+(i%4)*.15} style={{animationDelay:`${i%5*-.8}s`}}/>)}
+    {Array.from({ length: count }, (_, i) => (
+      <g key={i} transform={`translate(${12 + (i * 79 + 17) % 296} ${12 + (i * 47 + 13) % 208})`}>
+        <g className={styles.star} style={{
+          animationDelay: `-${(i * 137) % 3800}ms`,
+          animationDuration: `${2800 + (i * 431) % 1700}ms`,
+        }}>
+          <circle r={i % 3 === 0 ? 10 : 6} fill={`url(#${id}-glow)`} />
+          {i % 3 === 0
+            ? <path d="M0 -6 Q.7 -.7 4.8 0 Q.7 .7 0 6 Q-.7 .7 -4.8 0 Q-.7 -.7 0 -6" fill="#fff3c9" />
+            : <circle r="1.5" fill="#fffaff" />}
+        </g>
+      </g>
+    ))}
     {planets.map(planet=><ellipse key={planet.r} cx="160" cy="120" rx={planet.r} ry={planet.r*.68} fill="none" stroke="#d6c4e6" strokeWidth=".65" opacity=".23"/>)}
     <circle className={styles.sunHalo} cx="160" cy="120" r="29" fill="#efc177" opacity=".12"/>
     <circle className={styles.sun} cx="160" cy="120" r="16" fill={`url(#${id}-sun)`}/>

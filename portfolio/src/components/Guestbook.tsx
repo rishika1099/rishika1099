@@ -13,10 +13,10 @@ import layout from "./ContactLayout.module.css";
 
 const GB_DEFAULTS = {
   "contact.guestbook.title": "📖 sign the guestbook",
-  "contact.guestbook.public": "🌸 public wall · everyone who visits sees this",
-  "contact.guestbook.hint": "leave a little note, it gets a mood ✦ (a model reads the vibe, not you)",
+  "contact.guestbook.public": "🌸 public · anyone can read your note",
+  "contact.guestbook.hint": "a model tags the mood of your note, not you.",
   "contact.guestbook.placeholder.name": "your name (optional)",
-  "contact.guestbook.placeholder.note": "say hi…",
+  "contact.guestbook.placeholder.note": "leave a hello for the next visitor…",
   "contact.guestbook.empty": "no notes yet, be the first to pin one up ✦",
 } as const;
 
@@ -87,20 +87,20 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
     <div className={layout.forms}>
       {contactForm}
       <section className="text-left">
-      <h2 className="font-display text-xl font-bold text-ink">{t("contact.guestbook.title")}</h2>
-      <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">
+      <h2 className="font-body text-xl font-bold text-ink">{t("contact.guestbook.title")}</h2>
+      <p className="mt-1.5 self-start inline-flex items-center gap-1.5 rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">
         {t("contact.guestbook.public")}
       </p>
       <p className="mt-2 font-body text-sm text-ink-soft">{t("contact.guestbook.hint")}</p>
 
-      <form onSubmit={submit} className="mt-4 space-y-2">
+      <form onSubmit={submit} className="mt-auto grid gap-3 pt-4">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t("contact.guestbook.placeholder.name")}
           aria-label={t("contact.guestbook.placeholder.name")}
           maxLength={40}
-          className="w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
+          className="w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 font-body text-ink outline-none focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
         <div className="relative">
         <textarea
@@ -110,7 +110,7 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
           placeholder={t("contact.guestbook.placeholder.note")}
           aria-label={t("contact.guestbook.placeholder.note")}
           maxLength={500}
-          className="block h-[126px] w-full resize-none rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 pr-16 font-body leading-relaxed text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30"
+          className="block h-[126px] w-full resize-none rounded-2xl border border-white/70 bg-white/80 px-4 py-2.5 pr-16 font-body leading-relaxed text-ink outline-none focus:border-blush focus:ring-2 focus:ring-blush/30"
         />
           <InlineSendButton busy={busy} label={busy ? text("contact.guestbook.busy") : text("contact.guestbook.sign")} />
         </div>
