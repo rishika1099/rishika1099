@@ -560,6 +560,7 @@ Serving infrastructure, inference efficiency, and the measurement harnesses that
 | [God-Shot](https://github.com/rishika1099/God-Shot) | Turn a single film shot into a verified overhead blocking map, then edit it and re-shoot the scene. Built at the Gemini 4 NYC Hackathon. | Python | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 | [class-notes](https://github.com/rishika1099/class-notes) | Lecture notes site for my Data Science courses | HTML | ![Education](https://img.shields.io/badge/Education-1E88E5?style=flat-square) ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 | [Take-Your-Time](https://github.com/rishika1099/Take-Your-Time) | A little support when words take time. Tools for people who stutter to hold their turn, share their thoughts, and speak at their own pace. | HTML | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
+| [Find-That-Thread](https://github.com/rishika1099/Find-That-Thread) | Ask where a conversation happened and get a cited answer across Slack, Gmail and iMessage. Hybrid BM25 + dense retrieval, cross-encoder reranking, NER identity resolution, permission-aware search. | Python | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 
 ---
 
