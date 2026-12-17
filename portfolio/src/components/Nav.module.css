@@ -2,17 +2,31 @@
   color: var(--page-accent, #ffd0b0);
 }
 
+/* The SVG multiplies this tint into the face, bevel and outline.
+   Keep the face light even when the painting uses dark body text. */
 body[data-whimsy] .wordmark {
-  color: var(--paint-text);
-  color: rgb(from var(--paint-border) r g b / 1);
-  filter: saturate(1.4) brightness(1.16);
+  color: var(--painting-logo, #ffdf83);
 }
 
-body[data-whimsy="light"] .wordmark {
-  color: var(--paint-text);
-  filter: contrast(1.15);
-}
+body[data-painting="starry-night"] { --painting-logo: #ffdf83; }
+body[data-painting="almond-blossom"] { --painting-logo: #fff4d6; }
+body[data-painting="wheatfield"] { --painting-logo: #f4dc92; }
+body[data-painting="rhone"] { --painting-logo: #ffe8aa; }
+body[data-painting="irises"] { --painting-logo: #cfbaff; }
+body[data-painting="cafe-terrace"] { --painting-logo: #ffc07a; }
+body[data-painting="sunflowers"] { --painting-logo: #ffda62; }
+body[data-painting="water-lilies"] { --painting-logo: #f9c4e1; }
+body[data-painting="monet-spring-flowers"] { --painting-logo: #ffca9e; }
+body[data-painting="monet-agapanthus"] { --painting-logo: #c5c6ff; }
+body[data-painting="monet-lilies-1906"] { --painting-logo: #ffbde3; }
+body[data-painting="monet-about"] { --painting-logo: #ffbdd0; }
+body[data-painting="monet-work"] { --painting-logo: #c2edac; }
+body[data-painting="monet-blog"] { --painting-logo: #ffc3a4; }
+body[data-painting="monet-technical"] { --painting-logo: #99ebdf; }
+body[data-painting="monet-photos"] { --painting-logo: #b8d7ff; }
+body[data-painting="monet-poems"] { --painting-logo: #dfbcff; }
+body[data-painting="monet-contact"] { --painting-logo: #ffe29e; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .wordmark { transition: color .3s, filter .3s; }
+  .wordmark { transition: color .3s; }
 }

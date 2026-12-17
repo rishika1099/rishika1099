@@ -10,6 +10,7 @@ import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import PdfThumb from "@/components/PdfThumb";
+import { skillClusters, skillCopy } from "@/data/skills";
 import SkillGraph from "@/components/SkillGraph";
 import InkEditor from "@/components/InkEditor";
 import { copyToHtml, detailsToHtml } from "@/lib/copyRender";
@@ -41,6 +42,13 @@ const ABOUT_COPY = [
   "about.heading.education",
   "about.heading.skills",
   "about.heading.skills.sub",
+  ...Object.keys(skillCopy),
+  "about.skills.root",
+  "about.skills.systems",
+  "about.skills.expand",
+  "about.skills.collapse",
+  "about.skills.tree",
+  "about.skills.graph",
   "about.heading.work",
   "about.heading.research",
   "about.heading.certifications",
@@ -546,8 +554,25 @@ function Editor({ keyVal }: { keyVal: string }) {
 
       <div className="mt-12">{cField("about.heading.skills", "font-body text-2xl font-bold text-ink")}</div>
       <div className="mt-1">{cField("about.heading.skills.sub", "font-body text-sm text-ink-soft")}</div>
-      <p className="mt-1 font-body text-xs text-ink-soft/60">(the graph itself is tended in code)</p>
-      <SkillGraph />
+      <details className="my-3">
+        <summary>{copy["about.skills.root"]}</summary>
+        <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+          {Object.keys(skillCopy).map(id => <div key={id}>{cField(id, "font-body text-sm")}</div>)}
+        </div>
+      </details>
+      <div className="flex gap-2">
+        {cField("about.skills.expand", "font-body text-sm")}
+        {cField("about.skills.collapse", "font-body text-sm")}
+        {cField("about.skills.tree", "font-body text-sm")}
+        {cField("about.skills.graph", "font-body text-sm")}
+      </div>
+      {cField("about.skills.root", "font-body font-bold")}
+      {cField("about.skills.systems", "font-body font-bold")}
+      <SkillGraph clusters={skillClusters(copy)} labels={{
+        tree: copy["about.skills.tree"], graph: copy["about.skills.graph"],
+        root: copy["about.skills.root"], systems: copy["about.skills.systems"],
+        expand: copy["about.skills.expand"], collapse: copy["about.skills.collapse"],
+      }} />
 
       {section("about.heading.work", null, work, setWork)}
       {section(

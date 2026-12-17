@@ -1,5 +1,6 @@
 import { paintingPages } from "@/lib/whimsy";
 import { bloomCopy } from "./bloomStudies";
+import { skillCopy } from "./skills";
 import { domains } from "@/data/projects";
 
 // Every hand-written passage on the site, editable from the atelier (/edit).
@@ -1045,6 +1046,13 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "about.nav.volunteering": { page: "about", label: "jump bar: volunteering", text: "🤝 volunteering" },
   "about.heading.education": { page: "about", label: "education heading", text: "where curiosity took me 🎓" },
   "about.heading.skills": { page: "about", label: "skills heading", text: "things I tinker with 🛠️" },
+  ...skillCopy,
+  "about.skills.root": { page: "about", label: "skills tree root", text: "Data Science & Engineering" },
+  "about.skills.systems": { page: "about", label: "systems branch", text: "Software & systems" },
+  "about.skills.expand": { page: "about", label: "expand skills button", text: "Expand all" },
+  "about.skills.collapse": { page: "about", label: "collapse skills button", text: "Collapse all" },
+  "about.skills.tree": { page: "about", label: "skills tree button", text: "Tree" },
+  "about.skills.graph": { page: "about", label: "skills graph button", text: "Graph" },
   "about.heading.skills.sub": { page: "about", label: "skills subtitle", text: "little clusters of tools, all tangled together ✦" },
   "about.heading.work": { page: "about", label: "work heading", text: "where curiosity paid the bills 💼" },
   "about.heading.research": { page: "about", label: "research heading", text: "where curiosity became research 🔬" },

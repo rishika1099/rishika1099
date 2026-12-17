@@ -1,3 +1,4 @@
+import { skillClusters } from "@/data/skills";
 import AboutClient from "@/components/AboutClient";
 import { getAboutEntries } from "@/lib/aboutData";
 import { getCopy } from "@/lib/siteCopy";
@@ -44,6 +45,13 @@ export default async function About() {
       heads={{
         education: <RichText html={copyToHtml(copy["about.heading.education"])} />,
         skills: <RichText html={copyToHtml(copy["about.heading.skills"])} />,
+        clusters: skillClusters(copy),
+        root: richToText(copy["about.skills.root"], 80),
+        systems: richToText(copy["about.skills.systems"], 80),
+        expand: richToText(copy["about.skills.expand"], 60),
+        collapse: richToText(copy["about.skills.collapse"], 60),
+        tree: richToText(copy["about.skills.tree"], 40),
+        graph: richToText(copy["about.skills.graph"], 40),
         skillsSub: <RichText html={copyToHtml(copy["about.heading.skills.sub"])} />,
         work: <RichText html={copyToHtml(copy["about.heading.work"])} />,
         research: <RichText html={copyToHtml(copy["about.heading.research"])} />,

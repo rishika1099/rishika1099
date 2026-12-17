@@ -1,53 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { categoryStyle, type Category } from "@/data/projects";
-
-type Cluster = {
-  label: string;
-  /** the canonical Category name, when this hub is one of the site's tags */
-  tag?: Category;
-  emoji: string;
-  color: string;
-  x: number; // % of the canvas
-  y: number;
-  skills: string[];
-};
-
-// Hubs that are project tags take their colour and face from the same table the
-// chips on a project card use, so a "Computer Vision" pill and the Computer
-// Vision hub are the same colour everywhere on the site. The last two are real
-// skills that are not project categories, so they carry their own tint.
-const hub = (tag: Category, label: string, x: number, y: number, skills: string[]): Cluster => ({
-  label,
-  tag,
-  emoji: categoryStyle[tag].emoji,
-  color: categoryStyle[tag].color,
-  x,
-  y,
-  skills,
-});
-
-const clusters: Cluster[] = [
-  hub("Generative AI", "Generative AI", 14, 10, ["RAG", "Embeddings", "Fine-tuning", "Prompting", "LangChain"]),
-  hub("Agentic AI", "Agentic AI", 38, 10, ["Multi-Agent", "Tool Use", "Planning", "Orchestration"]),
-  hub("NLP", "NLP", 62, 10, ["Text Classification", "Transformers", "Embeddings", "TF-IDF"]),
-  hub("Causal Inference", "Causal Inference", 86, 10, ["ATE / CATE", "Mediation", "Counterfactuals", "DoWhy"]),
-
-  hub("High Performance Machine Learning", "High Performance ML", 12, 35, ["Quantization", "Sparsity", "GPU Inference", "Triton"]),
-  hub("Deep Learning", "Deep Learning", 36, 35, ["Neural Networks", "Transfer Learning", "PyTorch", "TensorFlow"]),
-  hub("Machine Learning", "Machine Learning", 62, 35, ["Regression", "Classification", "Unsupervised Learning", "scikit-learn", "XGBoost", "SHAP"]),
-  hub("Statistical Modeling", "Statistical Modeling", 88, 35, ["Hypothesis Testing", "A/B Testing", "Bayesian", "R"]),
-
-  hub("Computer Vision", "Computer Vision", 14, 61, ["Image Classification", "Object Detection", "OpenCV", "YOLO"]),
-  hub("Predictive Analysis", "Predictive Analysis", 40, 61, ["Forecasting", "Time Series", "Risk Scoring", "Feature Engineering"]),
-  hub("Internet of Things", "Internet of Things", 64, 61, ["Sensors", "Edge Devices", "Wokwi", "Real-time Alerts"]),
-  hub("Cybersecurity", "Cybersecurity", 88, 61, ["Anomaly Detection", "Malware Analysis", "Cryptography"]),
-
-  { label: "Web Development", emoji: "🌐", color: "#bfe0e3", x: 36, y: 87, skills: ["React", "Next.js", "TypeScript", "Tailwind", "FastAPI"] },
-  { label: "Data & Cloud", emoji: "☁️", color: "#f8d4bd", x: 62, y: 87, skills: ["Python", "SQL", "Spark", "Databricks", "Docker", "AWS"] },
-];
+import styles from "./SkillTree.module.css";
+import type { SkillCluster as Cluster } from "@/data/skills";
 
 // hubs wired to each other, like a network
 // 0 GenAI 1 Agentic 2 NLP 3 Causal | 4 HPML 5 DL 6 ML 7 Stats
@@ -56,36 +12,35 @@ const clusterLinks: [number, number][] = [
   [0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [6, 7], [2, 5],
   [5, 8], [6, 3], [6, 9], [9, 7], [8, 10], [10, 11], [11, 13],
   [6, 13], [13, 8], [0, 13], [3, 7], [12, 13], [0, 12], [12, 8],
-  [1, 6], [9, 13],
+  [1, 6], [9, 13], [6, 14], [14, 18], [15, 18], [0, 18], [6, 15], [13, 16], [13, 17], [12, 17],
 ];
 
-// Hand-tuned angles could not keep 61 labels off each other and off the hubs,
+// Hand-tuned angles cannot keep every label clear of other labels and hubs,
 // so the ring is only a starting point: a short relaxation pass afterwards
-// pushes overlapping labels apart. It runs once at module load and is fully
+// pushes overlapping labels apart. It runs when Graph opens and is fully
 // deterministic, so the layout is the same on the server and in the browser.
-const ringX = (n: number) => 9.5 + n * 0.5;
-const ringY = (n: number) => 8 + n * 0.35;
+const ringX = (n: number) => 7.5 + n * 0.34;
+const ringY = (n: number) => 6 + n * 0.29;
 const START = [-2, -1.35, -1.5, -1.1, 0.4, 0.55, 0.6, 0.8, 1.15, -0.75, 1.35, 1.8, 1.15, 1.6];
 
-// canvas is 1000x940, and labels are measured in percent of it
-const W = 1000;
-const H = 940;
-const nodeW = (t: string) => ((t.length * 6.2 + 26) / W) * 100;
+// canvas is 1280x1400, and labels are measured in percent of it
+const W = 1280;
+const H = 1400;
+const nodeW = (t: string) => ((t.length * 7 + 32) / W) * 100;
 const hubW = (t: string) => ((t.length * 7.6 + 46) / W) * 100;
-const NODE_H = (24 / H) * 100;
-const HUB_H = (34 / H) * 100;
+const NODE_H = (31 / H) * 100;
+const HUB_H = (40 / H) * 100;
 
 type Node = { skill: string; x: number; y: number; ci: number };
 
-const nodes: Node[] = clusters.flatMap((c, ci) =>
-  c.skills.map((skill, k) => {
-    const n = c.skills.length;
-    const angle = ((k + 0.5) / n) * Math.PI * 2 + START[ci];
-    return { skill, x: c.x + ringX(n) * Math.cos(angle), y: c.y + ringY(n) * Math.sin(angle), ci };
-  }),
-);
-
-(() => {
+function layoutNodes(clusters: Cluster[]) {
+  const nodes: Node[] = clusters.flatMap((c, ci) =>
+    c.skills.map((skill, k) => {
+      const n = c.skills.length;
+      const angle = ((k + 0.5) / n) * Math.PI * 2 + (START[ci] ?? ci);
+      return { skill, x: c.x + ringX(n) * Math.cos(angle), y: c.y + ringY(n) * Math.sin(angle), ci };
+    }),
+  );
   const box = (x: number, y: number, w: number, h: number) => ({
     l: x - w / 2, r: x + w / 2, t: y - h / 2, b: y + h / 2,
   });
@@ -136,28 +91,203 @@ const nodes: Node[] = clusters.flatMap((c, ci) =>
     }
     if (!moved) break;
   }
-})();
+  return nodes;
+}
 
 const clamp = (v: number) => Math.min(1.8, Math.max(0.3, v));
 
-export default function SkillGraph() {
-  const [scale, setScale] = useState(0.8);
+type Labels = Record<"tree" | "graph" | "root" | "systems" | "expand" | "collapse", string>;
+type Disclosure = { open: Set<string>; toggle: (id: string) => void };
+
+export default function SkillGraph({ clusters, labels, children }: {
+  clusters: Cluster[];
+  labels: Labels;
+  children?: React.ReactNode;
+}) {
+  const { tree, graph, root, systems, expand, collapse } = labels;
+  const [showTree, setShowTree] = useState(true);
+  const [open, setOpen] = useState(() => new Set<string>());
+  const allOpen = clusters.every(c => open.has(c.id));
+  function toggle(id: string) {
+    setOpen(previous => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+  return (
+    <>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
+        {children && <div>{children}</div>}
+        <div className="flex flex-wrap items-center gap-3">
+          {showTree && (
+            <button type="button" className="rounded-full px-2 py-2 font-body text-xs font-bold text-ink underline underline-offset-4"
+              onClick={() => setOpen(new Set(allOpen ? [] : clusters.map(c => c.id)))}>
+              {allOpen ? collapse : expand}
+            </button>
+          )}
+          <div className={`${styles.viewToggle} flex gap-1 rounded-full p-1 shadow-sm`}>
+            {[true, false].map((isTree) => (
+              <button
+                key={String(isTree)}
+                type="button"
+                aria-label={isTree ? tree : graph}
+                title={isTree ? tree : graph}
+                aria-pressed={showTree === isTree}
+                onClick={() => setShowTree(isTree)}
+                className="grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                  {isTree ? (
+                    <>
+                      <rect x="9" y="2" width="6" height="5" rx="1.5" />
+                      <path d="M12 7v4M5 16v-5h14v5" />
+                      <rect x="2" y="16" width="6" height="5" rx="1.5" />
+                      <rect x="16" y="16" width="6" height="5" rx="1.5" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M7 6.5l9 2.5M6 8l3 9M17 12l-5 6" />
+                      <circle cx="5" cy="6" r="2.5" />
+                      <circle cx="19" cy="10" r="2.5" />
+                      <circle cx="10" cy="19" r="2.5" />
+                    </>
+                  )}
+                </svg>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {showTree ? <SkillTree disclosure={{ open, toggle }} clusters={clusters} root={root} systems={systems} /> : <Network clusters={clusters} />}
+    </>
+  );
+}
+
+type Branch = Pick<Cluster, "id" | "label" | "emoji" | "color" | "skills"> & { children?: Branch[] };
+
+function SkillBranch({ node, disclosure }: { node: Branch; disclosure: Disclosure }) {
+  const listId = useId();
+  const expanded = disclosure.open.has(node.id);
+  const pill = "flex w-fit max-w-full items-center gap-1.5 rounded-full px-3 py-2 text-left text-xs md:text-[11px] font-bold shadow-sm";
+  const label = <span className="[overflow-wrap:anywhere]">{node.emoji} {node.label}</span>;
+  return (
+    <li className={styles.branch}>
+      {node.skills.length === 0 ? (
+        <div data-pastel-label className={pill} style={{ backgroundColor: node.color }}>{label}</div>
+      ) : (
+        <>
+          <button type="button" data-pastel-label className={pill} style={{ backgroundColor: node.color }}
+            aria-expanded={expanded} aria-controls={listId} onClick={() => disclosure.toggle(node.id)}>
+            {label}
+            <span className="rounded-full bg-white/60 px-1.5 text-[10px]">{node.skills.length}</span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" className={expanded ? "rotate-180" : ""}>
+              <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </button>
+          <ul id={listId} hidden={!expanded} className={expanded ? "mt-2 flex flex-wrap gap-1" : "hidden"}>
+            {node.skills.map(skill => (
+              <li key={skill} data-pastel-label className="rounded-full border px-2 py-1 text-[11px] md:text-[10px] font-semibold [overflow-wrap:anywhere]"
+                style={{ backgroundColor: `color-mix(in srgb, ${node.color} 55%, white)`, borderColor: node.color }}>
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!!node.children?.length && (
+        <ul className={styles.children}>
+          {node.children.map(child => <SkillBranch key={child.id} node={child} disclosure={disclosure} />)}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function SkillTree({ clusters, root, systems, disclosure }: { disclosure: Disclosure; clusters: Cluster[]; root: string; systems: string }) {
+  const drag = useRef<{ id: number; y: number; top: number } | null>(null);
+  function branch(name: string, ...children: Branch[]): Branch {
+    const cluster = clusters.find(c => c.id === name);
+    if (!cluster) throw new Error(`Missing skill cluster: ${name}`);
+    return { ...cluster, children };
+  }
+  const fields: Branch[] = [
+    branch("Statistical Modeling", branch("Causal Inference"), branch("Predictive Analysis"), branch("Data Visualization"), branch("Responsible AI")),
+    branch("Machine Learning",
+      branch("Reinforcement Learning"),
+      branch("High Performance Machine Learning"),
+      branch("Deep Learning", branch("Computer Vision"), branch("NLP"),
+        branch("Generative AI", branch("Agentic AI"), branch("LLM Alignment")))),
+    {
+      id: "systems", label: systems, emoji: "💻", color: "#d9d5f6", skills: [],
+      children: [branch("Web Development"), branch("Data & Cloud"), branch("Databases"), branch("Internet of Things"), branch("Cybersecurity")],
+    },
+  ];
+  return (
+    <div
+      data-skill-tree
+      role="region"
+      aria-label={root}
+      tabIndex={0}
+      className="mt-5 max-h-[min(520px,70svh)] cursor-grab select-none overflow-y-auto rounded-3xl border border-white/60 bg-white/30 px-3 py-3 font-body active:cursor-grabbing"
+      onPointerDown={event => {
+        const box = event.currentTarget;
+        if (event.pointerType !== "mouse" || event.button !== 0 || box.scrollHeight <= box.clientHeight) return;
+        drag.current = { id: event.pointerId, y: event.clientY, top: box.scrollTop };
+      }}
+      onPointerMove={event => {
+        const start = drag.current;
+        if (!start || event.pointerId !== start.id || !(event.buttons & 1)) return;
+        const box = event.currentTarget;
+        const delta = event.clientY - start.y;
+        if (!box.hasPointerCapture(start.id)) {
+          if (Math.abs(delta) < 5) return;
+          box.setPointerCapture(start.id);
+        }
+        box.scrollTop = start.top - delta;
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <h3 data-pastel-label className="min-[760px]:mx-auto w-fit rounded-full px-5 py-2 text-center text-sm font-bold shadow-sm"
+        style={{ backgroundColor: "#f9d1df" }}>{root}</h3>
+      <ul className={styles.fields}>
+        {fields.map(node => <SkillBranch key={node.id} node={node} disclosure={disclosure} />)}
+      </ul>
+    </div>
+  );
+}
+
+function Network({ clusters }: { clusters: Cluster[] }) {
+  const nodes = useMemo(() => layoutNodes(clusters), [clusters]);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState<number | null>(null);
+  const [fit, setFit] = useState(0.72);
   const [resetKey, setResetKey] = useState(0);
   const [full, setFull] = useState(false);
   const [hint, setHint] = useState(false);
 
-  // fit the whole 1000x940 canvas to the viewport (handles small phones)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      const overview = Math.min(width / W, height / H) * 0.98;
+      // On phones keep the labels legible and let the visitor pan.
+      setFit(full ? Math.min(1, overview) : Math.max(0.7, overview));
+    });
+    if (viewport.current) observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, [full]);
+
   function enterFull() {
-    if (typeof window !== "undefined") {
-      const fit = Math.min(window.innerWidth / 1000, window.innerHeight / 940) * 0.92;
-      setScale(Math.max(0.3, Math.min(1, fit)));
-    }
+    setScale(null);
     setResetKey((k) => k + 1); // recenter the pan
     setFull(true);
   }
   function exitFull() {
     setFull(false);
-    setScale(0.8);
+    setScale(null);
     setResetKey((k) => k + 1);
   }
 
@@ -180,19 +310,20 @@ export default function SkillGraph() {
       className={
         full
           ? "fixed inset-0 z-[80] overflow-hidden bg-cream"
-          : "relative mt-5 h-[520px] w-full overflow-hidden rounded-3xl border border-white/50 bg-white/25"
+          : "relative mt-5 h-[min(520px,70svh)] w-full overflow-hidden rounded-3xl border border-white/50 bg-white/25"
       }
     >
-      <div className="flex h-full w-full items-center justify-center">
+      <div ref={viewport} className="flex h-[calc(100%-56px)] w-full items-center justify-center overflow-hidden">
         <m.div
           key={resetKey}
           drag
           dragMomentum={false}
+          dragConstraints={viewport}
           onHoverStart={() => setHint(true)}
           onHoverEnd={() => setHint(false)}
           onDragStart={() => setHint(false)}
-          style={{ scale }}
-          className="relative h-[940px] w-[1000px] shrink-0 cursor-grab active:cursor-grabbing"
+          style={{ scale: scale ?? fit, width: W, height: H, touchAction: "none" }}
+          className="relative shrink-0 cursor-grab active:cursor-grabbing"
         >
           {/* edges */}
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -225,7 +356,7 @@ export default function SkillGraph() {
           {/* area hubs */}
           {clusters.map((c) => (
             <div
-              key={c.label}
+              key={c.id}
               data-pastel-label
               style={{ left: `${c.x}%`, top: `${c.y}%`, backgroundColor: c.color }}
               className="absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-3.5 py-1.5 font-body text-sm font-bold text-ink shadow-md"
@@ -239,10 +370,15 @@ export default function SkillGraph() {
             <m.span
               key={`${n.skill}-${i}`}
               data-pastel-label
-              style={{ left: `${n.x}%`, top: `${n.y}%` }}
+              style={{
+                left: `${n.x}%`,
+                top: `${n.y}%`,
+                backgroundColor: `color-mix(in srgb, ${clusters[n.ci].color} 65%, white)`,
+                borderColor: clusters[n.ci].color,
+              }}
               animate={{ y: [0, -4, 0] }}
               transition={{ repeat: Infinity, duration: 4 + (i % 5) * 0.6, ease: "easeInOut" }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-white/70 bg-white/90 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft shadow-sm"
+              className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-body text-xs font-semibold text-ink-soft shadow-sm"
             >
               {n.skill}
             </m.span>
@@ -267,14 +403,14 @@ export default function SkillGraph() {
       {/* zoom controls */}
       <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
         <button
-          onClick={() => setScale((s) => clamp(s - 0.2))}
+          onClick={() => setScale((s) => clamp((s ?? fit) - 0.2))}
           aria-label="zoom out"
           className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 font-body text-lg font-bold text-ink shadow-sm transition hover:bg-white"
         >
           −
         </button>
         <button
-          onClick={() => setScale((s) => clamp(s + 0.2))}
+          onClick={() => setScale((s) => clamp((s ?? fit) + 0.2))}
           aria-label="zoom in"
           className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 font-body text-lg font-bold text-ink shadow-sm transition hover:bg-white"
         >
@@ -282,7 +418,7 @@ export default function SkillGraph() {
         </button>
         <button
           onClick={() => {
-            setScale(0.8);
+            setScale(null);
             setResetKey((k) => k + 1);
           }}
           aria-label="reset"
@@ -310,7 +446,7 @@ export default function SkillGraph() {
         </button>
       )}
 
-      <span className="pointer-events-none absolute bottom-3 left-4 font-body text-xs text-ink-soft/80">
+      <span className="pointer-events-none absolute bottom-4 left-4 hidden sm:block font-body text-xs text-ink-soft/80">
         drag to explore · + / − to zoom
       </span>
     </div>

@@ -7,6 +7,11 @@
 import type { Entry } from "@/data/about";
 import { richToText } from "@/lib/richHtml";
 
+// The same role title can appear at multiple employers or in different years.
+export function entryNoteKey(entry: Entry) {
+  return [entry.title, entry.place, entry.when].map(value => richToText(value)).join(" · ");
+}
+
 export type EntrySection = "work" | "research";
 
 // Entries saved since the field exists carry it. Older ones are placed by the

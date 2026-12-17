@@ -6,9 +6,10 @@ import { Carousel } from "@/components/Carousel";
 import EntryCard, { FilledNotes } from "@/components/EntryCard";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
+import type { SkillCluster } from "@/data/skills";
 import SkillGraph from "@/components/SkillGraph";
 import type { Entry } from "@/data/about";
-import { isResearchEntry } from "@/lib/aboutSections";
+import { entryNoteKey, isResearchEntry } from "@/lib/aboutSections";
 import SectionNav from "@/components/SectionNav";
 
 export default function AboutClient({
@@ -43,6 +44,13 @@ export default function AboutClient({
   heads: {
     education: React.ReactNode;
     skills: React.ReactNode;
+    clusters: SkillCluster[];
+    root: string;
+    systems: string;
+    expand: string;
+    collapse: string;
+    tree: string;
+    graph: string;
     skillsSub: React.ReactNode;
     work: React.ReactNode;
     research: React.ReactNode;
@@ -129,20 +137,19 @@ export default function AboutClient({
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {teaching.map((e, i) => (
-              <EntryCard key={e.title} entry={e} i={i} />
+              <EntryCard key={e.title} entry={e} i={i} companyTags />
             ))}
           </div>
         </>
       )}
 
       {/* Skills */}
-      <h2 id="skills" className="mt-12 scroll-mt-32 font-body text-2xl font-bold text-ink">
-        {heads.skills}
-      </h2>
-      <p className="mt-1 font-body text-sm text-ink-soft">
-        {heads.skillsSub}
-      </p>
-      <SkillGraph />
+      <SkillGraph clusters={heads.clusters} labels={heads}>
+        <h2 id="skills" className="scroll-mt-32 font-body text-2xl font-bold text-ink">
+          {heads.skills}
+        </h2>
+        <p className="mt-1 font-body text-sm text-ink-soft">{heads.skillsSub}</p>
+      </SkillGraph>
 
       {/* Jobs */}
       <h2 id="work" className="mt-12 scroll-mt-32 font-body text-2xl font-bold text-ink">
@@ -158,7 +165,7 @@ export default function AboutClient({
         {timeline
           .filter((t) => !isResearchEntry(t))
           .map((t, i) => (
-            <EntryCard key={t.title} entry={t} i={i} showFiles />
+            <EntryCard key={entryNoteKey(t)} entry={t} i={i} companyTags showFiles />
           ))}
       </div>
 
@@ -173,7 +180,7 @@ export default function AboutClient({
         {timeline
           .filter(isResearchEntry)
           .map((t, i) => (
-            <EntryCard key={t.title} entry={t} i={i} />
+            <EntryCard key={t.title} entry={t} i={i} companyTags />
           ))}
       </div>
 

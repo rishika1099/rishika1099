@@ -160,12 +160,13 @@ export default async function Recruiter({
           resumeLabel={t("recruiter.heading.resume")}
         >
           <Heading>{t("recruiter.heading.research")} 🔬</Heading>
-          <RecruiterEntries entries={timeline.filter(isResearchEntry)} />
+          <RecruiterEntries entries={timeline.filter(isResearchEntry)} companyTags />
 
           <Heading>{t("recruiter.heading.experience")} 💼</Heading>
           <RecruiterEntries
             entries={timeline.filter((e) => !isResearchEntry(e))}
             columns={1}
+            companyTags
             showFiles
             showAttachments={false}
           />
@@ -176,7 +177,7 @@ export default async function Recruiter({
           {teaching.length > 0 && (
             <>
               <Heading>{t("recruiter.heading.teaching")} 🍎</Heading>
-              <RecruiterEntries entries={teaching} />
+              <RecruiterEntries entries={teaching} companyTags />
             </>
           )}
         </RecruiterView>
@@ -283,12 +284,12 @@ async function RoleView({
       {research.length > 0 && (
         <>
           <Heading>{t("recruiter.heading.research")} 🔬</Heading>
-          <RecruiterEntries entries={research} />
+          <RecruiterEntries entries={research} companyTags />
         </>
       )}
 
       <Heading>{t("recruiter.heading.experience")} 💼</Heading>
-      <RecruiterEntries entries={jobs} columns={1} showFiles showAttachments={false} />
+      <RecruiterEntries entries={jobs} columns={1} companyTags showFiles showAttachments={false} />
 
       <Heading>{t("recruiter.heading.education")} 🎓</Heading>
       <RecruiterEntries entries={education} />
@@ -296,7 +297,7 @@ async function RoleView({
       {teaching.length > 0 && (
         <>
           <Heading>{t("recruiter.heading.teaching")} 🍎</Heading>
-          <RecruiterEntries entries={teaching} />
+          <RecruiterEntries entries={teaching} companyTags />
         </>
       )}
     </RecruiterView>

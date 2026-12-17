@@ -12,12 +12,14 @@ import type { Entry } from "@/data/about";
 export default function RecruiterEntries({
   entries,
   columns = 2,
+  companyTags = false,
   showFiles = false,
   showAttachments = true,
 }: {
   entries: Entry[];
-  /** one across for the timeline, two for education and research */
+  /** one across for work, two for research, teaching and education */
   columns?: 1 | 2;
+  companyTags?: boolean;
   /** say how many files open with the card, the way the work bars do */
   showFiles?: boolean;
   /** put the files on the card. Off for work, where a training PDF is not the job */
@@ -30,6 +32,7 @@ export default function RecruiterEntries({
           key={`${e.title}-${i}`}
           entry={e}
           i={i}
+          companyTags={companyTags}
           showFiles={showFiles}
           showAttachments={showAttachments}
         />

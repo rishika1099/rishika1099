@@ -12,6 +12,7 @@
 // human rights data", never "healthcare research". The point is to surface a
 // real overlap the reader would otherwise miss, not to manufacture one.
 
+import { entryNoteKey } from "@/lib/aboutSections";
 import { ai } from "@/lib/ai";
 import type { Entry } from "@/data/about";
 import { richToText } from "@/lib/richHtml";
@@ -40,7 +41,8 @@ export async function angleEntries(
 ): Promise<Angles> {
   if (!process.env.OPENAI_API_KEY || !entries.length || !focus.trim()) return {};
 
-  const items = entries.map((e) => ({
+  const items = entries.map((e, id) => ({
+    id,
     title: richToText(e.title),
     place: richToText(e.place),
     note: richToText(e.note, 400),
@@ -49,7 +51,7 @@ export async function angleEntries(
     domains: e.domains ?? [],
   }));
 
-  const source = srcHash(`${focus}|${items.map((i) => `${i.title}${i.note}`).join("|")}`);
+  const source = srcHash(`${focus}|${JSON.stringify([entries.map(entryNoteKey), items])}`);
   if (cacheKey) {
     const all = await readStore(STORE);
     const hit = all[cacheKey];
@@ -77,7 +79,7 @@ export async function angleEntries(
           "The overlap is usually the method rather than the subject. Lead with the method when the subject does not match, and say what it was applied to.",
           "One or two sentences, 25 to 40 words, in the same plain voice as the original. No em dashes or en dashes. No consultant filler.",
           "If an entry genuinely has nothing to do with this role, return its note unchanged rather than stretching it.",
-          'Return JSON {"notes": {"<entry title verbatim>": "<rewritten note>"}} with an entry for every title you were given.',
+          'Return JSON {"notes": {"<entry id>": "<rewritten note>"}} with an entry for every numeric id you were given.',
         ].join(" "),
       },
       { role: "user", content: JSON.stringify({ role: focus, entries: items }) },
@@ -88,10 +90,10 @@ export async function angleEntries(
   try {
     const parsed = JSON.parse(res.choices[0]?.message?.content ?? "{}") as { notes?: unknown };
     if (parsed.notes && typeof parsed.notes === "object") {
-      const known = new Set(items.map((i) => i.title));
+      const known = new Map(entries.map((entry, i) => [String(i), entryNoteKey(entry)]));
       for (const [k, v] of Object.entries(parsed.notes as Record<string, unknown>)) {
-        // a title we do not recognise is an entry it invented
-        if (typeof v === "string" && v.trim() && known.has(k)) out[k] = v.trim();
+        const key = known.get(k);
+        if (key && typeof v === "string" && v.trim()) out[key] = v.trim();
       }
     }
   } catch {

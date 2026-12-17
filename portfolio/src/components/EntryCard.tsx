@@ -17,6 +17,7 @@ import PdfThumb from "@/components/PdfThumb";
 import type { Attachment, Entry } from "@/data/about";
 import { DomainChips, TechChips } from "./ProjectChips";
 import { copyToHtml, detailsToHtml, hasDetails as entryHasDetails } from "@/lib/copyRender";
+import { entryNoteKey } from "@/lib/aboutSections";
 import { richToText } from "@/lib/richHtml";
 
 // A display copy can be missing (a GIF keeps its animation, so has none).
@@ -264,6 +265,7 @@ export default function EntryCard({
   className = "",
   noMark = false,
   showFiles = false,
+  companyTags = false,
   showAttachments = false,
   inlineFiles = false,
   summary,
@@ -273,10 +275,11 @@ export default function EntryCard({
   /**
    * Say how many files open with the card. Only the work entries do: they are
    * full-width bars with room for a line of their own, where the narrow
-   * education, research and certification cards would just be given a fifth
+   * education and certification cards would just be given a fifth
    * thing to stack.
    */
   showFiles?: boolean;
+  companyTags?: boolean;
   /**
    * Put the files on the card itself. Certifications do: the certificate is
    * the point of the entry, so showing it is worth the height. Work keeps its
@@ -297,8 +300,11 @@ export default function EntryCard({
   // read as one big hole. What is left is a count, so the card still says the
   // certificate is there.
   const hasDetails = entryHasDetails(entry.details) || files.length > 0;
+  const tagRow = companyTags ? "flex flex-wrap items-center gap-x-2 gap-y-1" : undefined;
+  const domains = <DomainChips domains={entry.domains} inline={companyTags} />;
+  const tech = entry.tech && <TechChips categories={entry.tech} inline={companyTags} />;
   const fills = useContext(FilledNotes);
-  const filledNote = summary ?? (inlineFiles ? entry.note : fills[richToText(entry.title)] ?? entry.note);
+  const filledNote = summary ?? (inlineFiles ? entry.note : fills[entryNoteKey(entry)] ?? entry.note);
   return (
     <m.div
       initial={{ opacity: 0, x: -16 }}
@@ -352,7 +358,7 @@ export default function EntryCard({
             Letting the title itself wrap around a float dropped its last word
             to the far left below the emoji, dangling under an indented line
             above it. Only what reads as a paragraph should flow that way. */}
-        <div className="flex gap-4">
+        <div className={companyTags ? "flex gap-4 max-md:[&>span]:h-14" : "flex gap-4"}>
           {!noMark && <EntryMark entry={entry} hidden={noMark} />}
           {/* room kept clear on the right for the corner icon */}
           <div className={`min-w-0 flex-1 ${hasDetails ? "pr-9" : ""}`}>
@@ -360,20 +366,26 @@ export default function EntryCard({
               className="rich-passage font-body text-sm italic text-ink-soft"
               dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
             />
-            <EvidenceHtml as="h3"
-              className="rich-passage font-body text-lg font-bold text-ink"
-              html={copyToHtml(entry.title)}
-            />
+            <div className={tagRow}>
+              <EvidenceHtml as="h3"
+                className="rich-passage font-body text-lg font-bold text-ink"
+                html={copyToHtml(entry.title)}
+              />
+              {companyTags && tech}
+            </div>
             {entry.subtitle && (
               <EvidenceHtml as="div"
                 className="rich-passage font-body text-base font-semibold text-ink/80"
                 html={copyToHtml(entry.subtitle)}
               />
             )}
-            <div
-              className="rich-passage font-body text-sm font-semibold text-ink-soft"
-              dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
-            />
+            <div className={companyTags ? `${tagRow} mt-1` : undefined}>
+              <div
+                className="rich-passage font-body text-sm font-semibold text-ink-soft"
+                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
+              />
+              {companyTags && domains}
+            </div>
           </div>
         </div>
         <div className={inlineFiles || summary ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
@@ -387,8 +399,7 @@ export default function EntryCard({
               className="rich-passage mt-2 font-body text-sm text-ink-soft"
               html={copyToHtml(filledNote)}
             />
-            <DomainChips domains={entry.domains} />
-            {entry.tech && <TechChips categories={entry.tech} />}
+            {!companyTags && <>{domains}{tech}</>}
             {showFiles && files.length > 0 && (
               <p className="mt-2.5 font-body text-[11px] font-semibold text-ink-soft/70">
                 📎 {files.length} {files.length === 1 ? "file" : "files"} inside

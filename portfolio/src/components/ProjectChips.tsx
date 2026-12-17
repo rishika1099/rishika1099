@@ -2,10 +2,10 @@ import type { Category, Domain } from "@/data/projects";
 import { categoryStyle, domainColor, domainEmoji } from "@/data/projects";
 import { EvidenceWords } from "./RecruiterEvidence";
 
-export function DomainChips({ domains }: { domains?: Domain[] }) {
+export function DomainChips({ domains, inline }: { domains?: Domain[]; inline?: boolean }) {
   if (!domains?.length) return null;
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
+    <div className={inline ? "contents" : "mt-2 flex flex-wrap gap-1.5"}>
       {domains.map((d) => (
         <span
           key={d}
@@ -20,9 +20,9 @@ export function DomainChips({ domains }: { domains?: Domain[] }) {
   );
 }
 
-export function TechChips({ categories }: { categories: Category[] }) {
+export function TechChips({ categories, inline }: { categories: Category[]; inline?: boolean }) {
   return (
-    <div className="mt-1.5 flex flex-wrap gap-1.5">
+    <div className={inline ? "contents" : "mt-1.5 flex flex-wrap gap-1.5"}>
       {categories.map((c) => (
         <span
           key={c}

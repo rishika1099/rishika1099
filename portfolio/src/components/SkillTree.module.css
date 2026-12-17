@@ -1,0 +1,103 @@
+.fields {
+  --line: 2px solid #9485aa;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  padding-top: 18px;
+}
+
+.branch {
+  position: relative;
+  min-width: 0;
+  padding-top: 18px;
+}
+
+.fields::before,
+.branch::before,
+.branch::after {
+  content: "";
+  position: absolute;
+}
+
+.fields::before {
+  left: 50%;
+  top: 0;
+  height: 18px;
+  border-left: var(--line);
+}
+
+.fields > .branch {
+  padding-inline: 10px;
+}
+
+.fields > .branch::before {
+  left: 36px;
+  top: 0;
+  height: 18px;
+  border-left: var(--line);
+}
+
+.fields > .branch::after {
+  inset: 0 0 auto;
+  border-top: var(--line);
+}
+
+.fields > .branch:first-child::after { left: 36px; }
+.fields > .branch:last-child::after { right: calc(100% - 36px); }
+
+.children {
+  padding-left: 20px;
+}
+
+.branch:has(> .children) > ul:not(.children) {
+  margin: 0 0 0 8px;
+  padding: 8px 0 0 10px;
+  border-left: var(--line);
+}
+
+.children > .branch::before {
+  left: -12px;
+  top: 0;
+  height: 100%;
+  border-left: var(--line);
+}
+
+.children > .branch:last-child::before { height: 34px; }
+.children > .branch::after {
+  left: -12px;
+  top: 32px;
+  width: 12px;
+  border-top: var(--line);
+}
+
+@media (max-width: 759px) {
+  .fields {
+    display: block;
+    padding: 0 0 0 20px;
+  }
+
+  .fields::before { display: none; }
+  .fields > .branch { padding-inline: 0; }
+  .fields > .branch::before { left: -12px; height: 100%; }
+  .fields > .branch:last-child::before { height: 34px; }
+  .fields > .branch:nth-child(n)::after { inset: 32px auto auto -12px; width: 12px; }
+}
+
+.viewToggle {
+  background: var(--paint-panel, rgb(255 255 255 / 42%));
+  border: 1px solid var(--paint-border, rgb(255 255 255 / 75%));
+  backdrop-filter: blur(8px);
+}
+
+.viewToggle button {
+  color: var(--paint-text, #514461);
+}
+
+.viewToggle button:hover {
+  background: var(--paint-hover, rgb(255 255 255 / 50%));
+}
+
+.viewToggle button[aria-pressed="true"] {
+  background: var(--paint-button, linear-gradient(135deg, #dfccf8, #ffcddd));
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}

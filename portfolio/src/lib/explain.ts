@@ -1,3 +1,4 @@
+import { entryNoteKey } from "@/lib/aboutSections";
 import { ai } from "@/lib/ai";
 import { richToText } from "@/lib/richHtml";
 import { getAllProjects, reposAreComplete } from "@/lib/github-projects";
@@ -346,7 +347,7 @@ export async function explainAbout(level: Level): Promise<Record<string, string>
   const key = `about-${level}`;
 
   const list: Fillable[] = entries.map((e) => ({
-    name: richToText(e.title),
+    name: entryNoteKey(e),
     blurb: richToText(e.note),
     material: {
       when: richToText(e.when),
