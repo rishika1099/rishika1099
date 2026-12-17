@@ -1,5 +1,6 @@
 "use client";
 
+import { categoryStyle, type Category } from "@/data/projects";
 import { ProjectIcon } from "./ProjectIcon";
 
 import { useEffect, useState } from "react";
@@ -29,22 +30,7 @@ interface GalaxyData {
   you?: You;
 }
 
-// soft pastel color per technical area (matches the Work filter areas)
-const AREA_COLOR: Record<string, string> = {
-  "Generative AI": "#c9b6f0",
-  "Agentic AI": "#a9c5f2",
-  NLP: "#f0c2e0",
-  "Causal Inference": "#9fe0cd",
-  "Statistical Modeling": "#f3d79a",
-  "Machine Learning": "#cdeac0",
-  "Predictive Analysis": "#f4c1ac",
-  "Deep Learning": "#bcccf5",
-  "Computer Vision": "#f6c2d2",
-  "High Performance Machine Learning": "#ffd49a",
-  Cybersecurity: "#d2d6de",
-  "Internet of Things": "#bfe0e8",
-};
-const colorFor = (area: string) => AREA_COLOR[area] ?? "#cdeac0";
+const colorFor = (area: string) => categoryStyle[area as Category]?.color ?? "#cdeac0";
 
 // fallbacks, used when the editable copy hasn't been threaded in (e.g. the
 // edit-mode preview); the live Work page passes the real copy map.

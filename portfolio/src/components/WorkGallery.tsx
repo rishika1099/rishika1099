@@ -1,7 +1,5 @@
 "use client";
 
-import { ProjectIcon } from "./ProjectIcon";
-
 import { clearSimilarParam } from "@/lib/workNavigation";
 import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "framer-motion";
@@ -9,6 +7,7 @@ import BloomStudyOpener from "./BloomStudyOpener";
 import { Carousel } from "@/components/Carousel";
 import ProjectCard, {
   CardActions,
+  ProjectHeading,
   CardBody,
   ScoreBadge,
   type SearchHit,
@@ -308,11 +307,10 @@ export default function WorkGallery({
                   whileHover={{ y: -5 }}
                   className="flex flex-col rounded-3xl p-5 soft-card"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <ProjectIcon project={p} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <ProjectHeading project={p} />
                     <ScoreBadge score={p.score} />
                   </div>
-                  <h3 className="mt-1.5 font-body text-base font-bold text-ink">{p.name}</h3>
                   <CardBody p={p} blurb={blurbFor(p)} />
                 </m.article>
               ))}
@@ -361,8 +359,7 @@ export default function WorkGallery({
                   whileHover={{ y: -5 }}
                   className="flex flex-col rounded-3xl p-5 soft-card"
                 >
-                  <ProjectIcon project={p} />
-                  <h3 className="mt-1.5 font-body text-base font-bold text-ink">{p.name}</h3>
+                  <ProjectHeading project={p} />
                   <CardBody p={p} blurb={blurbFor(p)} />
                   <CardActions name={p.name} onSimilar={() => findSimilar(p.name)}>
                     <BloomStudyOpener project={p} />
@@ -404,9 +401,7 @@ export default function WorkGallery({
           <h2 className="mt-10 font-body text-2xl font-bold text-ink">
             ⭐ featured blooms
           </h2>
-          {/* auto-rows-fr: every row as tall as the tallest, not just the two
-              cards sharing a row, so the whole shelf reads as one size */}
-          <div className="mt-5 grid auto-rows-fr gap-5 sm:grid-cols-2">
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
             {featured.map((p, i) => (
           <m.article
             key={p.name}
@@ -417,10 +412,7 @@ export default function WorkGallery({
             whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }}
             className="flex flex-col rounded-3xl p-6 soft-card"
           >
-            <span className="animate-float-med">
-              <ProjectIcon project={p} size={48} />
-            </span>
-            <h3 className="mt-2 font-body text-xl font-bold text-ink">{p.name}</h3>
+            <ProjectHeading project={p} featured />
             <CardBody p={p} blurb={blurbFor(p)} />
                 <CardActions name={p.name} onSimilar={() => findSimilar(p.name)}>
                   <BloomStudyOpener project={p} />

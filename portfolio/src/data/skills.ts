@@ -14,7 +14,7 @@ type Cluster = {
 
 // Hubs that are project tags take their colour and face from the same table the
 // chips on a project card use, so a "Computer Vision" pill and the Computer
-// Vision hub are the same colour everywhere on the site. Other skills carry their own tint.
+// Vision hub are the same colour everywhere on the site.
 const hub = (tag: Category, label: string, x: number, y: number, skills: string[]): Cluster => ({
   label,
   tag,
@@ -41,13 +41,13 @@ const defaults: Cluster[] = [
   hub("Internet of Things", "Internet of Things", 62, 50, ["Sensors", "Edge Devices", "Wokwi", "Real-time Alerts"]),
   hub("Cybersecurity", "Cybersecurity", 87, 50, ["Anomaly Detection", "Malware Analysis", "Cryptography"]),
 
-  { label: "Web Development", emoji: "🌐", color: "#bfe0e3", x: 13, y: 70, skills: ["React", "Next.js", "TypeScript", "Tailwind", "FastAPI"] },
-  { label: "Data & Cloud", emoji: "☁️", color: "#f8d4bd", x: 38, y: 70, skills: ["Python", "SQL", "Spark", "Databricks", "Docker", "AWS"] },
-  { label: "Reinforcement Learning", emoji: "🎮", color: "#c5ead6", x: 62, y: 70, skills: ["Offline RL", "Multi-Armed Bandits", "Thompson Sampling", "Curriculum Learning"] },
-  { label: "Responsible AI", emoji: "🛡️", color: "#f8caca", x: 87, y: 70, skills: ["Fairness Auditing", "Explainability", "LLM Evaluation", "Red Teaming"] },
-  { label: "Data Visualization", emoji: "📊", color: "#f9dfa9", x: 23, y: 90, skills: ["Tableau", "Streamlit", "R Shiny"] },
-  { label: "Databases", emoji: "🗄️", color: "#c5def9", x: 50, y: 90, skills: ["PostgreSQL", "MongoDB", "ChromaDB", "FAISS"] },
-  { label: "LLM Alignment", emoji: "🧭", color: "#e2caf5", x: 77, y: 90, skills: ["RLHF", "RLVR"] },
+  hub("Web Development", "Web Development", 13, 70, ["React", "Next.js", "TypeScript", "Tailwind", "FastAPI"]),
+  hub("Data & Cloud", "Data & Cloud", 38, 70, ["Python", "SQL", "Spark", "Databricks", "Docker", "AWS"]),
+  hub("Reinforcement Learning", "Reinforcement Learning", 62, 70, ["Offline RL", "Multi-Armed Bandits", "Thompson Sampling", "Curriculum Learning"]),
+  hub("Responsible AI", "Responsible AI", 87, 70, ["Fairness Auditing", "Explainability", "LLM Evaluation", "Red Teaming"]),
+  hub("Data Visualization", "Data Visualization", 23, 90, ["Tableau", "Streamlit", "R Shiny"]),
+  hub("Databases", "Databases", 50, 90, ["PostgreSQL", "MongoDB", "ChromaDB", "FAISS"]),
+  hub("LLM Alignment", "LLM Alignment", 77, 90, ["RLHF", "RLVR"]),
 ];
 
 const keyFor = (label: string) => "about.skills." + label.toLowerCase().replace(/[^a-z]+/g, "-");

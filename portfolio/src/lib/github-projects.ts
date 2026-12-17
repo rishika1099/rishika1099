@@ -121,6 +121,9 @@ const RULES: [Category, RegExp][] = [
   ["Agentic AI", /\b(agent|agentic|crew|autogen|multi-?agent|orchestrat)/i],
   ["High Performance Machine Learning", /\b(triton|cuda|gpu|quantiz|kv-?cache|hpc|kernel|inference-?opt|throughput)/i],
   ["Causal Inference", /\b(causal|counterfactual|treatment-?effect|mediation|confound)/i],
+  ["LLM Alignment", /\b(rlhf|rlvr|llm alignment|preference optimization)\b/i],
+  ["Reinforcement Learning", /\b(reinforcement learning|multi[- ]armed bandits?|thompson sampling|offline rl)\b/i],
+  ["Responsible AI", /\b(responsible ai|fairness audit\w*|explainability|llm evaluation|red teaming)\b/i],
   ["Generative AI", /\b(rag|llm|gpt|generative|diffusion model|stable.?diffusion|dall|gemini|claude|chatbot|prompt|retrieval-?augmented|text-?to-)/i],
   ["Computer Vision", /\b(vision|cnn|resnet|vgg|yolo|segmentation|object detection|ocr|x-?ray|ct scan)/i],
   ["NLP", /\b(nlp|sentiment|language model|bert|tokeniz|summari|translation|fake news)/i],
@@ -128,7 +131,11 @@ const RULES: [Category, RegExp][] = [
   // self-declared "machine learning" beats a stray "predict" in the prose
   ["Machine Learning", /\bmachine learning\b/i],
   ["Predictive Analysis", /\b(forecast|predict|churn|price|risk|demand|recommend)/i],
+  ["Data Visualization", /\b(data visuali[sz]ation|tableau|power bi|r shiny)\b/i],
   ["Deep Learning", /\b(deep|neural|dnn|lstm|transformer|gan|autoencoder)/i],
+  ["Databases", /\b(databases?|postgresql|mongodb|chromadb|mysql)\b/i],
+  ["Data & Cloud", /\b(cloud computing|data engineering|databricks|apache spark|aws|google cloud)\b/i],
+  ["Web Development", /\b(web development|web app|react(?:\.js)?|next\.js|fastapi|tailwind)\b/i],
 ];
 
 export function categorize(text: string): Category {

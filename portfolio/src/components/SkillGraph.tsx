@@ -96,7 +96,7 @@ function layoutNodes(clusters: Cluster[]) {
 
 const clamp = (v: number) => Math.min(1.8, Math.max(0.3, v));
 
-type Labels = Record<"tree" | "graph" | "root" | "systems" | "expand" | "collapse", string>;
+type Labels = Record<"tree" | "graph" | "root" | "analytics" | "ai" | "systems" | "expand" | "collapse", string>;
 type Disclosure = { open: Set<string>; toggle: (id: string) => void };
 
 export default function SkillGraph({ clusters, labels, children }: {
@@ -104,7 +104,7 @@ export default function SkillGraph({ clusters, labels, children }: {
   labels: Labels;
   children?: React.ReactNode;
 }) {
-  const { tree, graph, root, systems, expand, collapse } = labels;
+  const { tree, graph, expand, collapse } = labels;
   const [showTree, setShowTree] = useState(true);
   const [open, setOpen] = useState(() => new Set<string>());
   const allOpen = clusters.every(c => open.has(c.id));
@@ -161,7 +161,7 @@ export default function SkillGraph({ clusters, labels, children }: {
           </div>
         </div>
       </div>
-      {showTree ? <SkillTree disclosure={{ open, toggle }} clusters={clusters} root={root} systems={systems} /> : <Network clusters={clusters} />}
+      {showTree ? <SkillTree disclosure={{ open, toggle }} clusters={clusters} labels={labels} /> : <Network clusters={clusters} />}
     </>
   );
 }
@@ -206,7 +206,8 @@ function SkillBranch({ node, disclosure }: { node: Branch; disclosure: Disclosur
   );
 }
 
-function SkillTree({ clusters, root, systems, disclosure }: { disclosure: Disclosure; clusters: Cluster[]; root: string; systems: string }) {
+function SkillTree({ clusters, labels, disclosure }: { disclosure: Disclosure; clusters: Cluster[]; labels: Labels }) {
+  const { root, analytics, ai, systems } = labels;
   const drag = useRef<{ id: number; y: number; top: number } | null>(null);
   function branch(name: string, ...children: Branch[]): Branch {
     const cluster = clusters.find(c => c.id === name);
@@ -214,12 +215,23 @@ function SkillTree({ clusters, root, systems, disclosure }: { disclosure: Disclo
     return { ...cluster, children };
   }
   const fields: Branch[] = [
-    branch("Statistical Modeling", branch("Causal Inference"), branch("Predictive Analysis"), branch("Data Visualization"), branch("Responsible AI")),
-    branch("Machine Learning",
-      branch("Reinforcement Learning"),
-      branch("High Performance Machine Learning"),
-      branch("Deep Learning", branch("Computer Vision"), branch("NLP"),
-        branch("Generative AI", branch("Agentic AI"), branch("LLM Alignment")))),
+    {
+      id: "analytics", label: analytics, emoji: "📊", color: "#bfe6dc", skills: [],
+      children: [
+        branch("Statistical Modeling"), branch("Causal Inference"),
+        branch("Predictive Analysis"), branch("Data Visualization"),
+      ],
+    },
+    {
+      id: "ai", label: ai, emoji: "🧠", color: "#fbe0bf", skills: [],
+      children: [
+        branch("Machine Learning",
+          branch("Deep Learning"), branch("Reinforcement Learning"), branch("High Performance Machine Learning")),
+        branch("Computer Vision"), branch("NLP"),
+        branch("Generative AI", branch("LLM Alignment")),
+        branch("Agentic AI"), branch("Responsible AI"),
+      ],
+    },
     {
       id: "systems", label: systems, emoji: "💻", color: "#d9d5f6", skills: [],
       children: [branch("Web Development"), branch("Data & Cloud"), branch("Databases"), branch("Internet of Things"), branch("Cybersecurity")],

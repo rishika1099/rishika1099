@@ -26,7 +26,7 @@ export default function RecruiterEntries({
   showAttachments?: boolean;
 }) {
   return (
-    <div className={columns === 2 ? "mt-5 grid gap-4 sm:grid-cols-2" : "mt-5 space-y-4"}>
+    <div className={columns === 2 ? "mt-5 grid auto-rows-fr gap-4 sm:grid-cols-2" : "mt-5 space-y-4"}>
       {entries.map((e, i) => (
         <EntryCard
           key={`${e.title}-${i}`}

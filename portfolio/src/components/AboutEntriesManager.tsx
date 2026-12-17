@@ -9,13 +9,13 @@ import { useEffect, useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
 import InkEditor from "@/components/InkEditor";
-import PdfThumb from "@/components/PdfThumb";
+import AttachmentStripEditor from "@/components/AttachmentStripEditor";
 import TagPicker from "@/components/TagPicker";
 import DomainPicker from "@/components/DomainPicker";
 import { EditableText, adminApi } from "@/components/editing";
 import { copyToHtml, detailsToHtml } from "@/lib/copyRender";
 import { isResearchEntry, stampSection } from "@/lib/aboutSections";
-import type { Attachment, Entry } from "@/data/about";
+import { MAX_ENTRY_ATTACHMENTS, type Attachment, type Entry } from "@/data/about";
 import {
   categories as ALL_CATEGORIES,
 } from "@/data/projects";
@@ -186,51 +186,29 @@ function EntryEditor({
             </label>
           </FileDrop>
           <p className="pt-1 font-body text-[11px] text-ink-soft/60">files (a certificate picture, a diploma PDF):</p>
-          {attachments.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {attachments.map((a) => (
-                <span key={a.id} className="relative inline-flex">
-                  {a.kind === "image" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/api/attachment/${a.id}`} alt={a.name} className="h-20 w-20 rounded-lg object-cover ring-1 ring-white/70" />
-                  ) : (
-                    <a
-                      href={`/api/attachment/${a.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={a.name}
-                      className="block h-20 w-20 overflow-hidden rounded-lg bg-white ring-1 ring-white/70"
-                    >
-                      <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => onChange({ ...entry, attachments: attachments.filter((x) => x.id !== a.id) })}
-                    aria-label={`remove ${a.name}`}
-                    className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-rose/80 font-body text-[10px] font-bold text-ink shadow transition hover:bg-rose"
-                  >
-                    ✕
-                  </button>
-                </span>
-              ))}
-            </div>
+          <AttachmentStripEditor
+            attachments={attachments}
+            onChange={(next) => onChange({ ...entry, attachments: next })}
+          />
+          {attachments.length >= MAX_ENTRY_ATTACHMENTS ? (
+            <span className="font-body text-xs text-ink-soft">📎 {attachments.length}/{MAX_ENTRY_ATTACHMENTS}</span>
+          ) : (
+            <FileDrop>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
+                📎 attach a file
+                <input
+                  type="file"
+                  accept="image/*,.heic,.heif,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) addFile(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </FileDrop>
           )}
-          <FileDrop>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
-              📎 attach a file
-              <input
-                type="file"
-                accept="image/*,.heic,.heif,.pdf"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) addFile(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </FileDrop>
           {attMsg && <p className="font-body text-[11px] text-ink-soft/70">{attMsg}</p>}
         </div>
         <div className="flex shrink-0 flex-col gap-2">

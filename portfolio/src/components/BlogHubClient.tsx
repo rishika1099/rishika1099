@@ -54,7 +54,7 @@ export default function BlogHubClient({
           <p className="mt-2 font-body text-base text-ink-soft">
             {t("blog.featured.description")}
           </p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {[
               ["rag", "#ffd6e1"],
               ["embeddings", "#e5dafb"],
@@ -71,10 +71,10 @@ export default function BlogHubClient({
                 {t(`blog.featured.tag.${tag}`)}
               </span>
             ))}
+            <span className="ml-1 inline-block font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
+              {t("blog.featured.link")}
+            </span>
           </div>
-          <span className="mt-3 inline-block font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
-            {t("blog.featured.link")}
-          </span>
           </div>
         </Link>
       </m.div>

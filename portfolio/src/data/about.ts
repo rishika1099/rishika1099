@@ -1,5 +1,7 @@
 import type { Category, Domain } from "@/data/projects";
 
+export const MAX_ENTRY_ATTACHMENTS = 12;
+
 // a file pinned to an entry (a certificate image, a diploma PDF, etc.).
 // Bytes live in the "attachments" blob store; the URL is /api/attachment/<id>.
 export type Attachment = {

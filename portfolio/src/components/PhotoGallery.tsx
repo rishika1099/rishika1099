@@ -45,9 +45,9 @@ function Frame({
       viewport={{ once: true }}
       transition={{ delay: (i % 4) * 0.08 }}
       whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
-      className="photo-frame w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
+      className="photo-frame w-full min-w-0 break-words rounded-sm bg-white p-3 pb-10 shadow-lg"
     >
-      <button type="button" onClick={() => setOpen(true)} aria-label={t("photography.photo.open", { caption: caption || t("photography.photo.untitled") })} className="relative block h-48 w-full overflow-hidden rounded-sm focus-visible:outline-2 focus-visible:outline-ink">
+      <button type="button" onClick={() => setOpen(true)} aria-label={t("photography.photo.open", { caption: caption || t("photography.photo.untitled") })} className="relative block aspect-[23/24] w-full overflow-hidden rounded-sm focus-visible:outline-2 focus-visible:outline-ink">
         {/* Stored thumbnails bypass the runtime image optimizer. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -80,7 +80,7 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
 
   if (total === 0) {
     return (
-      <div className="mt-10 flex flex-wrap justify-center gap-6">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5">
         {placeholders.map((p, i) => (
           <m.figure
             key={i}
@@ -89,9 +89,9 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
             viewport={{ once: true }}
             transition={{ delay: (i % 4) * 0.08 }}
             whileHover={{ rotate: 0, scale: 1.04, y: -6 }}
-            className="photo-frame w-52 rounded-sm bg-white p-3 pb-10 shadow-lg"
+            className="photo-frame w-full min-w-0 break-words rounded-sm bg-white p-3 pb-10 shadow-lg"
           >
-            <div className="relative h-48 w-full overflow-hidden rounded-sm">
+            <div className="relative aspect-[23/24] w-full overflow-hidden rounded-sm">
               <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${p.gradient}`}>
                 <span className="text-3xl opacity-70">✦</span>
               </div>
@@ -108,7 +108,7 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
   // ungrouped (no clusters): one flat wall
   if (groups.length === 1 && !groups[0].label) {
     return (
-      <div className="mt-10 flex flex-wrap justify-center gap-6">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5">
         {groups[0].photos.map((p, i) => (
           <Frame key={p.src} src={p.src} caption={p.caption} i={i} frame={p.frame} />
         ))}
@@ -118,7 +118,7 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
 
   // grouped by cluster, each with its auto-label heading
   return (
-    <div className="mt-8 space-y-12">
+    <div className="mt-8 space-y-8">
       {groups.map((g, gi) => (
         <section key={g.label ?? gi}>
           {g.label && (
@@ -126,7 +126,7 @@ export default function PhotoGallery({ groups }: { groups: PhotoGroup[] }) {
               {g.label} <span className="font-body text-sm font-normal text-ink-soft">· {g.photos.length}</span>
             </h2>
           )}
-          <div className="mt-5 flex flex-wrap justify-center gap-6 sm:justify-start">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-5">
             {g.photos.map((p, i) => (
               <Frame key={p.src} src={p.src} caption={p.caption} i={i} frame={p.frame} />
             ))}

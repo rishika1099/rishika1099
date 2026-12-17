@@ -270,3 +270,17 @@ body {
   .resume-sheet .entry { break-inside: avoid; }
   @page { margin: 1.6cm; }
 }
+
+/* Keep Work links distinct from the shared neutral chip palette. */
+#content .vibe-meadow .page-rise .soft-card a.rounded-full[data-project-link] {
+  color: #263342;
+  text-shadow: none;
+}
+
+#content .vibe-meadow .page-rise .soft-card a.rounded-full[data-project-link="code"] {
+  background-color: var(--color-lavender);
+}
+
+#content .vibe-meadow .page-rise .soft-card a.rounded-full[data-project-link="demo"] {
+  background-color: color-mix(in srgb, var(--color-blush) 80%, white);
+}

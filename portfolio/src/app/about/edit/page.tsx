@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
 import PageShell from "@/components/PageShell";
-import PdfThumb from "@/components/PdfThumb";
+import AttachmentStripEditor from "@/components/AttachmentStripEditor";
 import { skillClusters, skillCopy } from "@/data/skills";
 import SkillGraph from "@/components/SkillGraph";
 import InkEditor from "@/components/InkEditor";
@@ -17,7 +17,7 @@ import { copyToHtml, detailsToHtml } from "@/lib/copyRender";
 import { isResearchEntry, stampSection } from "@/lib/aboutSections";
 import { AdminGate, EditableText, SaveBar, adminApi } from "@/components/editing";
 import { useFileSwap } from "@/components/FileSwap";
-import type { Attachment, Entry } from "@/data/about";
+import { MAX_ENTRY_ATTACHMENTS, type Attachment, type Entry } from "@/data/about";
 import TagPicker from "@/components/TagPicker";
 import { categories as ALL_CATEGORIES, domains as ALL_DOMAINS, domainColor, type Domain } from "@/data/projects";
 import { webImage } from "@/lib/webImage";
@@ -44,6 +44,8 @@ const ABOUT_COPY = [
   "about.heading.skills.sub",
   ...Object.keys(skillCopy),
   "about.skills.root",
+  "about.skills.analytics",
+  "about.skills.ai",
   "about.skills.systems",
   "about.skills.expand",
   "about.skills.collapse",
@@ -96,10 +98,6 @@ function EntryEditor({
       onChange({ ...entry, logo: meta });
       setAttMsg("");
     } else setAttMsg("logo upload failed (it needs to be an image)");
-  }
-
-  function removeFile(id: string) {
-    onChange({ ...entry, attachments: attachments.filter((a) => a.id !== id) });
   }
 
   return (
@@ -209,55 +207,29 @@ function EntryEditor({
             </label>
           </FileDrop>
           <p className="pt-1 font-body text-[11px] text-ink-soft/60">files (a certificate picture, a diploma PDF):</p>
-          {attachments.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {attachments.map((a) => (
-                <span key={a.id} className="relative inline-flex">
-                  {a.kind === "image" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={`/api/attachment/${a.id}`}
-                      alt={a.name}
-                      className="h-20 w-20 rounded-lg object-cover ring-1 ring-white/70"
-                    />
-                  ) : (
-                    <a
-                      href={`/api/attachment/${a.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={a.name}
-                      className="block h-20 w-20 overflow-hidden rounded-lg bg-white ring-1 ring-white/70"
-                    >
-                      <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeFile(a.id)}
-                    aria-label={`remove ${a.name}`}
-                    className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-rose/80 font-body text-[10px] font-bold text-ink shadow transition hover:bg-rose"
-                  >
-                    ✕
-                  </button>
-                </span>
-              ))}
-            </div>
+          <AttachmentStripEditor
+            attachments={attachments}
+            onChange={(next) => onChange({ ...entry, attachments: next })}
+          />
+          {attachments.length >= MAX_ENTRY_ATTACHMENTS ? (
+            <span className="font-body text-xs text-ink-soft">📎 {attachments.length}/{MAX_ENTRY_ATTACHMENTS}</span>
+          ) : (
+            <FileDrop>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
+                📎 attach a file
+                <input
+                  type="file"
+                  accept="image/*,.heic,.heif,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) addFile(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </FileDrop>
           )}
-          <FileDrop>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
-              📎 attach a file
-              <input
-                type="file"
-                accept="image/*,.heic,.heif,.pdf"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) addFile(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </FileDrop>
           {attMsg && <p className="font-body text-[11px] text-ink-soft/70">{attMsg}</p>}
         </div>
         <button
@@ -567,9 +539,12 @@ function Editor({ keyVal }: { keyVal: string }) {
         {cField("about.skills.graph", "font-body text-sm")}
       </div>
       {cField("about.skills.root", "font-body font-bold")}
+      {cField("about.skills.analytics", "font-body font-bold")}
+      {cField("about.skills.ai", "font-body font-bold")}
       {cField("about.skills.systems", "font-body font-bold")}
       <SkillGraph clusters={skillClusters(copy)} labels={{
         tree: copy["about.skills.tree"], graph: copy["about.skills.graph"],
+        analytics: copy["about.skills.analytics"], ai: copy["about.skills.ai"],
         root: copy["about.skills.root"], systems: copy["about.skills.systems"],
         expand: copy["about.skills.expand"], collapse: copy["about.skills.collapse"],
       }} />

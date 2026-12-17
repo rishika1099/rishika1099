@@ -74,8 +74,12 @@ export default function ContactForm({ copy }: { copy?: Record<string, string> })
         </label>
       </p>
 
-      <h2 className="font-body text-xl font-bold text-ink">{t("contact.form.title")}</h2>
-      <p className="mt-1.5 self-start rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">{t("contact.form.private")}</p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <h2 className="font-body text-xl font-bold text-ink">{t("contact.form.title")}</h2>
+        <p className="rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">
+          {t("contact.form.private")}
+        </p>
+      </div>
       <p className="mt-2 font-body text-sm text-ink-soft">{text("contact.form.hint")}</p>
 
       <div className="mt-auto grid grid-cols-2 gap-3 pt-4">

@@ -87,10 +87,12 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
     <div className={layout.forms}>
       {contactForm}
       <section className="text-left">
-      <h2 className="font-body text-xl font-bold text-ink">{t("contact.guestbook.title")}</h2>
-      <p className="mt-1.5 self-start inline-flex items-center gap-1.5 rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">
-        {t("contact.guestbook.public")}
-      </p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <h2 className="font-body text-xl font-bold text-ink">{t("contact.guestbook.title")}</h2>
+        <p className="rounded-full bg-lavender/40 px-3 py-1 font-body text-xs font-semibold text-ink">
+          {t("contact.guestbook.public")}
+        </p>
+      </div>
       <p className="mt-2 font-body text-sm text-ink-soft">{t("contact.guestbook.hint")}</p>
 
       <form onSubmit={submit} className="mt-auto grid gap-3 pt-4">

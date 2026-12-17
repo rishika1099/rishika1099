@@ -34,7 +34,7 @@ function Editor({ keyVal }: { keyVal: string }) {
       {titleBox("now.title")}
       <div className="mt-3 max-w-2xl">{box("now.intro", "font-body text-lg text-ink-soft")}</div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2">
         {SECTIONS.map((s) => (
           <section key={s.id} className="rounded-3xl p-6 soft-card">
             <div className="flex items-center gap-2">

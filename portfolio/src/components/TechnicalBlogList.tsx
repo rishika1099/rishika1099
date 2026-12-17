@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { domainColor, type Domain } from "@/data/projects";
+import { DomainChips, TechChips } from "./ProjectChips";
+import { categoryStyle, type Category } from "@/data/projects";
 import type { Doc } from "@/lib/content";
 
 // one friendly date style for every post (local + Substack)
@@ -45,13 +46,12 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                 key={t}
                 type="button"
                 onClick={() => setActive(t)}
-                className={`rounded-full px-4 py-1.5 font-body text-sm font-semibold transition ${
-                  active === t
-                    ? "bg-ink text-cream"
-                    : "bg-white/70 text-ink-soft hover:bg-white"
-                }`}
+                aria-pressed={active === t}
+                data-pastel-label
+                style={{ backgroundColor: categoryStyle[t as Category]?.color }}
+                className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
               >
-                {t}
+                {categoryStyle[t as Category]?.emoji} {t}
               </button>
             ))}
           </div>
@@ -83,33 +83,13 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                 </p>
                 <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
                 <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
-                {Boolean(p.domains?.length || p.tech?.length) && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {p.domains?.map((d) => (
-                      <span
-                        key={d}
-                        data-pastel-label
-                        style={{ backgroundColor: domainColor[d as Domain] }}
-                        className="rounded-full px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink"
-                      >
-                        {d}
-                      </span>
-                    ))}
-                    {p.tech
-                      ?.filter((t) => !p.domains?.some((d) => d === t))
-                      .map((t) => (
-                        <span
-                          key={t}
-                          data-pastel-label className="rounded-full bg-mint/70 px-2.5 py-0.5 font-body text-[11px] font-semibold text-ink-soft"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                  </div>
-                )}
-                <span className="mt-3 inline-block font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
-                  {p.external ? "read on Substack ↗" : "read on →"}
-                </span>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <DomainChips domains={p.domains} inline />
+                  <TechChips categories={[...new Set(p.tech)].filter(t => !p.domains?.some(d => d === t))} inline />
+                  <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
+                    {p.external ? "read on Substack ↗" : "read on →"}
+                  </span>
+                </div>
               </>
             );
             return (

@@ -19,6 +19,9 @@ export function studyCopy(slug: string, fields: CopyMap): CopyMap {
 }
 
 export const featureCopyDefaults: Record<string, CopyBlock> = {
+  "now.full": { page: "now", label: "full card link", text: "read the full update" },
+  "now.working.preview": { page: "now", label: "working on (default preview)", text: "<ul><li><b>Teaching NLP at Columbia:</b> office hours and grading for COMS 4705.</li><li><b>Ocean carbon:</b> using Data Shapley to find where new measurements would help most.</li><li><b>AI4VS Lab:</b> simulating eye tracking and studying retinal scans for hypertensive disorders of pregnancy.</li></ul>" },
+  "now.tinkering.preview": { page: "now", label: "tinkering (default preview)", text: "<ul><li><b>Building a Video LLM</b> to identify key moments in surgical procedures and turn them into structured clinical data.</li><li><b>Playing with this site:</b> I built a recruiter page that rearranges my résumé for the role you pick and emails it to you.</li></ul>" },
   "about.volunteer.egsc": { page: "about", label: "Department Representative summary", text: "My classmates elected me to represent Data Science on Columbia Engineering’s graduate council. I bring their concerns and ideas to the council and school leaders." },
   "about.volunteer.dsi": { page: "about", label: "Student Council Voting Member summary", text: "I vote on the DSI Student Council and help plan social and career events. I also share internship openings, research opportunities and career resources with students." },
   "about.volunteer.pride": { page: "about", label: "LGBTQIA+ Volunteer summary", text: "I helped organize workshops and discussions for LGBTQ+ colleagues at Shell. I also advocated for policies that reflected the experiences of employees across the company." },
@@ -1048,7 +1051,9 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "about.heading.skills": { page: "about", label: "skills heading", text: "things I tinker with 🛠️" },
   ...skillCopy,
   "about.skills.root": { page: "about", label: "skills tree root", text: "Data Science & Engineering" },
-  "about.skills.systems": { page: "about", label: "systems branch", text: "Software & systems" },
+  "about.skills.analytics": { page: "about", label: "analytics branch", text: "Statistics & Analytics" },
+  "about.skills.ai": { page: "about", label: "AI branch", text: "AI & Machine Learning" },
+  "about.skills.systems": { page: "about", label: "systems branch", text: "Software & Systems" },
   "about.skills.expand": { page: "about", label: "expand skills button", text: "Expand all" },
   "about.skills.collapse": { page: "about", label: "collapse skills button", text: "Collapse all" },
   "about.skills.tree": { page: "about", label: "skills tree button", text: "Tree" },
@@ -1159,12 +1164,12 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "recruiter.email.link": {
     page: "recruiter",
     label: "email form: the link beside the download links",
-    text: "✉ send to inbox",
+    text: "📧 send to inbox",
   },
   "recruiter.email.placeholder": {
     page: "recruiter",
     label: "email form: address box placeholder",
-    text: "✉ your email",
+    text: "📧 your email",
   },
   "recruiter.email.send": {
     page: "recruiter",

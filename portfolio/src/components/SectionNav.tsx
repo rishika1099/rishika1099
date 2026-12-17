@@ -56,7 +56,7 @@ export default function SectionNav({ sections }: { sections: NavSection[] }) {
   return (
     <nav
       aria-label="jump to a section"
-      className="sticky top-20 z-30 -mx-4 mt-8 px-4 sm:mx-0 sm:px-0"
+      className="sticky top-20 z-30 -mx-4 mt-5 px-4 sm:mx-0 sm:px-0"
     >
       <ul ref={bar} className="mx-auto flex w-fit max-w-full gap-2 overflow-x-auto rounded-full p-1.5 soft-card [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {sections.map((s, i) => {

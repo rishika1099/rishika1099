@@ -7,7 +7,7 @@ import {
   saveAboutEntries,
 } from "@/lib/aboutData";
 import { richToText, sanitizeRichHtml } from "@/lib/richHtml";
-import type { Entry } from "@/data/about";
+import { MAX_ENTRY_ATTACHMENTS, type Entry } from "@/data/about";
 
 export const runtime = "nodejs";
 
@@ -58,7 +58,7 @@ function cleanEntry(e: unknown): Entry | null {
     const atts = o.attachments
       .map((a) => a as Record<string, unknown>)
       .filter((a) => a && /^[a-z0-9]+$/i.test(str(a.id)) && (a.kind === "image" || a.kind === "pdf"))
-      .slice(0, 12)
+      .slice(0, MAX_ENTRY_ATTACHMENTS)
       .map((a) => ({ id: str(a.id), name: str(a.name).slice(0, 120) || "file", kind: a.kind as "image" | "pdf" }));
     if (atts.length) entry.attachments = atts;
   }

@@ -16,8 +16,8 @@ export default async function TechnicalIndex() {
   const posts = await getTechnicalPosts();
   return (
     <PageShell vibe="azure">
-      <PageTitle className="text-ink"><RichText html={copyToHtml(copy["blog.technical.title"])} /></PageTitle>
-      <div className="mt-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <PageTitle className="text-ink"><RichText html={copyToHtml(copy["blog.technical.title"])} /></PageTitle>
         <Link href="/blog" className="font-body text-sm text-ink-soft hover:text-ink">
           ← back to the writing room
         </Link>

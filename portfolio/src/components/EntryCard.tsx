@@ -81,47 +81,68 @@ function Lightbox({ attachment, onClose }: { attachment: Attachment; onClose: ()
   );
 }
 
-function Attachments({ entry }: { entry: Entry }) {
+function Attachments({ entry, onMore }: { entry: Entry; onMore?: () => void }) {
   const [open, setOpen] = useState<Attachment | null>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const [limit, setLimit] = useState(1);
+  const preview = Boolean(onMore);
+  const count = entry.attachments?.length ?? 0;
+  useEffect(() => {
+    const el = row.current;
+    if (!preview || !el || !count) return;
+    const observer = new ResizeObserver(([box]) => {
+      const gap = parseFloat(getComputedStyle(el).columnGap);
+      const width = el.firstElementChild?.clientWidth;
+      if (width) setLimit(Math.max(1, Math.floor((box.contentRect.width + gap) / (width + gap))));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [preview, count]);
   if (!entry.attachments?.length) return null;
+  const visible = preview ? entry.attachments.slice(0, limit) : entry.attachments;
+  const hidden = count - visible.length;
   return (
     <>
-      {/* Tiles, not name-carrying pills: a pill wide enough for "19BDS0163
-          Rishikas VIT Transcript" cannot share a row, so three files became
-          three stacked bars. A tile shows the document and several fit across.
-          No left indent either, which puts them in the empty column under the
-          mark rather than leaving it blank. */}
-      <div className="mt-3 flex flex-wrap gap-2.5">
-        {entry.attachments.map((a) => (
-          <button
-            key={a.id}
-            type="button"
-            onClick={() => setOpen(a)}
-            title={a.name}
-            aria-label={`open ${a.name}`}
-            className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-white/70 transition hover:scale-105 hover:shadow"
-          >
-            {a.kind === "image" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`/api/attachment/${a.id}?s=480`}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-                onError={(e) => {
-                  // no display copy (a GIF keeps its animation): use the original
-                  if (!retryOriginal(e.currentTarget)) e.currentTarget.style.visibility = "hidden";
-                }}
-              />
-            ) : (
-              <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
-            )}
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink/90 px-1.5 py-0.5 text-left font-body text-[9px] font-semibold text-cream">
-              {a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim()}
-            </span>
-          </button>
-        ))}
+      <div ref={row} className="mt-3 flex flex-wrap gap-2.5">
+        {visible.map((a, index) => {
+          const more = hidden > 0 && index === visible.length - 1;
+          return (
+            <button
+              key={a.id}
+              type="button"
+              onClick={() => more ? onMore?.() : setOpen(a)}
+              title={more ? `+${hidden}` : a.name}
+              aria-label={more ? `Open all ${count} attachments` : `open ${a.name}`}
+              className="relative block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-white/70 transition hover:scale-105 hover:shadow"
+            >
+              {a.kind === "image" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/api/attachment/${a.id}?s=480`}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    // no display copy (a GIF keeps its animation): use the original
+                    if (!retryOriginal(e.currentTarget)) e.currentTarget.style.visibility = "hidden";
+                  }}
+                />
+              ) : (
+                <PdfThumb id={a.id} className="h-full w-full object-contain object-top" />
+              )}
+              {more ? (
+                <span className="absolute inset-0 grid place-items-center bg-black/60 text-xl font-bold" style={{ color: "white" }}>
+                  +{hidden}
+                </span>
+              ) : (
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink/90 px-1.5 py-0.5 text-left font-body text-[9px] font-semibold text-cream">
+                  {a.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").trim()}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
       {open && <Lightbox attachment={open} onClose={() => setOpen(null)} />}
     </>
@@ -391,7 +412,7 @@ export default function EntryCard({
         <div className={inlineFiles || summary ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
           {inlineFiles && files.length > 0 && (
             <div className="pointer-events-auto w-[4.5rem] shrink-0">
-              <Attachments entry={entry} />
+              <Attachments entry={entry} onMore={() => setOpen(true)} />
             </div>
           )}
           <div className="min-w-0">
@@ -416,7 +437,7 @@ export default function EntryCard({
         // reads as spacing, below it reads as the card having run out. The
         // project cards pin their buttons the same way.
         <div className="relative z-10 mt-auto">
-          <Attachments entry={entry} />
+          <Attachments entry={entry} onMore={() => setOpen(true)} />
         </div>
       )}
 

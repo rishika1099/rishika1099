@@ -47,6 +47,8 @@ export default async function About() {
         skills: <RichText html={copyToHtml(copy["about.heading.skills"])} />,
         clusters: skillClusters(copy),
         root: richToText(copy["about.skills.root"], 80),
+        analytics: richToText(copy["about.skills.analytics"], 80),
+        ai: richToText(copy["about.skills.ai"], 80),
         systems: richToText(copy["about.skills.systems"], 80),
         expand: richToText(copy["about.skills.expand"], 60),
         collapse: richToText(copy["about.skills.collapse"], 60),

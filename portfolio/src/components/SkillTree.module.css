@@ -1,15 +1,16 @@
 .fields {
+  --gap: 9px;
   --line: 2px solid #9485aa;
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1.35fr 1fr;
-  padding-top: 18px;
+  padding-top: var(--gap);
 }
 
 .branch {
   position: relative;
   min-width: 0;
-  padding-top: 18px;
+  padding-top: var(--gap);
 }
 
 .fields::before,
@@ -22,7 +23,7 @@
 .fields::before {
   left: 50%;
   top: 0;
-  height: 18px;
+  height: var(--gap);
   border-left: var(--line);
 }
 
@@ -33,7 +34,7 @@
 .fields > .branch::before {
   left: 36px;
   top: 0;
-  height: 18px;
+  height: var(--gap);
   border-left: var(--line);
 }
 
@@ -62,16 +63,17 @@
   border-left: var(--line);
 }
 
-.children > .branch:last-child::before { height: 34px; }
+.children > .branch:last-child::before { height: calc(var(--gap) + 16px); }
 .children > .branch::after {
   left: -12px;
-  top: 32px;
+  top: calc(var(--gap) + 14px);
   width: 12px;
   border-top: var(--line);
 }
 
 @media (max-width: 759px) {
   .fields {
+    --gap: 16px;
     display: block;
     padding: 0 0 0 20px;
   }
@@ -79,8 +81,8 @@
   .fields::before { display: none; }
   .fields > .branch { padding-inline: 0; }
   .fields > .branch::before { left: -12px; height: 100%; }
-  .fields > .branch:last-child::before { height: 34px; }
-  .fields > .branch:nth-child(n)::after { inset: 32px auto auto -12px; width: 12px; }
+  .fields > .branch:last-child::before { height: calc(var(--gap) + 16px); }
+  .fields > .branch:nth-child(n)::after { inset: calc(var(--gap) + 14px) auto auto -12px; width: 12px; }
 }
 
 .viewToggle {
@@ -98,6 +100,5 @@
 }
 
 .viewToggle button[aria-pressed="true"] {
-  background: var(--paint-button, linear-gradient(135deg, #dfccf8, #ffcddd));
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  background: var(--paint-button, #edcff0);
 }

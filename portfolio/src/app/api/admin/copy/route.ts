@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { fitNowCards } from "@/lib/nowCards";
+import { after, NextResponse } from "next/server";
 import { adminConfigured, isAdmin } from "@/lib/adminAuth";
 import { copyDefaults } from "@/data/copy";
 import {
@@ -68,6 +69,15 @@ export async function POST(request: Request) {
       if (typeof v === "string" && k in copyDefaults) texts[k] = sanitizeRichHtml(v).slice(0, 8000);
     }
     await saveCopy(texts);
+    if (Object.keys(body.texts).some(key => key.startsWith("now."))) {
+      after(async () => {
+        try {
+          await fitNowCards(texts);
+        } catch {
+          console.warn("Now card summaries unavailable, keeping the original text");
+        }
+      });
+    }
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "bad-request" }, { status: 400 });

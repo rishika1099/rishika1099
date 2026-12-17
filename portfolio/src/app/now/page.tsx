@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
+import { copyDefaults } from "@/data/copy";
+import { nowSummaries } from "@/lib/nowCards";
 import { getCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
 import { richToText } from "@/lib/richHtml";
@@ -23,6 +25,7 @@ const NOW_SECTIONS: { id: string; emoji: string; title: string }[] = [
 
 export default async function NowPage() {
   const copy = await getCopy();
+  const summaries = await nowSummaries(copy);
   const tools = richToText(copy["now.tools"], 400)
     .split(",")
     .map((t) => t.trim())
@@ -37,19 +40,31 @@ export default async function NowPage() {
         dangerouslySetInnerHTML={{ __html: copyToHtml(copy["now.intro"]) }}
       />
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {NOW_SECTIONS.map((s) => (
-          <section key={s.id} className="rounded-3xl p-6 soft-card">
-            <h2 className="font-body text-lg font-bold text-ink">
-              <span className="mr-2">{s.emoji}</span>
-              <RichText html={copyToHtml(copy[s.id.replace("now.", "now.head.")])} />
-            </h2>
-            <div
-              className="rich-passage mt-3 font-body text-sm text-ink-soft"
-              dangerouslySetInnerHTML={{ __html: copyToHtml(copy[s.id]) }}
-            />
-          </section>
-        ))}
+      <div className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2">
+        {NOW_SECTIONS.map((s) => {
+          const preview = copy[s.id] === copyDefaults[s.id].text && copy[s.id + ".preview"];
+          const original = <div dangerouslySetInnerHTML={{ __html: copyToHtml(copy[s.id]) }} />;
+          return (
+            <section key={s.id} className="rounded-3xl p-6 soft-card">
+              <h2 className="font-body text-lg font-bold text-ink">
+                <span className="mr-2">{s.emoji}</span>
+                <RichText html={copyToHtml(copy[s.id.replace("now.", "now.head.")])} />
+              </h2>
+              <div className="rich-passage mt-3 font-body text-sm text-ink-soft">
+                {preview || summaries[s.id] ? (
+                  <>
+                    {preview ? <div dangerouslySetInnerHTML={{ __html: copyToHtml(preview) }} /> :
+                      <ul>{summaries[s.id].map((line, i) => <li key={i}>{line}</li>)}</ul>}
+                    <details className="mt-2">
+                      <summary className="cursor-pointer font-semibold">{richToText(copy["now.full"])}</summary>
+                      {original}
+                    </details>
+                  </>
+                ) : original}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       <h2 className="mt-10 font-body text-lg font-bold text-ink">

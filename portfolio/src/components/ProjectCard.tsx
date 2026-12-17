@@ -36,6 +36,7 @@ export function Links({ p }: { p: Pick<Project, "repo" | "demo" | "results" | "a
   return (
     <div className="mt-auto flex flex-wrap gap-2 pt-3">
       <a
+        data-project-link="code"
         href={p.repo}
         target="_blank"
         rel="noreferrer"
@@ -45,6 +46,7 @@ export function Links({ p }: { p: Pick<Project, "repo" | "demo" | "results" | "a
       </a>
       {p.demo && (
         <a
+          data-project-link="demo"
           href={p.demo}
           target="_blank"
           rel="noreferrer"
@@ -98,8 +100,10 @@ export function CardBody({
 }) {
   return (
     <>
-      <DomainChips domains={p.domains} />
-      <TechChips categories={p.categories} />
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <DomainChips domains={p.domains} inline />
+        <TechChips categories={p.categories} inline />
+      </div>
       <Blurb text={blurb} />
       <Links p={p} />
     </>
@@ -178,6 +182,19 @@ export function CardActions({ name, onSimilar, children }: { name: string; onSim
   );
 }
 
+export function ProjectHeading({ project, featured = false }: { project: Pick<Project, "repo" | "emoji" | "name">; featured?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <span className={featured ? "shrink-0 animate-float-med" : "shrink-0"}>
+        <ProjectIcon project={project} size={featured ? 48 : 40} />
+      </span>
+      <h3 className={`min-w-0 wrap-anywhere font-body font-bold text-ink ${featured ? "text-xl" : "text-base"}`}>
+        <EvidenceWords>{project.name}</EvidenceWords>
+      </h3>
+    </div>
+  );
+}
+
 /** One project card. Shared by the carousel and the grid so they can't drift. */
 export default function ProjectCard({
   p,
@@ -204,8 +221,7 @@ export default function ProjectCard({
       whileHover={{ y: -5 }}
       className={`flex flex-col rounded-3xl p-5 soft-card ${className}`}
     >
-      <ProjectIcon project={p} />
-      <h3 className="mt-1.5 font-body text-base font-bold text-ink"><EvidenceWords>{p.name}</EvidenceWords></h3>
+      <ProjectHeading project={p} />
       <CardBody p={p} blurb={blurb} />
       <CardActions name={p.name} onSimilar={onSimilar}>{children ?? <BloomStudyOpener project={p} />}</CardActions>
     </m.article>

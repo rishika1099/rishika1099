@@ -79,6 +79,13 @@ const CATEGORY_PROTOS: Record<Category, string[]> = {
     "embedded devices, Arduino, Raspberry Pi",
     "edge devices, wearables, smart home",
   ],
+  "Web Development": ["Web Development", "React, Next.js, TypeScript, Tailwind, FastAPI"],
+  "Data & Cloud": ["Data & Cloud", "Python, SQL, Spark, Databricks, Docker, AWS"],
+  "Reinforcement Learning": ["Reinforcement Learning", "Offline RL, Multi-Armed Bandits, Thompson Sampling, Curriculum Learning"],
+  "Responsible AI": ["Responsible AI", "Fairness Auditing, Explainability, LLM Evaluation, Red Teaming"],
+  "Data Visualization": ["Data Visualization", "Tableau, Streamlit, R Shiny"],
+  "Databases": ["Databases", "PostgreSQL, MongoDB, ChromaDB, FAISS"],
+  "LLM Alignment": ["LLM Alignment", "RLHF, RLVR"],
 };
 
 const DOMAIN_PROTOS: Record<Domain, string[]> = {

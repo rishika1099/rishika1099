@@ -10,7 +10,14 @@ export type Category =
   | "Computer Vision"
   | "High Performance Machine Learning"
   | "Cybersecurity"
-  | "Internet of Things";
+  | "Internet of Things"
+  | "Web Development"
+  | "Data & Cloud"
+  | "Reinforcement Learning"
+  | "Responsible AI"
+  | "Data Visualization"
+  | "Databases"
+  | "LLM Alignment";
 
 export type Domain = string;
 
@@ -460,6 +467,13 @@ export const categories: Category[] = [
   "High Performance Machine Learning",
   "Cybersecurity",
   "Internet of Things",
+  "Web Development",
+  "Data & Cloud",
+  "Reinforcement Learning",
+  "Responsible AI",
+  "Data Visualization",
+  "Databases",
+  "LLM Alignment",
 ];
 
 export const domains: Domain[] = [
@@ -494,6 +508,13 @@ export const categoryStyle: Record<Category, { emoji: string; color: string }> =
   "Computer Vision": { emoji: "👁️", color: "#cfdcf7" },
   "High Performance Machine Learning": { emoji: "⚡", color: "#e2d6f2" },
   Cybersecurity: { emoji: "🔐", color: "#d4d7dd" },
+  "Web Development": { emoji: "🌐", color: "#bfe0e3" },
+  "Data & Cloud": { emoji: "☁️", color: "#f8d4bd" },
+  "Reinforcement Learning": { emoji: "🎮", color: "#c5ead6" },
+  "Responsible AI": { emoji: "🛡️", color: "#f8caca" },
+  "Data Visualization": { emoji: "📊", color: "#f9dfa9" },
+  "Databases": { emoji: "🗄️", color: "#c5def9" },
+  "LLM Alignment": { emoji: "🧭", color: "#e2caf5" },
   "Internet of Things": { emoji: "📡", color: "#c7e6e8" },
 };
 
