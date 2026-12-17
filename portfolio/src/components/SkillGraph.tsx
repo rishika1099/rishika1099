@@ -12,7 +12,7 @@ const clusterLinks: [number, number][] = [
   [0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [6, 7], [2, 5],
   [5, 8], [6, 3], [6, 9], [9, 7], [8, 10], [10, 11], [11, 13],
   [6, 13], [13, 8], [0, 13], [3, 7], [12, 13], [0, 12], [12, 8],
-  [1, 6], [9, 13], [6, 14], [14, 18], [15, 18], [0, 18], [6, 15], [13, 16], [13, 17], [12, 17],
+  [1, 6], [9, 13], [6, 14], [14, 18], [15, 18], [0, 18], [6, 15], [13, 16], [13, 17], [12, 17], [14, 19], [10, 19],
 ];
 
 // Hand-tuned angles cannot keep every label clear of other labels and hubs,
@@ -234,7 +234,7 @@ function SkillTree({ clusters, labels, disclosure }: { disclosure: Disclosure; c
     },
     {
       id: "systems", label: systems, emoji: "💻", color: "#d9d5f6", skills: [],
-      children: [branch("Web Development"), branch("Data & Cloud"), branch("Databases"), branch("Internet of Things"), branch("Cybersecurity")],
+      children: [branch("Web Development"), branch("Data & Cloud"), branch("Databases"), branch("Internet of Things"), branch("Robotics"), branch("Cybersecurity")],
     },
   ];
   return (

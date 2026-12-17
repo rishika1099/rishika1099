@@ -18,12 +18,19 @@ import { readStore, srcHash } from "@/lib/genCache";
 /** what a fitted copy remembers about the description it was written from */
 export const blurbStamp = (blurb: string) => srcHash(richToText(blurb));
 
+// Older rewrites sometimes copied a sample opening from the prompt verbatim.
+// Check persisted copies too, so a bad opening never flashes on first render.
+export function copiedExample(text: string, source: string) {
+  return [/medical[ -]record companion/i, /benchmarked KIVI/i, /intruder[ -]detection system/i]
+    .some(pattern => pattern.test(text) && !pattern.test(source));
+}
+
 export async function withFittedBlurbs<T extends { name: string; blurb: string }>(list: T[]): Promise<T[]> {
   const fitted = await readStore("default").catch(() => ({}) as Awaited<ReturnType<typeof readStore>>);
   return list.map((p) => {
     const f = fitted[p.name];
     // entries written before the stamp existed have none, and are taken as is
-    if (!f?.text || (f.from && f.from !== blurbStamp(p.blurb))) return p;
+    if (!f?.text || copiedExample(f.text, p.blurb) || (f.from && f.from !== blurbStamp(p.blurb))) return p;
     return { ...p, blurb: f.text };
   });
 }

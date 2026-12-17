@@ -85,6 +85,7 @@ const CATEGORY_PROTOS: Record<Category, string[]> = {
   "Responsible AI": ["Responsible AI", "Fairness Auditing, Explainability, LLM Evaluation, Red Teaming"],
   "Data Visualization": ["Data Visualization", "Tableau, Streamlit, R Shiny"],
   "Databases": ["Databases", "PostgreSQL, MongoDB, ChromaDB, FAISS"],
+  Robotics: ["robot control, manipulation and grasp planning", "robot simulation, calibration and teleoperation"],
   "LLM Alignment": ["LLM Alignment", "RLHF, RLVR"],
 };
 

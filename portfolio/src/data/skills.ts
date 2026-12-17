@@ -45,9 +45,10 @@ const defaults: Cluster[] = [
   hub("Data & Cloud", "Data & Cloud", 38, 70, ["Python", "SQL", "Spark", "Databricks", "Docker", "AWS"]),
   hub("Reinforcement Learning", "Reinforcement Learning", 62, 70, ["Offline RL", "Multi-Armed Bandits", "Thompson Sampling", "Curriculum Learning"]),
   hub("Responsible AI", "Responsible AI", 87, 70, ["Fairness Auditing", "Explainability", "LLM Evaluation", "Red Teaming"]),
-  hub("Data Visualization", "Data Visualization", 23, 90, ["Tableau", "Streamlit", "R Shiny"]),
-  hub("Databases", "Databases", 50, 90, ["PostgreSQL", "MongoDB", "ChromaDB", "FAISS"]),
-  hub("LLM Alignment", "LLM Alignment", 77, 90, ["RLHF", "RLVR"]),
+  hub("Data Visualization", "Data Visualization", 13, 90, ["Tableau", "Streamlit", "R Shiny"]),
+  hub("Databases", "Databases", 38, 90, ["PostgreSQL", "MongoDB", "ChromaDB", "FAISS"]),
+  hub("LLM Alignment", "LLM Alignment", 62, 90, ["RLHF", "RLVR"]),
+  hub("Robotics", "Robotics", 87, 90, ["MuJoCo", "Hand-Eye Calibration", "Sim-to-Real", "Robot Control"]),
 ];
 
 const keyFor = (label: string) => "about.skills." + label.toLowerCase().replace(/[^a-z]+/g, "-");

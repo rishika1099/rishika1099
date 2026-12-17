@@ -1,4 +1,5 @@
 import { entryNoteKey } from "@/lib/aboutSections";
+import { copiedExample } from "./fittedBlurbs";
 import { ai } from "@/lib/ai";
 import { richToText } from "@/lib/richHtml";
 import { getAllProjects, reposAreComplete } from "@/lib/github-projects";
@@ -11,7 +12,7 @@ export type Level = "default" | "eli5" | "expert";
 
 const AUDIENCE: Record<Level, string> = {
   default:
-    "the same reader the original was written for. Keep the author's voice, framing and vocabulary exactly; you are not rewriting it, you are continuing it with detail it already implies. Keep the original's grammatical shape: these open with a noun phrase naming the thing (\"An intruder-detection system fusing...\") or a past-tense verb (\"Benchmarked KIVI quantization...\"), never with \"X is a...\"",
+    "the same reader the original was written for. Keep the author's voice and vocabulary. Open with a noun phrase or a past-tense verb.",
   eli5: "a curious 10-year-old: simple everyday words, no jargon or acronyms, warm and playful",
   expert:
     "a senior ML engineer or technical recruiter: precise and concrete, name the methods, models, and any metrics, no fluff",
@@ -107,10 +108,12 @@ async function fillAll(
   // was. Everything else is read straight back: publishing one repo costs one
   // small batch, not ninety-eight.
   const sourceOf = (x: Fillable) => srcHash(x.blurb + JSON.stringify(x.material));
-  const items = all.filter((x) => cached[x.name]?.src !== sourceOf(x));
+  const reusable = (x: Fillable) => cached[x.name]?.src === sourceOf(x) &&
+    !copiedExample(cached[x.name].text, x.blurb);
+  const items = all.filter(x => !reusable(x));
 
   const done: Record<string, string> = {};
-  for (const x of all) if (cached[x.name]?.src === sourceOf(x)) done[x.name] = cached[x.name].text;
+  for (const x of all) if (reusable(x)) done[x.name] = cached[x.name].text;
   if (!items.length) return done;
 
   const openai = ai("cards");
@@ -145,7 +148,7 @@ async function fillAll(
               // characters" the model condensed everything to a median of 116
               // and landed 7 of 79 inside the band. It cannot count. A shape it
               // can follow gets the length as a side effect.
-              "Never open by restating the project's name: the card already carries it as a heading, and \"Folio: Clinical Multimodal RAG is a...\" spends a fifth of the space saying nothing. Open with the noun phrase itself (\"A multimodal medical-record companion that...\") or with what it did (\"Benchmarked KIVI quantization...\").",
+              "The heading already names the project. Start with what it does. Use only facts from this item, never from other items in the batch.",
               `Write exactly two full sentences for each. The first says what the thing is and what it is built with. The second says what it does, measures, or found. Each sentence must be ${words.min} to ${words.max} words: not fewer, not more. They sit in a row of equal-height cards, so an uneven one leaves its card visibly empty.`,
               "Expand a short one with real detail from its readme, tags and areas. Condense a long one by keeping what is most concrete, the numbers and the named methods first, and dropping the rest: never truncate it mid-thought, and never lose the thing the project actually is.",
               "Reach that length with real detail drawn from the project's own readme, tags, areas and domains. Never pad with filler, restatement, or adjectives, and never invent a fact that is not in the material you were given. If a project genuinely has too little material, write one honest sentence rather than making a second one up.",
@@ -291,6 +294,7 @@ async function fillAll(
   // changed is ever computed again.
   const merged: Record<string, Cached> = { ...cached };
   for (const x of items) {
+    if (out[x.name] && copiedExample(out[x.name], x.blurb)) out[x.name] = x.blurb;
     if (out[x.name]) merged[x.name] = { src: sourceOf(x), text: out[x.name], from: srcHash(x.blurb) };
   }
   await writeStore(storeAs, merged);

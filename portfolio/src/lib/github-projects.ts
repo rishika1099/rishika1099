@@ -113,62 +113,82 @@ function emojiCandidates(name: string, text: string, slug: string): {
   return { themed: [...new Set(themed)], fallback };
 }
 
-// Ordered keyword rules: first match wins, so put the more specific ones first.
-// First match wins, so unambiguous signals (crypto, agents) go first.
+// Normalize kebab-case repo names and topics before testing whole phrases.
+// Limit weak matches: feedback is not a social feed, a control policy is not public policy.
+const searchable = (text: string) => text.replace(/[-_]+/g, " ");
 const RULES: [Category, RegExp][] = [
-  ["Cybersecurity", /\b(security|malware|crypto|blockchain|cyber|encrypt|encryption|cipher|intrusion)/i],
-  ["Internet of Things", /\b(iot|internet of things|sensor|arduino|raspberry ?pi|mqtt|embedded|smart home|edge device|wearable)/i],
-  ["Agentic AI", /\b(agent|agentic|crew|autogen|multi-?agent|orchestrat)/i],
-  ["High Performance Machine Learning", /\b(triton|cuda|gpu|quantiz|kv-?cache|hpc|kernel|inference-?opt|throughput)/i],
-  ["Causal Inference", /\b(causal|counterfactual|treatment-?effect|mediation|confound)/i],
-  ["LLM Alignment", /\b(rlhf|rlvr|llm alignment|preference optimization)\b/i],
-  ["Reinforcement Learning", /\b(reinforcement learning|multi[- ]armed bandits?|thompson sampling|offline rl)\b/i],
-  ["Responsible AI", /\b(responsible ai|fairness audit\w*|explainability|llm evaluation|red teaming)\b/i],
-  ["Generative AI", /\b(rag|llm|gpt|generative|diffusion model|stable.?diffusion|dall|gemini|claude|chatbot|prompt|retrieval-?augmented|text-?to-)/i],
-  ["Computer Vision", /\b(vision|cnn|resnet|vgg|yolo|segmentation|object detection|ocr|x-?ray|ct scan)/i],
-  ["NLP", /\b(nlp|sentiment|language model|bert|tokeniz|summari|translation|fake news)/i],
-  ["Statistical Modeling", /\b(statistic|shiny|\beda\b|distribution|hypothesis|bayesian|regression-?analysis)/i],
-  // self-declared "machine learning" beats a stray "predict" in the prose
-  ["Machine Learning", /\bmachine learning\b/i],
-  ["Predictive Analysis", /\b(forecast|predict|churn|price|risk|demand|recommend)/i],
-  ["Data Visualization", /\b(data visuali[sz]ation|tableau|power bi|r shiny)\b/i],
-  ["Deep Learning", /\b(deep|neural|dnn|lstm|transformer|gan|autoencoder)/i],
+  ["Robotics", /\b(robot(s|ic|ics)?|mujoco|hand eye calibration|sim to real|grasp ranking|cart pole|teleoperation|trajectory scoring)\b/i],
+  ["Reinforcement Learning", /\b(rl|reinforcement learning|multi armed bandits?|thompson sampling|off policy evaluation|reward hacking|preference based control|rlhf|rlvr)\b/i],
+  ["LLM Alignment", /\b(rlhf|rlvr|llm alignment|preference optimization|llm over refusal)\b/i],
+  ["Cybersecurity", /\b(security|malware|crypto\w*|blockchain|cybersecurity|encrypt\w*|cipher|intrusion|prompt injection|jailbreak|image watermark\w*)\b/i],
+  ["Internet of Things", /\b(iot|internet of things|sensors?|arduino|raspberry pi|mqtt|embedded devices?|smart home|edge devices?|wearables?)\b/i],
+  ["Agentic AI", /\b(agents?|agentic|crewai|autogen|orchestrat\w*)\b/i],
+  ["Responsible AI", /\b(responsible ai|fairness audit\w*|explainability|llm evaluation|red team\w*|prompt injection|safety eval\w*|over refusal|guardrails?|shortcut audit|annotator disagreement|reward hacking|anonymizing|intent router eval)\b/i],
+  ["High Performance Machine Learning", /\b(triton|cuda|gpu|quantiz\w*|kv cache|hpc|kernels?|inference (?:opt\w*|profiler)|throughput|shape bucketing|training parallelism|speculative decoding|inference time compute|local llm inference)\b/i],
+  ["Causal Inference", /\b(causal|counterfactuals?|treatment effects?|mediation|confound\w*|synthetic control|negative control|target trial)\b/i],
+  ["Generative AI", /\b(rag|llms?|gpt\w*|generative|diffusion models?|stable diffusion|dall e|gemini|claude|chatbots?|prompting|retrieval augmented|speculative decoding|text to image)\b/i],
+  ["Computer Vision", /\b(vision|cnn|resnet\w*|vgg\w*|yolo\w*|segmentation|object detection|x ray|ct scan|image (?:datasets?|watermark\w*|classification|analysis)|camera trap|jpeg|histopathology|hand eye calibration)\b/i],
+  ["NLP", /\b(nlp|sentiment|language models?|bert|tokeniz\w*|summari[sz]\w*|translation\w*|fake news|bm25|term (?:meaning )?drift|keyword rules|underspecified question|authorship|intent router)\b/i],
+  ["Statistical Modeling", /\b(statistic\w*|hypothesis testing|bayesian|regression analysis|confidence intervals?|a\/?b test\w*|randomized|false positive rate|calibration curves|dawid skene|placebo permutation|power analysis|fisher information)\b/i],
+  ["Predictive Analysis", /\b(forecast\w*|prediction|predictor|predicting|churn|risk scoring|time series)\b/i],
+  ["Data Visualization", /\b(data visuali[sz]ation|tableau|power bi|r shiny|interactive dashboard)\b/i],
+  ["Deep Learning", /\b(deep learning|neural|dnn|lstm|transformers?|gan|autoencoders?|distill\w* model|catastrophic forgetting|grokking|training parallelism|attention kernel)\b/i],
+  ["Machine Learning", /\b(machine learning|active learning|automl|classifier|gradient boosting|model decay|feature selection)\b/i],
   ["Databases", /\b(databases?|postgresql|mongodb|chromadb|mysql)\b/i],
   ["Data & Cloud", /\b(cloud computing|data engineering|databricks|apache spark|aws|google cloud)\b/i],
-  ["Web Development", /\b(web development|web app|react(?:\.js)?|next\.js|fastapi|tailwind)\b/i],
+  ["Web Development", /\b(web development|web app|react(?:\.js)?|next\.js|fastapi|tailwind|chrome extension|llm gateway)\b/i],
 ];
 
 export function categorize(text: string): Category {
-  for (const [cat, re] of RULES) if (re.test(text)) return cat;
-  return "Machine Learning";
+  return categorizeAll(text, 1)[0];
 }
 
-// Every matching technical area (not just the first), ordered by rule priority
-// and capped, so a project that is both IoT and Computer Vision shows both.
 export function categorizeAll(text: string, max = 3): Category[] {
-  const hits = RULES.filter(([, re]) => re.test(text)).map(([c]) => c);
+  const input = searchable(text);
+  const hits = RULES.filter(([, re]) => re.test(input)).map(([c]) => c);
   return hits.length ? hits.slice(0, max) : ["Machine Learning"];
 }
 
 const DOMAIN_RULES: [Domain, RegExp][] = [
-  ["Healthcare", /\b(health|clinic|medical|patient|disease|cancer|cardio|diabet|x-?ray|scan|kidney|heart)/i],
-  // note: no bare "learn" here, it false-matches "machine learning" everywhere
-  ["Education", /\b(educat|course|tutor|student|study|exam|classroom|lecture)/i],
-  ["Legal", /\b(legal|law|court|usc|precedent|contract)/i],
-  ["Human Rights", /\b(human-?rights|welfare|child|refugee|equity)/i],
-  ["Finance", /\b(finance|loan|price|stock|credit|bank|churn|revenue)/i],
-  ["Cybersecurity", /\b(security|malware|crypto|blockchain|intrusion|encrypt)/i],
-  ["Agriculture", /\b(plant|crop|agricultur|farm|soil)/i],
-  ["Food & Nutrition", /\b(food|recipe|nutrition|diet|meal|cook|pantry)/i],
-  ["Social Media", /\b(social|media|post|tweet|twitter|instagram|reddit|feed|influencer|content)/i],
-  ["Public Sector", /\b(public|government|policy|civic|municipal)/i],
-  ["Accessibility", /\b(accessibility|a11y|assistive technology|screen reader|stutter(?:s|ing|er|ers)?|take-your-time)\b/i],
-  ["Sports", /\b(sport|fitness|exercise|workout|athlet|gym|coach)/i],
+  ["Healthcare", /\b(healthcare|health|clinical|medical|patients?|disease|cancer|cardio\w*|diabet\w*|x ray|kidney|heart|histopathology|pathology slides)\b/i],
+  ["Education", /\b(education\w*|course\w*|tutor\w*|students|exams?|classroom|lectures?)\b/i],
+  ["Legal", /\b(legal|lawyers?|courts?|case law|precedents?|contracts?|litigation)\b/i],
+  ["Human Rights", /\b(human rights|welfare|child protection|refugees?)\b/i],
+  ["Finance", /\b(finance|financial|fintech|loans?|stock market|credit|bank(?:ing)?|wealth management|trading|hft|revenue)\b/i],
+  ["Cybersecurity", /\b(security|malware|cryptography|blockchain|intrusion|encrypt\w*|cybersecurity|jailbreak|prompt injection)\b/i],
+  ["Agriculture", /\b(plant disease|crops?|agricultur\w*|farm\w*|soil)\b/i],
+  ["Food & Nutrition", /\b(food|recipes?|nutrition\w*|diet|meals?|cooking|pantry)\b/i],
+  ["Social Media", /\b(social media|social networks?|tweets?|twitter|instagram|reddit|influencers?|news feed)\b/i],
+  ["Public Sector", /\b(public (?:sector|policy|services?|administration)|government|civic|municipal|nyc open data|cfpb)\b/i],
+  ["Accessibility", /\b(accessibility|a11y|assistive technology|screen reader|stutter(?:s|ing|er|ers)?|take your time)\b/i],
+  ["Sports", /\b(sports?|fitness|exercise|workouts?|athlet\w*|gym|coaching)\b/i],
+  ["Climate", /\b(climate|carbon emissions|global warming|carbon sink|greenhouse gases)\b/i],
 ];
 
 export function detectDomains(text: string): Domain[] {
-  return DOMAIN_RULES.filter(([, re]) => re.test(text)).map(([d]) => d);
+  const input = searchable(text);
+  return DOMAIN_RULES.filter(([, re]) => re.test(input)).map(([d]) => d);
 }
+
+// Reviewed areas for repositories whose metadata omits the actual method.
+// As with curated projects, the editor can still replace these defaults.
+const reviewedAreas: Partial<Record<string, Category[]>> = {
+  "preference-based-control": ["Reinforcement Learning", "Robotics"],
+  "annotator-disagreement-preference-map": ["Responsible AI", "Statistical Modeling"],
+  "off-policy-evaluation-failure-map": ["Reinforcement Learning", "Statistical Modeling"],
+  "god-shot": ["Generative AI", "Computer Vision", "Web Development", "Data & Cloud"],
+  "take-your-time": ["Web Development"],
+  "diet-coke-cancer-risk": ["Causal Inference", "Statistical Modeling"],
+  "layer-lab": ["Agentic AI", "Generative AI", "Computer Vision"],
+  "gauntlet-llm-agent-red-teaming": ["Agentic AI", "Generative AI", "Responsible AI", "Cybersecurity"],
+  "self-improving-ai": ["Agentic AI", "Generative AI", "Responsible AI", "Data & Cloud"],
+  "arxiv-term-meaning-drift": ["NLP", "Statistical Modeling"],
+  "boosting-vs-deep-learning-crossover": ["Machine Learning", "Deep Learning"],
+  "image-dataset-shortcut-audit": ["Computer Vision", "Responsible AI"],
+  "bank-complaint-refund-queue": ["Predictive Analysis", "Machine Learning", "Generative AI"],
+  "nyc-rental-building-record-check": ["Data & Cloud", "Generative AI"],
+  "scanner-invariant-histopathology": ["Computer Vision", "Deep Learning"],
+};
 
 function prettyName(slug: string): string {
   return slug
@@ -231,22 +251,27 @@ async function fetchRepos(): Promise<GhRepo[]> {
     // quietly serves an older one: a cache twelve days stale was how this was
     // noticed, with new repositories missing from the roles that pin them.
     const token = process.env.GITHUB_TOKEN;
-    const res = await fetch(
-      `https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    const byName = new Map<string, GhRepo>();
+    for (let page = 1; ; page++) {
+      const res = await fetch(
+        `https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated&page=${page}`,
+        {
+          headers: {
+            Accept: "application/vnd.github+json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          next: { revalidate: 3600 },
         },
-        next: { revalidate: 3600 },
-      },
-    );
-    if (res.ok) {
-      const repos = (await res.json()) as GhRepo[];
-      repoCache = { at: Date.now(), repos };
-      reposComplete = true;
-      return repos;
+      );
+      if (!res.ok) throw new Error(`GitHub repositories: ${res.status}`);
+      const batch = (await res.json()) as GhRepo[];
+      for (const repo of batch) byName.set(repo.name.toLowerCase(), repo);
+      if (!res.headers.get("link")?.includes('rel="next"')) break;
     }
+    const repos = [...byName.values()];
+    repoCache = { at: Date.now(), repos };
+    reposComplete = true;
+    return repos;
   } catch {
     // offline / rate-limited: fall back to whatever we last saw, else curated only
   }
@@ -273,7 +298,10 @@ export async function getAllProjects(): Promise<Project[]> {
     )
     .map((r) => {
       const text = `${r.name} ${r.description ?? ""} ${(r.topics ?? []).join(" ")} ${r.language ?? ""}`;
-      const categories = categorizeAll(text);
+      const slug = r.name.toLowerCase();
+      const categories = reviewedAreas[slug] ?? categorizeAll(text);
+      // The declaration is a multilingual test corpus, not the project domain.
+      const domains = slug === "tokenizer-cost-across-languages" ? [] : detectDomains(text);
       const tags = (r.topics?.length ? r.topics.slice(0, 4) : [r.language])
         .filter(Boolean)
         .map((t) => String(t));
@@ -284,7 +312,7 @@ export async function getAllProjects(): Promise<Project[]> {
         emoji: "✨", // placeholder, assigned from candidates below
         blurb: r.description || "A little experiment on GitHub ✦",
         categories,
-        domains: detectDomains(text),
+        domains,
         repo: r.html_url,
         demo: r.homepage && /^https?:\/\//.test(r.homepage) ? r.homepage : undefined,
         tags,
@@ -374,6 +402,10 @@ export async function getAllProjects(): Promise<Project[]> {
     [
       ...mergedCurated.map((p) => ({ ...p, curated: true })),
       ...extra.map((p) => ({ ...p, curated: false })),
-    ].map(applyOverride),
+    ].map(applyOverride).map(p => {
+      // GitHub also uses the homepage field for published write-ups.
+      if (!p.demo || !/^https?:\/\/(?:[\w-]+\.)*substack\.com\//i.test(p.demo)) return p;
+      return { ...p, article: p.article ?? p.demo, demo: undefined };
+    }),
   );
 }

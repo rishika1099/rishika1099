@@ -17,7 +17,8 @@ export type Category =
   | "Responsible AI"
   | "Data Visualization"
   | "Databases"
-  | "LLM Alignment";
+  | "LLM Alignment"
+  | "Robotics";
 
 export type Domain = string;
 
@@ -100,7 +101,7 @@ export const projects: Project[] = [
     emoji: "🧌",
     blurb:
       "An AI email assistant for Gmail and Outlook that drafts replies in your voice using hybrid retrieval and Graph RAG, never invents links, and picks its drafting strategy with a bandit that learns from your edits.",
-    categories: ["Generative AI", "NLP"],
+    categories: ["Generative AI", "NLP", "Reinforcement Learning", "Web Development"],
     featured: true,
     repo: gh("Doppelganger-AI-Email-Assistant"),
     tags: ["Graph RAG", "Hybrid Retrieval", "Thompson Sampling", "FastAPI", "Chrome Extension"],
@@ -110,7 +111,7 @@ export const projects: Project[] = [
     emoji: "🔐",
     blurb:
       "Privacy-preserving client context for LLMs: tokenization, k-anonymity policies and PII detection, evaluated against re-identification and extraction attacks on real Census microdata. A team project.",
-    categories: ["Generative AI", "Cybersecurity"],
+    categories: ["Generative AI", "Cybersecurity", "Responsible AI"],
     domains: ["Finance"],
     featured: true,
     repo: gh("Secure-Context-To-LLM"),
@@ -131,7 +132,7 @@ export const projects: Project[] = [
     emoji: "🩺",
     blurb:
       "A multimodal medical-record companion unifying RAG, document understanding, speech, and vision. Consensus extraction across LLMs hit 85.1% micro-F1 with sub-2s latency.",
-    categories: ["Generative AI", "Computer Vision"],
+    categories: ["Generative AI", "Computer Vision", "Databases"],
     domains: ["Healthcare"],
     featured: true,
     repo: gh("Folio-Clinical-Multimodal-RAG"),
@@ -146,7 +147,7 @@ export const projects: Project[] = [
     categories: ["High Performance Machine Learning"],
     featured: true,
     repo: gh("KV-Cache-Optimization"),
-    demo: "https://rishika1099.substack.com/p/kv-cache-optimization",
+    article: "https://rishika1099.substack.com/p/kv-cache-optimization",
     tags: ["LLM Systems", "Triton", "Quantization", "HPC"],
   },
   {
@@ -159,7 +160,7 @@ export const projects: Project[] = [
     featured: true,
     syncBlurb: true,
     repo: gh("Colon-Cancer-Trial-Causal-Analysis"),
-    demo: "https://open.substack.com/pub/rishika1099/p/prediction-vs-causation",
+    article: "https://open.substack.com/pub/rishika1099/p/prediction-vs-causation",
     tags: ["Causal Inference", "Biostatistics", "R"],
   },
   {
@@ -178,7 +179,7 @@ export const projects: Project[] = [
     emoji: "🏅",
     blurb:
       "Full-stack RAG pipeline turning natural language into SQL and visualizations for sports performance analytics.",
-    categories: ["Generative AI", "NLP"],
+    categories: ["Generative AI", "NLP", "Databases", "Data Visualization"],
     domains: ["Sports"],
     repo: gh("Just-Ask-Coach-Query-SQL-Translation"),
     demo: "https://just-ask-coach.netlify.app/",
@@ -189,7 +190,7 @@ export const projects: Project[] = [
     emoji: "🍲",
     blurb:
       "AI food app for video-to-recipe extraction, pantry matching, and personalized health coaching. React + Vite + Framer Motion on Netlify.",
-    categories: ["Generative AI"],
+    categories: ["Generative AI", "Web Development"],
     domains: ["Food & Nutrition"],
     repo: gh("Ruchi-Pantry-to-Plate-Intelligence-Platform"),
     demo: "https://ruchi-app.netlify.app",
@@ -213,7 +214,7 @@ export const projects: Project[] = [
     emoji: "📚",
     blurb:
       "Student-built dashboard for Columbia MSDS course reviews, live Google-Sheets data, AI-summarized reviews, rankings, and side-by-side comparisons.",
-    categories: ["Generative AI", "NLP"],
+    categories: ["Generative AI", "NLP", "Data Visualization"],
     domains: ["Education"],
     repo: gh("DSI-Course-Evaluation-Website"),
     demo: "https://dsi-course-evaluation.streamlit.app/",
@@ -224,8 +225,8 @@ export const projects: Project[] = [
     emoji: "🏃‍♀️",
     blurb:
       "AI coaching that maps fitness queries to personalized exercises via two-stage retrieval + LLM re-ranking. FastAPI, PostgreSQL, Claude.",
-    categories: ["Generative AI"],
-    domains: ["Healthcare"],
+    categories: ["Generative AI", "Databases"],
+    domains: ["Healthcare", "Sports"],
     repo: gh("Prescribed-Motion-Exercise-Recommendation-LLM"),
     demo: "https://prescribed-motion.netlify.app",
     tags: ["Retrieval", "FastAPI", "Claude"],
@@ -235,7 +236,7 @@ export const projects: Project[] = [
     emoji: "🎶",
     blurb:
       "AI diary turning journal entries into personalized verses + music recs. DistilRoBERTa emotion, K-Means over 867 songs, FAISS RAG, GPT-4o-mini.",
-    categories: ["NLP", "Generative AI"],
+    categories: ["NLP", "Generative AI", "Machine Learning"],
     domains: ["Social Media"],
     repo: gh("Hey-Swiftie-Cluster-Emotion-Verse"),
     demo: "https://dear-diary-love-taylor.vercel.app/",
@@ -259,7 +260,7 @@ export const projects: Project[] = [
     blurb:
       "Educational medical-image analysis with Gemini Vision, upload or camera capture, safe non-diagnostic insights with built-in disclaimers.",
     categories: ["Computer Vision", "Generative AI"],
-    domains: ["Healthcare"],
+    domains: ["Healthcare", "Education"],
     repo: gh("Dr-Pixel-Medical-Image-Analysis-Assistant"),
     demo: "https://doctor-pixel.streamlit.app/",
     tags: ["Vision", "Gemini"],
@@ -280,7 +281,7 @@ export const projects: Project[] = [
     emoji: "🧒",
     blurb:
       "ML & predictive analytics framework for identifying high-risk child-welfare cases using NCANDS data.",
-    categories: ["Causal Inference", "Predictive Analysis", "Machine Learning"],
+    categories: ["Causal Inference", "Predictive Analysis", "Machine Learning", "Data Visualization"],
     domains: ["Public Sector", "Human Rights"],
     repo: gh("Safe-Start-NCANDS-Child-Welfare-Prediction"),
     tags: ["Predictive", "Public Policy"],
@@ -290,7 +291,7 @@ export const projects: Project[] = [
     emoji: "🥗",
     blurb:
       "Visual analysis of how diet and lifestyle contribute to colorectal cancer risk, built in R/Shiny.",
-    categories: ["Statistical Modeling"],
+    categories: ["Statistical Modeling", "Data Visualization"],
     domains: ["Healthcare"],
     repo: gh("Colorectal-Cancer-Risk-Analysis"),
     demo: "https://rishika1099.shinyapps.io/colorectal_cancer_risk_analysis/",
@@ -300,7 +301,7 @@ export const projects: Project[] = [
     name: "Keratoconus Detection",
     emoji: "👁️",
     blurb: "Automated keratoconus detection using SVM and deep neural networks.",
-    categories: ["Computer Vision", "Deep Learning"],
+    categories: ["Computer Vision", "Deep Learning", "Machine Learning"],
     domains: ["Healthcare"],
     repo: gh("Keratoconus-Detection"),
     tags: ["CNN", "Medical Imaging"],
@@ -358,7 +359,7 @@ export const projects: Project[] = [
     emoji: "🍷",
     blurb:
       "Gradient Boosting on physicochemical properties with SHAP, feature importance, and PDPs for interpretability.",
-    categories: ["Machine Learning"],
+    categories: ["Machine Learning", "Predictive Analysis"],
     domains: ["Food & Nutrition"],
     repo: gh("Red-Wine-Quality-Prediction"),
     tags: ["Gradient Boosting", "SHAP"],
@@ -378,7 +379,7 @@ export const projects: Project[] = [
     emoji: "📰",
     blurb:
       "TF-IDF + Linear SVM on the WELFake dataset with a real-time credibility-prediction interface.",
-    categories: ["NLP"],
+    categories: ["NLP", "Machine Learning"],
     domains: ["Social Media"],
     repo: gh("Fake-News-Detection"),
     tags: ["NLP", "SVM", "TF-IDF"],
@@ -448,7 +449,7 @@ export const projects: Project[] = [
     blurb:
       "Secure storage of encrypted medical/review data using ECDSA signatures, Proof of Work, and hash chaining.",
     categories: ["Cybersecurity"],
-    domains: ["Cybersecurity"],
+    domains: ["Cybersecurity", "Healthcare"],
     repo: gh("Blockchain-Secure-Data-Storage"),
     tags: ["Blockchain", "Cryptography"],
   },
@@ -474,6 +475,7 @@ export const categories: Category[] = [
   "Data Visualization",
   "Databases",
   "LLM Alignment",
+  "Robotics",
 ];
 
 export const domains: Domain[] = [
@@ -514,6 +516,7 @@ export const categoryStyle: Record<Category, { emoji: string; color: string }> =
   "Responsible AI": { emoji: "🛡️", color: "#f8caca" },
   "Data Visualization": { emoji: "📊", color: "#f9dfa9" },
   "Databases": { emoji: "🗄️", color: "#c5def9" },
+  Robotics: { emoji: "🦾", color: "#bce5da" },
   "LLM Alignment": { emoji: "🧭", color: "#e2caf5" },
   "Internet of Things": { emoji: "📡", color: "#c7e6e8" },
 };

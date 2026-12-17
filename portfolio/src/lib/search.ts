@@ -1,4 +1,4 @@
-import { ai, comparableScore, embedVia, type EmbedVia } from "@/lib/ai";
+import { ai, comparableScore, embedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { getAllProjects } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
@@ -12,6 +12,8 @@ export interface SearchHit {
   emoji: string;
   repo: string;
   demo?: string;
+  article?: string;
+  results?: string;
   categories: string[];
   domains?: string[];
   score: number; // cosine similarity, 0..1
@@ -38,27 +40,34 @@ function dot(a: number[], b: number[]): number {
 // ~0.15). Drop those instead of padding the list with weak "0% match" cards.
 const MIN_SCORE = 0.24;
 
-// Cache project embeddings per server instance, keyed by the project set.
-let cache: { key: string; via: EmbedVia; projects: Project[]; vectors: number[][] } | null = null;
+// Keep embeddings per repo so an edited description or tag refreshes just
+// that project. Build the response in the current order, even after a reorder.
+let cache = new Map<string, { input: string; vector: number[] }>();
 
 async function ensureCache(openai: AI) {
   const projects = await getAllProjects();
-  // which provider made the vectors is part of the key: theirs and ours do not compare
   const via = await embedVia("search");
-  const key = `${via}|${projects.map((p) => p.name).join("|")}`;
-  if (!cache || cache.key !== key) {
-    const readmes = await Promise.all(projects.map((p) => getReadmeSnippet(p.repo)));
+  const next = new Map<string, { input: string; vector: number[] }>();
+  const missing = projects.filter(p => {
+    const entry = cache.get(p.repo);
+    if (entry?.input !== via + "|" + projectText(p)) return true;
+    next.set(p.repo, entry);
+    return false;
+  });
+  if (missing.length) {
+    const readmes = await Promise.all(missing.map(p => getReadmeSnippet(p.repo)));
     const emb = await openai.embeddings.create({
       model: "text-embedding-3-small",
-      input: projects.map((p, i) => projectText(p, readmes[i])),
+      input: missing.map((p, i) => projectText(p, readmes[i])),
       via,
     });
-    cache = { key, via, projects, vectors: emb.data.map((d) => normalize(d.embedding)) };
+    missing.forEach((p, i) => next.set(p.repo, {
+      input: via + "|" + projectText(p),
+      vector: normalize(emb.data[i].embedding),
+    }));
   }
-  // The vectors follow the set of names; what a card shows (its emoji, its
-  // description) follows the latest list, so a result never wears an old face.
-  cache.projects = projects;
-  return cache;
+  cache = next;
+  return { projects, via, vectors: projects.map(p => next.get(p.repo)!.vector) };
 }
 
 function toHit(p: Project, score: number): SearchHit {
@@ -68,6 +77,8 @@ function toHit(p: Project, score: number): SearchHit {
     emoji: p.emoji,
     repo: p.repo,
     demo: p.demo,
+    article: p.article,
+    results: p.results,
     categories: p.categories,
     domains: p.domains,
     score: Number(score.toFixed(3)),

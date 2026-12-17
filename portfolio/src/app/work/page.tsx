@@ -29,7 +29,9 @@ export default async function Work() {
   // the built-in taxonomy plus any custom tags added to projects in the atelier,
   // so a hand-added area (reinforcement learning, robotics, …) still gets a filter
   const allCategories = Array.from(new Set([...categories, ...projects.flatMap((p) => p.categories)]));
-  const allDomains = Array.from(new Set([...readDomains(copy["work.domains.options"]), ...projects.flatMap((p) => p.domains ?? [])]));
+  const usedDomains = new Set(projects.flatMap(p => p.domains ?? []));
+  const allDomains = Array.from(new Set([...readDomains(copy["work.domains.options"]), ...usedDomains]))
+    .filter(domain => usedDomains.has(domain));
 
   return (
     <PageShell vibe="meadow">

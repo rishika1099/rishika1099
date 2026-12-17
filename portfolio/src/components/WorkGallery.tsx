@@ -1,5 +1,6 @@
 "use client";
 
+import { useFeatureCopy } from "./FeatureCopy";
 import { clearSimilarParam } from "@/lib/workNavigation";
 import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "framer-motion";
@@ -37,6 +38,7 @@ export default function WorkGallery({
   /** rendered between the featured blooms and the area shelves */
   afterFeatured?: React.ReactNode;
 }) {
+  const t = useFeatureCopy();
   // stable id for each area section, so a pill can jump straight to it
   const areaId = (c: string) => "area-" + c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   // which category sections have been opened into a grid
@@ -50,7 +52,9 @@ export default function WorkGallery({
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [level, setLevel] = useState<"default" | "eli5" | "expert">("default");
   const [rewrites, setRewrites] = useState<Record<string, Record<string, string>>>({});
-  const [explaining, setExplaining] = useState(false);
+  const explaining = level !== "default" && !rewrites[level];
+  const [rewriteFailed, setRewriteFailed] = useState(false);
+  const [similarFailed, setSimilarFailed] = useState(false);
   const [similarTo, setSimilarTo] = useState<string | null>(null);
   const [similarHits, setSimilarHits] = useState<SearchHit[]>([]);
   const [similarLoading, setSimilarLoading] = useState(false);
@@ -69,7 +73,7 @@ export default function WorkGallery({
       setSimilarHits([]);
       setSimilarLoading(false);
       setLevel("default");
-      setExplaining(false);
+      setRewriteFailed(false);
     }
     window.addEventListener("reset-work-gallery", reset);
     return () => {
@@ -90,7 +94,8 @@ export default function WorkGallery({
     const controller = new AbortController();
     relatedRequest.current = controller;
     const { signal } = controller;
-    returnTo.current = window.scrollY;
+    if (!document.getElementById("similar-results")) returnTo.current = window.scrollY;
+    setSimilarFailed(false);
     setQuery("");
     setHits([]);
     setStatus("idle");
@@ -99,10 +104,12 @@ export default function WorkGallery({
     setSimilarHits([]);
     try {
       const res = await fetch(`/api/related-projects?name=${encodeURIComponent(name)}`, { signal });
+      if (!res.ok) throw new Error("Related projects unavailable");
       const data = (await res.json()) as { results?: SearchHit[] };
+      if (!Array.isArray(data.results)) throw new Error("Invalid related projects");
       if (!signal.aborted) setSimilarHits(data.results ?? []);
     } catch {
-      if (!signal.aborted) setSimilarHits([]);
+      if (!signal.aborted) setSimilarFailed(true);
     } finally {
       if (!signal.aborted) setSimilarLoading(false);
     }
@@ -116,15 +123,12 @@ export default function WorkGallery({
     if (!name) return;
     // once the page has settled, not in the middle of its first render
     const start = setTimeout(() => findSimilar(name), 0);
-    const scroll = setTimeout(
-      () => document.getElementById("similar-results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      200,
-    );
-    return () => {
-      clearTimeout(start);
-      clearTimeout(scroll);
-    };
+    return () => clearTimeout(start);
   }, []);
+
+  useEffect(() => {
+    if (similarTo) document.getElementById("similar-results")?.scrollIntoView({ block: "start" });
+  }, [similarTo]);
 
   // The galaxy's popover can also trigger "find similar" from below the grid.
   useEffect(() => {
@@ -132,10 +136,6 @@ export default function WorkGallery({
       const name = (e as CustomEvent<string>).detail;
       if (!name) return;
       findSimilar(name);
-      setTimeout(
-        () => document.getElementById("similar-results")?.scrollIntoView({ behavior: "smooth", block: "start" }),
-        150,
-      );
     };
     window.addEventListener("find-similar", onFind);
     return () => window.removeEventListener("find-similar", onFind);
@@ -147,13 +147,20 @@ export default function WorkGallery({
   // it arrives the original blurb shows, which is the same text, just shorter.
   useEffect(() => {
     if (rewrites[level]) return;
-    fetch(`/api/explain?level=${level}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d: { blurbs?: Record<string, string> }) =>
-        setRewrites((prev) => ({ ...prev, [level]: d.blurbs ?? {} })),
-      )
-      .catch(() => setLevel("default"))
-      .finally(() => setExplaining(false));
+    const controller = new AbortController();
+    fetch(`/api/explain?level=${level}`, { signal: controller.signal })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((d: { blurbs?: Record<string, string> }) => {
+        if (controller.signal.aborted) return;
+        if (!d.blurbs || !Object.keys(d.blurbs).length) throw new Error("No rewrites");
+        setRewrites(prev => ({ ...prev, [level]: d.blurbs! }));
+      })
+      .catch(() => {
+        if (controller.signal.aborted || level === "default") return;
+        setRewriteFailed(true);
+        setLevel("default");
+      });
+    return () => controller.abort();
   }, [level, rewrites]);
 
   const blurbFor = (p: { name: string; blurb: string }) =>
@@ -163,8 +170,8 @@ export default function WorkGallery({
   // to search for); the effect below only does the waiting and the fetching.
   function typeQuery(value: string) {
     setQuery(value);
+    setHits([]);
     if (value.trim().length < 2) {
-      setHits([]);
       setStatus("idle");
     } else {
       setStatus("loading");
@@ -178,7 +185,7 @@ export default function WorkGallery({
   // been fetched yet.
   function chooseLevel(lv: "default" | "eli5" | "expert") {
     setLevel(lv);
-    if (lv !== "default" && !rewrites[lv]) setExplaining(true);
+    setRewriteFailed(false);
   }
 
   useEffect(() => {
@@ -264,8 +271,7 @@ export default function WorkGallery({
           />
         </div>
         <p className="mt-2 font-body text-xs text-ink-soft/80">
-          semantic search · your phrase and every project are embedded with OpenAI,
-          then ranked by cosine similarity ✦
+          {t("work.action.searchNote")}
         </p>
       </div>
 
@@ -343,7 +349,10 @@ export default function WorkGallery({
           {similarLoading && (
             <p className="mt-4 font-body text-ink-soft">finding kindred projects… 🌿</p>
           )}
-          {!similarLoading && similarHits.length === 0 && (
+          {similarFailed && (
+            <p role="status" className="mt-4 font-body text-ink-soft">{t("work.action.relatedError")}</p>
+          )}
+          {!similarFailed && !similarLoading && similarHits.length === 0 && (
             <p className="mt-4 font-body text-ink-soft">no close matches for this one ✦</p>
           )}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -392,6 +401,7 @@ export default function WorkGallery({
             {label}
           </button>
         ))}
+        {rewriteFailed && <span role="status" className="font-body text-sm text-ink-soft">{t("work.action.rewriteError")}</span>}
         {explaining && <span className="font-body text-xs text-ink-soft">rewriting… ✨</span>}
       </div>
 

@@ -5,7 +5,7 @@ const diagrams: Record<string, string[]> = {
   "folio-clinical-multimodal-rag": ["folio-clinical-multimodal-rag.png"],
   "doppelganger-ai-email-assistant": ["doppelganger-ai-email-assistant.png"],
   "secure-context-to-llm": ["secure-context-to-llm.png"],
-  "colon-cancer-trial-causal-analysis": ["trial.png", "observational.png"],
+  "colon-cancer-trial-causal-analysis": ["trial.svg", "observational.svg"],
   "sentinel-intruder-detection-system": ["sentinel-intruder-detection-system.png"],
   "federal-eagle-ai-legal-assistant": ["federal-eagle-ai-legal-assistant.png"],
   "ruchi-pantry-to-plate-intelligence-platform": ["ruchi-pantry-to-plate-intelligence-platform.png"],
@@ -28,9 +28,27 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
     <div className="mt-3 grid gap-3">
       {files.map(file => {
         const src = `/study-diagrams/${file}`;
-        const label = files.length === 1
-          ? t("work.diagram.alt", { name })
-          : t(file === "trial.png" ? "work.diagram.trial" : "work.diagram.observational");
+        const dag = file === "trial.svg" ? "trial" : file === "observational.svg" ? "observational" : null;
+        if (dag) {
+          const key = "work.diagram." + dag;
+          return (
+            <figure key={file} className="rounded-2xl border border-black/10 bg-[#fffdfb] pb-3">
+              <figcaption className="px-4 pt-3 text-[#302c45]">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <strong className="text-base">{t(key + ".title")}</strong>
+                  <a href={src} target="_blank" rel="noreferrer" className="text-xs underline"
+                    aria-label={t("work.diagram.expand") + ", " + t(key + ".title")}>
+                    {t("work.diagram.expand")} ↗
+                  </a>
+                </div>
+                <p className="mt-1 text-sm leading-snug">{t(key + ".note")}</p>
+              </figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={t(key)} width={600} height={286} className="mx-auto block h-auto w-full max-w-[600px]" />
+            </figure>
+          );
+        }
+        const label = t("work.diagram.alt", { name });
         return (
           <a key={file} href={src} target="_blank" rel="noreferrer"
             className="block rounded-xl text-sm font-semibold text-ink hover:underline">
