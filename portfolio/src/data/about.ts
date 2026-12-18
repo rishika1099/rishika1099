@@ -91,7 +91,7 @@ export const timeline: Entry[] = [
   },
   {
     icon: "🐚",
-    when: "2023 – 2025",
+    when: "Aug 2023 - Jul 2025",
     title: "Software Engineer",
     section: "work",
     place: "Shell, Bengaluru",
