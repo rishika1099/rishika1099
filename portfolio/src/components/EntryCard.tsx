@@ -18,6 +18,7 @@ import type { Attachment, Entry } from "@/data/about";
 import { DomainChips, TechChips } from "./ProjectChips";
 import { copyToHtml, detailsToHtml, hasDetails as entryHasDetails } from "@/lib/copyRender";
 import { entryNoteKey } from "@/lib/aboutSections";
+import { entryLogo } from "@/lib/placeLogos";
 import { richToText } from "@/lib/richHtml";
 
 // A display copy can be missing (a GIF keeps its animation, so has none).
@@ -162,7 +163,8 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
   }, []);
 
   if (hidden) return null;
-  if (!entry.logo || broken) {
+  const logo = entryLogo(entry);
+  if (!logo || broken) {
     return (
       <span className="animate-float-med flex min-h-14 w-14 shrink-0 items-center justify-center self-stretch text-3xl">
         {entry.icon}
@@ -178,9 +180,8 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={ref}
-        // a sharp display copy (logos sit in a ~56px tile), not the original
-        src={`/api/attachment/${entry.logo.id}?s=320`}
-        alt={entry.logo.name}
+        src={logo.src}
+        alt={logo.name}
         decoding="async"
         onError={(e) => {
           if (!retryOriginal(e.currentTarget)) setBroken(true);
@@ -188,12 +189,16 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
         // contain, not cover: a wordmark cropped square stops being a logo
         className="h-full w-full rounded-2xl bg-white/85 object-contain p-1.5 ring-1 ring-white/70"
       />
-      <span
-        aria-hidden
-        className="absolute -bottom-1.5 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-cream text-sm shadow-sm ring-1 ring-white/80"
-      >
-        {entry.icon}
-      </span>
+      {/* not on the marks that ship with the site: it sat on top of their
+          lettering, hiding the G of GSAS */}
+      {entry.logo && (
+        <span
+          aria-hidden
+          className="absolute -bottom-1.5 -left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-cream text-sm shadow-sm ring-1 ring-white/80"
+        >
+          {entry.icon}
+        </span>
+      )}
     </span>
   );
 }
