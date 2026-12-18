@@ -330,6 +330,17 @@ export default function EntryCard({
   // The role and the place start at the card's edge, under the mark. The shelf
   // cards line their rows up with each other, so there they stay beside it.
   const shelf = inlineFiles || Boolean(summary);
+  // The work bars lead with the company and keep the dates in the far corner.
+  const work = companyTags && showFiles;
+  const place = (
+    <div className={work ? tagRow : companyTags ? `${tagRow} mt-1` : undefined}>
+      <div
+        className="rich-passage font-body text-sm font-semibold text-ink-soft"
+        dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
+      />
+      {companyTags && domains}
+    </div>
+  );
   const where = (
     <>
       {entry.subtitle && (
@@ -338,13 +349,7 @@ export default function EntryCard({
           html={copyToHtml(entry.subtitle)}
         />
       )}
-      <div className={companyTags ? `${tagRow} mt-1` : undefined}>
-        <div
-          className="rich-passage font-body text-sm font-semibold text-ink-soft"
-          dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
-        />
-        {companyTags && domains}
-      </div>
+      {!work && place}
     </>
   );
   const fills = useContext(FilledNotes);
@@ -406,10 +411,13 @@ export default function EntryCard({
           {!noMark && <EntryMark entry={entry} hidden={noMark} />}
           {/* room kept clear on the right for the corner icon */}
           <div className={`min-w-0 flex-1 ${hasDetails ? "pr-9" : ""}`}>
-            <div
-              className="rich-passage font-body text-sm italic text-ink-soft"
-              dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
-            />
+            <div className={work ? "sm:flex sm:items-start sm:justify-between sm:gap-4" : undefined}>
+              {work && place}
+              <div
+                className={`rich-passage shrink-0 font-body text-sm italic text-ink-soft ${work ? "max-sm:mt-1" : ""}`}
+                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
+              />
+            </div>
             <div className={tagRow}>
               <EvidenceHtml as="h3"
                 className="rich-passage font-body text-lg font-bold text-ink"
