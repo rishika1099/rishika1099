@@ -1,0 +1,53 @@
+name: Copy live edits into the repo
+
+# What is written in /edit and the atelier is saved in Netlify Blobs, so a pull
+# only ever brought down the default text. This copies the public part (page
+# text, About cards, project edits, contact links, published posts) into
+# portfolio/src/content/live once a day. Poems, drafts, photos and the guestbook
+# are never fetched. One way: the live site does not read these files.
+
+on:
+  schedule:
+    - cron: "20 6 * * *" # daily, 06:20 UTC
+  workflow_dispatch: # or run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-live-content
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check that private content is left out
+        run: node scripts/test-sync-live-content.mjs
+
+      - name: Copy the live content
+        env:
+          ADMIN_API_TOKEN: ${{ secrets.ADMIN_API_TOKEN }}
+        run: node scripts/sync-live-content.mjs
+
+      - name: Commit if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # staged before the check, because `git diff` cannot see new files
+          git add portfolio/src/content/live
+          if git diff --cached --quiet; then
+            echo "Nothing was edited since the last copy."
+            exit 0
+          fi
+          # the live site already shows these edits, so there is nothing to build
+          git commit -m "Copy the latest live edits into the repo [skip ci] [skip netlify]"
+          git pull --rebase --autostash
+          git push

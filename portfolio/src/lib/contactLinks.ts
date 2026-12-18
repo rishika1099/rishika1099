@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { readLocalOrLive } from "@/lib/liveCopy";
 
 export interface ContactLink {
   icon: string;
@@ -28,8 +29,8 @@ export async function getContactLinks(): Promise<ContactLink[]> {
     if (blobsEnabled()) {
       const s = await store("contact");
       raw = (await s.get(KEY, { type: "text" })) ?? null;
-    } else if (fs.existsSync(LOCAL_FILE)) {
-      raw = fs.readFileSync(LOCAL_FILE, "utf8");
+    } else {
+      raw = readLocalOrLive(LOCAL_FILE, "contact-links.json");
     }
     if (raw) {
       const parsed = JSON.parse(raw) as ContactLink[];

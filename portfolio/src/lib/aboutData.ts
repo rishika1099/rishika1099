@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { readLocalOrLive } from "@/lib/liveCopy";
 import {
   certifications as repoCertifications,
   education as repoEducation,
@@ -58,8 +59,8 @@ async function read(blobKey: string, localFile: string): Promise<AboutEntries | 
     if (blobsEnabled()) {
       const s = await store("about");
       raw = (await s.get(blobKey, { type: "text" })) ?? null;
-    } else if (fs.existsSync(localFile)) {
-      raw = fs.readFileSync(localFile, "utf8");
+    } else {
+      raw = readLocalOrLive(localFile, "about.json");
     }
     if (raw) {
       const parsed = JSON.parse(raw);

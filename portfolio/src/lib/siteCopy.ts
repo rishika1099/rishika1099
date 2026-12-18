@@ -11,6 +11,7 @@ import fs from "node:fs";
 import { cache } from "react";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { newerThanLive, readLocalOrLive } from "@/lib/liveCopy";
 import { readProjectOverrides } from "./projectOverrides";
 import { studyCopy, copyDefaults, type CopyMap } from "@/data/copy";
 
@@ -27,7 +28,11 @@ async function readMap(blobKey: string, localFile: string): Promise<CopyMap> {
       // read here would quietly write an old value back over a fresh edit
       const s = await store("copy");
       raw = (await s.get(blobKey, { type: "text", consistency: "strong" })) ?? null;
-    } else if (fs.existsSync(localFile)) {
+    } else if (blobKey === OVERRIDES_KEY) {
+      raw = readLocalOrLive(localFile, "copy.json");
+    } else if (newerThanLive(localFile, "copy.json")) {
+      // the live copy already has the pinned edits folded in, so a baseline
+      // from before it would only bring old wording back
       raw = fs.readFileSync(localFile, "utf8");
     }
     if (raw) {

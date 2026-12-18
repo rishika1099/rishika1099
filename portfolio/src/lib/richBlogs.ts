@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { newerThanLive, readLocalOrLive } from "@/lib/liveCopy";
 import { sanitizeRichHtml, richToText } from "@/lib/richHtml";
 import { slugify } from "@/lib/poems-store";
 import { categorize, detectDomains } from "@/lib/github-projects";
@@ -36,6 +37,19 @@ export function isLive(p: Pick<RichPost, "status" | "publishAt">): boolean {
 
 const LOCAL_DIR = path.join(process.cwd(), "src/content/blog-rich");
 
+// The live site's published posts, plus whatever was written on this machine.
+function localPosts(): RichPost[] {
+  const live = JSON.parse(readLocalOrLive("", "blogs.json") ?? "[]") as RichPost[];
+  const posts = new Map(live.map((p) => [p.slug, p]));
+  for (const f of fs.existsSync(LOCAL_DIR) ? fs.readdirSync(LOCAL_DIR) : []) {
+    if (!f.endsWith(".json")) continue;
+    const file = path.join(LOCAL_DIR, f);
+    const post = JSON.parse(fs.readFileSync(file, "utf8")) as RichPost;
+    if (!posts.has(post.slug) || newerThanLive(file, "blogs.json")) posts.set(post.slug, post);
+  }
+  return [...posts.values()];
+}
+
 export async function listRichPosts(): Promise<RichPost[]> {
   try {
     if (blobsEnabled()) {
@@ -46,13 +60,7 @@ export async function listRichPosts(): Promise<RichPost[]> {
       );
       return sortPosts(posts.filter((p): p is RichPost => !!p?.slug));
     }
-    if (!fs.existsSync(LOCAL_DIR)) return [];
-    return sortPosts(
-      fs
-        .readdirSync(LOCAL_DIR)
-        .filter((f) => f.endsWith(".json"))
-        .map((f) => JSON.parse(fs.readFileSync(path.join(LOCAL_DIR, f), "utf8")) as RichPost),
-    );
+    return sortPosts(localPosts());
   } catch {
     return [];
   }
@@ -95,8 +103,7 @@ export async function getRichPost(slug: string): Promise<RichPost | null> {
       const s = await store("blogs");
       return ((await s.get(slug, { type: "json" })) as RichPost) ?? null;
     }
-    const f = path.join(LOCAL_DIR, `${slug}.json`);
-    return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")) as RichPost) : null;
+    return localPosts().find((p) => p.slug === slug) ?? null;
   } catch {
     return null;
   }

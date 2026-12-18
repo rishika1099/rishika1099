@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { fetchLiveAttachment } from "@/lib/liveCopy";
 import { readVariant, removeVariant, writeVariant } from "@/lib/imageVariants";
 
 const LOCAL_DIR = path.join(process.cwd(), "src/content/attachments");
@@ -70,7 +71,18 @@ export async function readAttachment(id: string): Promise<AttachmentFile | null>
       return { buf: Buffer.from(ab), mime: meta?.mime ?? "application/octet-stream", name: meta?.name ?? id };
     }
     const f = path.join(LOCAL_DIR, id);
-    if (!fs.existsSync(f)) return null;
+    if (!fs.existsSync(f)) {
+      // uploaded on the live site: borrow it from there and keep it
+      const res = await fetchLiveAttachment(id);
+      if (!res) return null;
+      const buf = Buffer.from(await res.arrayBuffer());
+      const mime = res.headers.get("content-type") ?? "application/octet-stream";
+      const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] ?? id;
+      fs.mkdirSync(LOCAL_DIR, { recursive: true });
+      fs.writeFileSync(path.join(LOCAL_DIR, `${id}${META}`), JSON.stringify({ mime, name }));
+      fs.writeFileSync(f, buf);
+      return { buf, mime, name };
+    }
     const m = path.join(LOCAL_DIR, `${id}${META}`);
     const meta = fs.existsSync(m) ? (JSON.parse(fs.readFileSync(m, "utf8")) as { mime?: string; name?: string }) : {};
     return { buf: fs.readFileSync(f), mime: meta.mime ?? "application/octet-stream", name: meta.name ?? id };
@@ -133,7 +145,13 @@ export async function readAttachmentVariant(id: string, size: AttachmentSize): P
   const original = await readAttachment(id);
   if (!original) return null;
   let source: Buffer | null = original.buf;
-  if (kindForMime(original.mime) === "pdf") source = await readVariant(PREVIEW_KEY(id));
+  if (kindForMime(original.mime) === "pdf") {
+    source = await readVariant(PREVIEW_KEY(id));
+    if (!source && !blobsEnabled()) {
+      const res = await fetchLiveAttachment(id, "?s=1600");
+      if (res) source = Buffer.from(await res.arrayBuffer());
+    }
+  }
   else if (original.mime === "image/gif") return null; // keep animation: serve the original
   if (!source) return null;
   const bytes = await encode(source, size);

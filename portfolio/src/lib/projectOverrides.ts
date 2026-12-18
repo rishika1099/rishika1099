@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { blobsEnabled, store } from "@/lib/blobs";
+import { readLocalOrLive } from "@/lib/liveCopy";
 import type { Category, Domain } from "@/data/projects";
 
 export interface ProjectOverride {
@@ -37,8 +38,8 @@ export async function readProjectOverrides(): Promise<OverrideMap> {
     if (blobsEnabled()) {
       const s = await store("projects");
       raw = (await s.get(KEY, { type: "text", consistency: "strong" })) ?? null;
-    } else if (fs.existsSync(LOCAL_FILE)) {
-      raw = fs.readFileSync(LOCAL_FILE, "utf8");
+    } else {
+      raw = readLocalOrLive(LOCAL_FILE, "project-overrides.json");
     }
     if (raw) return JSON.parse(raw) as OverrideMap;
   } catch {
