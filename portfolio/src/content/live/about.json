@@ -217,7 +217,7 @@
       ],
       "icon": "💬",
       "note": "From tokenization and transformers through RLHF, agents, and interpretability.&nbsp;<span style=\"font-weight: 600;\">Taught by </span><a href=\"https://www.cs.columbia.edu/~johnhew/coms4705/index.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: rgb(135, 58, 120); font-weight: 600;\">John Hewitt</a>",
-      "place": "Columbia University, Computer Science",
+      "place": "Columbia CS",
       "subtitle": "<span style=\"font-size: 16px;\">Teaching Assistant, COMS 4705</span>",
       "tech": [
         "NLP",
@@ -238,7 +238,7 @@
       ],
       "icon": "🏛️",
       "note": "AI fundamentals for policy students, and how to turn a policy problem into an AI solution.",
-      "place": "Columbia University, SIPA",
+      "place": "Columbia SIPA",
       "subtitle": "<span style=\"font-size: 16px;\">Teaching Assistant</span>",
       "tech": [
         "Machine Learning"
@@ -302,7 +302,7 @@
         "Machine Learning"
       ],
       "title": "Software Engineer",
-      "when": "2023 – 2025"
+      "when": "Aug 2023 - Jul 2025"
     },
     {
       "attachments": [
@@ -376,7 +376,7 @@
       ],
       "icon": "🌊",
       "note": "Working out which ocean measurements are worth taking, by scoring how much each one actually improves our picture of the carbon sink.",
-      "place": "Lamont-Doherty Earth Observatory",
+      "place": "LDEO",
       "section": "research",
       "tech": [
         "Machine Learning",
@@ -397,7 +397,7 @@
       ],
       "icon": "👁️",
       "note": "Teaching a model to look where an expert looks, so automated glaucoma screening can be checked by the clinician relying on it.",
-      "place": "AI4VS Lab, Irving Medical Center",
+      "place": "AI4VS Lab",
       "section": "research",
       "tech": [
         "Computer Vision",
@@ -419,7 +419,7 @@
       ],
       "icon": "🏥",
       "note": "An LLM pipeline that turns years of messy clinical notes into structured, research-ready data, with patient privacy and accuracy built in.",
-      "place": "Irving Medical Center",
+      "place": "CUIMC",
       "section": "research",
       "tech": [
         "Generative AI",
@@ -441,7 +441,7 @@
       ],
       "icon": "⚖️",
       "note": "An LLM framework that scores defense manufacturers on human-rights due diligence, and then checks its own judgments against expert raters.",
-      "place": "Columbia University, GSAS",
+      "place": "GSAS",
       "section": "research",
       "tech": [
         "Generative AI"
