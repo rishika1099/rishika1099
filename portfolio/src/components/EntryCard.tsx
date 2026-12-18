@@ -166,17 +166,15 @@ function EntryMark({ entry, hidden }: { entry: Entry; hidden?: boolean }) {
   const logo = entryLogo(entry);
   if (!logo || broken) {
     return (
-      <span className="animate-float-med flex min-h-14 w-14 shrink-0 items-center justify-center self-stretch text-3xl">
+      <span className="animate-float-med flex h-14 w-14 shrink-0 items-center justify-center text-3xl">
         {entry.icon}
       </span>
     );
   }
   return (
-    // Stretched to the height of the heading beside it, so the tile runs down to
-    // where the description starts instead of leaving a hole under a 56px
-    // square. The picture stays contained and centred inside it: it is the
-    // tile that fills the space, not a stretched logo.
-    <span className="relative flex min-h-14 w-14 shrink-0 items-center justify-center self-stretch">
+    // Always a square. It used to stretch to the height of the heading beside
+    // it, which left a small logo floating in a tall white box.
+    <span className="relative flex h-14 w-14 shrink-0 items-center justify-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         ref={ref}
@@ -329,10 +327,9 @@ export default function EntryCard({
   const tagRow = companyTags ? "flex flex-wrap items-center gap-x-2 gap-y-1" : undefined;
   const domains = <DomainChips domains={entry.domains} inline={companyTags} />;
   const tech = entry.tech && <TechChips categories={entry.tech} inline={companyTags} />;
-  // The two-across cards (teaching, research) keep the mark a small square, and
-  // start the role and the place at the card's edge underneath it. Beside a
-  // stretched tile those lines were squeezed into half a narrow card.
-  const compact = companyTags && !showFiles;
+  // The role and the place start at the card's edge, under the mark. The shelf
+  // cards line their rows up with each other, so there they stay beside it.
+  const shelf = inlineFiles || Boolean(summary);
   const where = (
     <>
       {entry.subtitle && (
@@ -399,13 +396,13 @@ export default function EntryCard({
         </span>
       )}
       <div
-        className={`relative z-10 w-full text-left ${inlineFiles || summary ? "row-span-2 grid grid-rows-subgrid" : ""} ${hasDetails ? "pointer-events-none" : ""}`}
+        className={`relative z-10 w-full text-left ${shelf ? "row-span-2 grid grid-rows-subgrid" : ""} ${hasDetails ? "pointer-events-none" : ""}`}
       >
         {/* The heading stays beside the mark, the prose runs under it.
             Letting the title itself wrap around a float dropped its last word
             to the far left below the emoji, dangling under an indented line
             above it. Only what reads as a paragraph should flow that way. */}
-        <div className={compact ? "flex gap-4 [&>span]:h-14" : companyTags ? "flex gap-4 max-md:[&>span]:h-14" : "flex gap-4"}>
+        <div className="flex gap-4">
           {!noMark && <EntryMark entry={entry} hidden={noMark} />}
           {/* room kept clear on the right for the corner icon */}
           <div className={`min-w-0 flex-1 ${hasDetails ? "pr-9" : ""}`}>
@@ -420,11 +417,11 @@ export default function EntryCard({
               />
               {companyTags && tech}
             </div>
-            {!compact && where}
+            {shelf && where}
           </div>
         </div>
-        {compact && <div className="mt-2">{where}</div>}
-        <div className={inlineFiles || summary ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
+        {!shelf && <div className="mt-2">{where}</div>}
+        <div className={shelf ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
           {inlineFiles && files.length > 0 && (
             <div className="pointer-events-auto w-[4.5rem] shrink-0">
               <Attachments entry={entry} onMore={() => setOpen(true)} />
