@@ -1,0 +1,12 @@
+{
+  "fine-tuning-vs-transfer-learning": {
+    "domains": [
+      "Healthcare"
+    ],
+    "excerpt": "What changed when I stopped treating VGG19 as a fixed feature extractor and let part of it learn.",
+    "tech": [
+      "Deep Learning"
+    ],
+    "title": "Fine-Tuning vs Transfer Learning: What I Learned Teaching VGG19 to Read Kidney CT Scans"
+  }
+}

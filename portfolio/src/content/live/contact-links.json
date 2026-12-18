@@ -1,0 +1,26 @@
+[
+  {
+    "href": "mailto:rm4318@columbia.edu",
+    "icon": "📧",
+    "label": "Email",
+    "value": "rm4318@columbia.edu"
+  },
+  {
+    "href": "https://linkedin.com/in/rishika-mamidibathula",
+    "icon": "💼",
+    "label": "LinkedIn",
+    "value": "in/rishika-mamidibathula"
+  },
+  {
+    "href": "https://github.com/rishika1099",
+    "icon": "🐱",
+    "label": "GitHub",
+    "value": "github.com/rishika1099"
+  },
+  {
+    "href": "https://rishika1099.substack.com",
+    "icon": "📰",
+    "label": "Substack",
+    "value": "rishika1099.substack.com"
+  }
+]

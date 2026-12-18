@@ -1,0 +1,555 @@
+{
+  "certifications": [
+    {
+      "attachments": [
+        {
+          "id": "50dfe0acf5134b00925b",
+          "kind": "pdf",
+          "name": "Azure AI-900.pdf"
+        }
+      ],
+      "details": [
+        "AI workloads and the responsible-AI principles they are judged against: fairness, reliability and safety, privacy and security, inclusiveness, transparency, accountability.",
+        "Core machine learning: regression, classification and clustering scenarios, features and labels, training versus validation data, and where deep learning fits.",
+        "Computer vision: image classification, object detection, optical character recognition and face detection, through Azure AI Vision.",
+        "Natural language processing: key-phrase extraction, entity recognition, sentiment analysis, speech recognition and translation, through Azure AI Language and Speech.",
+        "Generative AI: what the models do, where they are appropriate, the responsible-AI considerations specific to them, and the Azure OpenAI service."
+      ],
+      "icon": "☁️",
+      "note": "Microsoft's foundational credential for AI and machine learning on Azure.",
+      "place": "Microsoft · AI-900",
+      "title": "Microsoft Certified: Azure AI Fundamentals",
+      "when": ""
+    },
+    {
+      "attachments": [
+        {
+          "id": "558d52d88bd845c199a0",
+          "kind": "pdf",
+          "name": "Azure AZ-900.pdf"
+        }
+      ],
+      "details": [
+        "Cloud computing itself: the shared responsibility model, public, private and hybrid models, consumption-based pricing, serverless, and when IaaS, PaaS or SaaS is the right shape.",
+        "Azure's architecture: regions and region pairs, availability zones, resources and resource groups, subscriptions and management groups.",
+        "Compute and networking: virtual machines, containers and functions, virtual networks and subnets, peering, VPN Gateway and ExpressRoute.",
+        "Storage: service types, access tiers, redundancy options and migration paths.",
+        "Identity and security: Microsoft Entra ID, single sign-on and multifactor authentication, conditional access, role-based access control, Zero Trust and defence in depth.",
+        "Management and governance: cost management and tagging, Azure Policy and resource locks, ARM templates and infrastructure as code, and Azure Monitor."
+      ],
+      "icon": "☁️",
+      "note": "Microsoft's foundational credential for cloud concepts and the Azure platform.",
+      "place": "Microsoft · AZ-900",
+      "title": "Microsoft Certified: Azure Fundamentals",
+      "when": ""
+    },
+    {
+      "attachments": [
+        {
+          "id": "a569e3363ebc4693bf14",
+          "kind": "pdf",
+          "name": "Amazon ML Summer School.pdf"
+        }
+      ],
+      "details": [
+        "Supervised learning and deep neural networks.",
+        "Unsupervised learning and dimensionality reduction.",
+        "Probabilistic graphical models.",
+        "Sequential learning.",
+        "Causal inference.",
+        "Reinforcement learning."
+      ],
+      "icon": "📦",
+      "note": "Selective machine-learning programme taught by Amazon scientists, across eight sessions in July 2022.",
+      "place": "Amazon",
+      "title": "Amazon ML Summer School",
+      "when": "Jul 2022"
+    },
+    {
+      "attachments": [
+        {
+          "id": "02d20d2ea3b64f81aca8",
+          "kind": "pdf",
+          "name": "Udacity AI.pdf"
+        }
+      ],
+      "details": [
+        "Python for AI work: control flow, data structures, functions and error handling.",
+        "The scientific stack: NumPy arrays, pandas Series and DataFrames, and plotting with Matplotlib.",
+        "The mathematics underneath: linear algebra and calculus essentials for neural networks.",
+        "Neural networks from the ground up: perceptrons, gradient descent and backpropagation.",
+        "Building and training models in PyTorch, including transfer learning on a pretrained network."
+      ],
+      "icon": "🎓",
+      "note": "Udacity nanodegree in Python for AI, finished December 2022.",
+      "place": "Udacity",
+      "title": "AI Programming with Python Nanodegree",
+      "when": "Dec 2022"
+    },
+    {
+      "attachments": [
+        {
+          "id": "0e5f7764766b4b2e9518",
+          "kind": "pdf",
+          "name": "Udacity ML.pdf"
+        }
+      ],
+      "details": [
+        "Supervised and unsupervised learning, and the steps of framing a problem as a machine-learning one.",
+        "Software engineering practice as it applies to data science: clean code, testing, logging and code review.",
+        "Object-oriented programming, up to building and packaging a Python class.",
+        "Computer vision, reinforcement learning and generative AI, using the AWS tools built for each."
+      ],
+      "icon": "☁️",
+      "note": "AWS and Udacity's machine-learning foundations course, finished November 2022.",
+      "place": "Udacity · Amazon Web Services",
+      "title": "AWS Machine Learning Foundations",
+      "when": "Nov 2022"
+    },
+    {
+      "attachments": [
+        {
+          "id": "9e61394638044b8099d0",
+          "kind": "image",
+          "name": "1711078092957.jpeg"
+        }
+      ],
+      "details": [
+        "Fundamentals of testing: why testing is necessary, the seven testing principles, the test process, and the psychology of testing.",
+        "Testing throughout the software development lifecycle: test levels, test types, and maintenance testing.",
+        "Static testing: reviews and static analysis, and the review process.",
+        "Test techniques: black-box, white-box and experience-based, including equivalence partitioning, boundary value analysis, decision tables, state transition and statement and decision coverage.",
+        "Test management: organisation, planning and estimation, monitoring and control, configuration management, risk-based testing and defect management.",
+        "Tool support for testing: tool categories, and the benefits and risks of test automation."
+      ],
+      "icon": "🧪",
+      "note": "Foundation Level Certificate in Software Testing (CTFL)",
+      "place": "ISTQB",
+      "title": "Certified Tester, Foundation Level",
+      "when": "Jan 2024"
+    }
+  ],
+  "education": [
+    {
+      "attachments": [
+        {
+          "id": "b688f959874444bb9e13",
+          "kind": "image",
+          "name": "DSI.jpg"
+        },
+        {
+          "id": "2d8067b9aef441debd8d",
+          "kind": "pdf",
+          "name": "Transcript Spring 2026.pdf"
+        },
+        {
+          "id": "53ab2c40a3f344218b81",
+          "kind": "image",
+          "name": "DSISC.jpeg"
+        },
+        {
+          "id": "0f6b327820194aeab5e1",
+          "kind": "image",
+          "name": "six sigma.JPG"
+        }
+      ],
+      "details": [
+        "**Coursework:** Applied Deep Learning, LLM-based Generative AI Systems, Causal Inference, High Performance Machine Learning, Machine Learning, Statistical Inference and Modelling, Exploratory Data Analysis and Visualization, and Agentic AI.",
+        "Research assistant on two LLM projects: clinical phenotyping and human-rights evaluation."
+      ],
+      "icon": "🦁",
+      "logo": {
+        "id": "2e443c9a61524e7ea361",
+        "kind": "image",
+        "name": "columbia.jpg"
+      },
+      "note": "GPA 3.88, focus on machine learning, LLM systems, and causal inference.",
+      "place": "Columbia University, New York",
+      "subtitle": "Data Science",
+      "title": "Master of Science",
+      "when": "2025 – present"
+    },
+    {
+      "attachments": [
+        {
+          "id": "c02e9e2b5b2c455f89c2",
+          "kind": "pdf",
+          "name": "19BDS0163_Rishikas_VIT_Transcript.pdf"
+        },
+        {
+          "id": "f6c539a106ba4408a1aa",
+          "kind": "pdf",
+          "name": "Merit Scholarship.pdf"
+        },
+        {
+          "id": "06249190273542d0ac52",
+          "kind": "pdf",
+          "name": "Program Representative.pdf"
+        }
+      ],
+      "details": [
+        "Merit Scholarship recipient, 2019 to 2023.",
+        "**Data Science coursework:** Artificial Intelligence, Machine Learning, Deep Learning, Natural Language Processing, Image Processing, Predictive Analytics, Business Intelligence and Analytics, and Social and Information Networks.",
+        "**Computer Science coursework:** Data Structures and Algorithms, Object-Oriented Programming, Database Management Systems, Operating Systems, Computer Architecture, Theory of Computation and Compiler Design, Network and Communication, Internet Programming and Web Technologies, Internet of Things, and Cryptography and Network Security.",
+        "**Mathematics coursework:** Calculus, Applied Linear Algebra, Discrete Mathematics and Graph Theory, Statistics, and Differential Equations."
+      ],
+      "icon": "🎓",
+      "logo": {
+        "id": "e11a9fb7d5494af699f1",
+        "kind": "image",
+        "name": "vit.jpeg"
+      },
+      "note": "4.0/4.0 GPA · graduated ranked 7th of ~200 (top 4%).",
+      "place": "Vellore Institute of Technology (VIT)",
+      "subtitle": "Computer Science & Data Science",
+      "title": "Bachelor of Technology",
+      "when": "2019 – 2023"
+    }
+  ],
+  "teaching": [
+    {
+      "details": [
+        "**Foundations:** language modeling, tokenization, and representation learning, from architectures to how they learn.",
+        "**Transformers:** self-attention, GPUs and parallelizable architectures, pretraining, and finetuning and sampling.",
+        "**Alignment and agents:** instruction following and RLHF, RLVR and agent alignment, and retrieval and tools.",
+        "**Evaluation and responsibility:** tasks and evaluation, experimental design, AI safety, bias, fairness and privacy, and interpretability and analysis.",
+        "**Also:** building a machine translation system, diffusion models, and the history of NLP."
+      ],
+      "icon": "💬",
+      "note": "From tokenization and transformers through RLHF, agents, and interpretability.&nbsp;<span style=\"font-weight: 600;\">Taught by </span><a href=\"https://www.cs.columbia.edu/~johnhew/coms4705/index.html\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: rgb(135, 58, 120); font-weight: 600;\">John Hewitt</a>",
+      "place": "Columbia University, Computer Science",
+      "subtitle": "<span style=\"font-size: 16px;\">Teaching Assistant, COMS 4705</span>",
+      "tech": [
+        "NLP",
+        "Generative AI",
+        "Deep Learning"
+      ],
+      "title": "Natural Language Processing",
+      "when": "Fall 2026"
+    },
+    {
+      "details": [
+        "**Foundations:** the fundamentals of AI, and the mathematical and programming principles behind common machine learning algorithms for prediction, classification and clustering.",
+        "**In practice:** applications of AI across business, non-profits and government, and its implications for the future of governance.",
+        "**Concept to Implementation:** student groups identify a public policy problem, work through the data and algorithmic considerations, and propose an AI-driven solution."
+      ],
+      "domains": [
+        "Public Sector"
+      ],
+      "icon": "🏛️",
+      "note": "AI fundamentals for policy students, and how to turn a policy problem into an AI solution.",
+      "place": "Columbia University, SIPA",
+      "subtitle": "<span style=\"font-size: 16px;\">Teaching Assistant</span>",
+      "tech": [
+        "Machine Learning"
+      ],
+      "title": "AI for Public Policy",
+      "when": "Spring 2026"
+    }
+  ],
+  "timeline": [
+    {
+      "details": [
+        "Built a full explainability framework for a child welfare risk model trained on 900K+ records, turning black-box predictions into transparent, policy-defensible decisions through configurable operating thresholds spanning 25-80% recall (0.799 ROC-AUC, 7.2x base-rate precision).",
+        "Established through noise-control testing that only 15 of 149 features carried signal distinguishable from random, setting a defensible upper limit on what the agency can legitimately claim from any feature ranking.",
+        "Designed a three-level reliability audit showing feature explanations reproduce across independent evaluation sets (rank correlation 0.991), evidence that explanations are stable rather than artifacts of one data split.",
+        "Implemented SHAP, LIME, DALEX, ICE, ALE, H-statistic interaction analysis, DiCE counterfactuals, conformal prediction, fairness auditing, and faithfulness curves across a versioned Random Forest pipeline.",
+        "Delivered an interactive Streamlit dashboard making model behaviour legible to non-technical policy staff, plus a formal research report and executive presentation, revised against structured senior-reviewer feedback."
+      ],
+      "domains": [
+        "Public Sector",
+        "Human Rights"
+      ],
+      "icon": "⚠️",
+      "logo": {
+        "id": "58b5f85814a24fe38244",
+        "kind": "image",
+        "name": "ACS-Logoweb.jpg"
+      },
+      "note": "Making a child-welfare risk model explain itself, so the people it affects can be told honestly what it does and doesn't know.",
+      "place": "NYC Administration for Children's Services",
+      "section": "work",
+      "tech": [
+        "Machine Learning",
+        "Predictive Analysis"
+      ],
+      "title": "Data Science Intern",
+      "when": "Jun – Aug 2026"
+    },
+    {
+      "details": [
+        "Developed ML forecasting solutions in Databricks (PySpark, SQL) across 12 business units, cutting forecast error by 23% and enabling $100K+ in annual cost optimisation decisions.",
+        "Spearheaded the LE Automation Project, building predictive financial models on SCS and HALT data and deploying outputs into Power BI and Power Apps, putting predictions in front of executive decision-makers rather than leaving them in notebooks.",
+        "Built and owned production data pipelines and feature engineering workflows end to end, from ingestion and transformation through deployment, monitoring and retraining.",
+        "Designed and deployed Blue Prism RPA bots across upstream and procurement workflows with structured logging and retry logic, saving 120+ hours of manual effort per quarter and raising SLA compliance from 92% to 99%.",
+        "Partnered with business stakeholders to turn operational questions into modelling problems, led UAT sessions, and drove adoption across teams.",
+        "Worked across Azure DevOps, SQL Server, Power Automate, Selenium, Shibumi and CyberArk, applying CI/CD practices for reliable deployment."
+      ],
+      "domains": [
+        "Finance"
+      ],
+      "icon": "🔋",
+      "logo": {
+        "id": "61df9f8a39744f9eacfb",
+        "kind": "image",
+        "name": "Color-Shell-Logo.jpg"
+      },
+      "note": "Built and deployed machine-learning forecasting pipelines in Databricks across 12 business units.",
+      "place": "Shell, Bengaluru",
+      "section": "work",
+      "tech": [
+        "Predictive Analysis",
+        "Machine Learning"
+      ],
+      "title": "Software Engineer",
+      "when": "2023 – 2025"
+    },
+    {
+      "attachments": [
+        {
+          "id": "b522f25aed7a4a99a345",
+          "kind": "pdf",
+          "name": "Novartis Training.pdf"
+        }
+      ],
+      "details": [
+        "Built an LLM-assisted workflow orchestrating ChatGPT through Power Automate to map drug identifiers across European and Indian regional coding systems, automating a cross-reference task that previously required manual lookup and enabling reliable joins between multi-market datasets.",
+        "Engineered an NLP pipeline over clinical trial documents for drug-level sentiment mining, automated summarisation and outcome extraction, saving 72+ hours of manual literature review per quarter.",
+        "Developed predictive and time-series forecasting models on supply chain and environmental operations data in Python and Alteryx, supporting a Net-Zero initiative targeting a 19% annual carbon footprint reduction.",
+        "Automated PDF-to-Excel extraction pipelines, removing a recurring manual data-entry bottleneck, and delivered results through Qlik Sense dashboards.",
+        "Placed 3rd in the Odyssey Hackathon for applying NLP to healthcare data analysis."
+      ],
+      "domains": [
+        "Healthcare"
+      ],
+      "icon": "💊",
+      "logo": {
+        "id": "7baaf6520ae443879daa",
+        "kind": "image",
+        "name": "no.jpeg"
+      },
+      "note": "An early production use of LLMs in a regulated pharma environment, plus the NLP and forecasting around it.",
+      "place": "Novartis, Hyderabad",
+      "section": "work",
+      "tech": [
+        "NLP",
+        "Predictive Analysis"
+      ],
+      "title": "Data Science Intern",
+      "when": "Jan – Jul 2023"
+    },
+    {
+      "attachments": [
+        {
+          "id": "89aeef29de944237bed2",
+          "kind": "pdf",
+          "name": "SLU Internship.pdf"
+        }
+      ],
+      "details": [
+        "Analysed Facebook ad campaign data to surface CTR, reach and engagement patterns, translating raw platform data into insights that informed targeting and strategy.",
+        "Delivered recommendations on budget allocation that improved campaign performance and ROI.",
+        "Built interactive Tableau dashboards with the university marketing team, making performance metrics self-serve for non-technical decision-makers."
+      ],
+      "domains": [
+        "Education"
+      ],
+      "icon": "📱",
+      "logo": {
+        "id": "146a0ad71c694e99a4bd",
+        "kind": "image",
+        "name": "logowithyear_rgb.jpg"
+      },
+      "note": "Turning raw campaign data into something the marketing team could actually steer by.",
+      "place": "Saint Louis University",
+      "section": "work",
+      "tech": [
+        "Statistical Modeling"
+      ],
+      "title": "Data Visualization Intern",
+      "when": "Feb – Mar 2022"
+    },
+    {
+      "details": "<p dir=\"ltr\" style=\"display: inline !important;\"><p>Working out which ocean CO₂ measurements are worth taking, by scoring how much each part of the ship record improves reconstructions of the ocean carbon sink.</p></p><ul dir=\"ltr\"><li>Extended a Data Shapley pipeline that values SOCAT ship data (about 315,000 gridded observations) by ocean biome and by time window. Each source is scored by how much it lowers the error of an XGBoost pCO₂ reconstruction, inside 5 Earth system model testbeds where the true ocean is known everywhere.</li><li>Found that the last 3 years of ship data remove about 25% of global reconstruction error (2.3 of 9.3 µatm). The same amount of data spread over alternate years removes 2.3x less, which shows that a continuous record matters, not just the number of measurements.</li><li>Identified where the value sits: the equatorial Pacific holds 26% of global value, one Southern Ocean biome holds 38% of the value for the Southern Ocean target, and one North Atlantic gyre holds 57% of the value for its region. Each biome's value has a 95% confidence interval and is checked for agreement across the 5 models.</li><li>Designed season removal experiments with size-matched random controls (360 retrained models). Austral winter data south of 30°S is only 2% of the record, but removing it raises Southern Ocean error by about 20% and global error 30x more than removing random data. Per measurement, it is the most valuable season, worth 2.5x autumn data.</li></ul>",
+      "domains": [
+        "Climate"
+      ],
+      "icon": "🌊",
+      "note": "Working out which ocean measurements are worth taking, by scoring how much each one actually improves our picture of the carbon sink.",
+      "place": "Lamont-Doherty Earth Observatory",
+      "section": "research",
+      "tech": [
+        "Machine Learning",
+        "Statistical Modeling"
+      ],
+      "title": "Ocean Carbon Data Valuation",
+      "when": "Sep 2026 – Present"
+    },
+    {
+      "details": [
+        "Developing gaze-augmented deep learning models for glaucoma diagnosis that fuse clinician eye-tracking signals with OCT report features, using expert visual search behaviour as a supervisory signal so model attention aligns with where trained readers actually look.",
+        "Building toward diagnostic systems whose reasoning is auditable by clinicians, addressing the interpretability barrier that keeps automated screening for irreversible vision loss out of routine ophthalmic practice despite strong benchmark performance.",
+        "Contributing to parallel vision workstreams including eye-tracking analysis on age-related macular degeneration B-scans and retinal screening for systemic risk, building shared infrastructure for gaze-conditioned model training across imaging modalities.",
+        "Replicating and extending published gaze-augmented Vision Transformer results, grounding architecture decisions in prior literature rather than ad hoc experimentation."
+      ],
+      "domains": [
+        "Healthcare"
+      ],
+      "icon": "👁️",
+      "note": "Teaching a model to look where an expert looks, so automated glaucoma screening can be checked by the clinician relying on it.",
+      "place": "AI4VS Lab, Irving Medical Center",
+      "section": "research",
+      "tech": [
+        "Computer Vision",
+        "Deep Learning"
+      ],
+      "title": "Ophthalmic AI &amp; Eye Tracking",
+      "when": "Jul 2026 – Present"
+    },
+    {
+      "details": [
+        "Built a GPT-4.1-based clinical information extraction system converting unstructured multi-specialty EHR notes into 56 structured cardiac sarcoidosis phenotype variables across a 118-patient cohort, replacing months of manual chart abstraction with an analysis-ready dataset.",
+        "Engineered a hybrid regex and LLM de-identification layer, longitudinal record reconstruction across fragmented note histories, and token-aware chunking with multi-pass long-context handling to process documents exceeding model context limits without losing clinical detail.",
+        "Designed hallucination-aware validation that flags unsupported extractions rather than silently accepting them, a prerequisite for using LLM output in clinical research where fabricated values propagate into published findings.",
+        "Delivered harmonised, temporally structured cohorts now underpinning a clinical outcomes manuscript in preparation, alongside a multi-sheet output pipeline used by clinician reviewers for adjudication.",
+        "Collaborated with the PI, a co-RA and clinician reviewers to iterate extraction schemas against real chart review, tightening field definitions wherever model and human disagreed."
+      ],
+      "domains": [
+        "Healthcare"
+      ],
+      "icon": "🏥",
+      "note": "An LLM pipeline that turns years of messy clinical notes into structured, research-ready data, with patient privacy and accuracy built in.",
+      "place": "Irving Medical Center",
+      "section": "research",
+      "tech": [
+        "Generative AI",
+        "NLP"
+      ],
+      "title": "Clinical LLM &amp; Phenotyping",
+      "when": "Jan 2026 – Present"
+    },
+    {
+      "details": [
+        "Developed a two-stage retrieval-augmented LLM framework scoring 27 global defense manufacturers across 9 human-rights due-diligence dimensions, combining automated web search, evidence synthesis and chain-of-thought reasoning to produce explainable, source-grounded assessments.",
+        "Cut manual analyst review effort by roughly 80% while preserving full traceability, since every score arrives with retrieved evidence a human reviewer can independently verify.",
+        "Quantified LLM-human agreement using weighted Cohen's kappa, Krippendorff's alpha, rank correlation, MAE and confusion-matrix analysis, establishing whether automated policy-risk assessment can be trusted at all, a validation step most LLM pipelines skip entirely.",
+        "Grounded children's-rights scoring in the UNICEF Children's Rights and Business Principles, so the rubric reflects an established international standard rather than an ad hoc definition of compliance.",
+        "Built the pipeline on the Anthropic API with versioned prompts and structured multi-sheet output, delivering results directly usable by political-science collaborators without technical translation."
+      ],
+      "domains": [
+        "Human Rights"
+      ],
+      "icon": "⚖️",
+      "note": "An LLM framework that scores defense manufacturers on human-rights due diligence, and then checks its own judgments against expert raters.",
+      "place": "Columbia University, GSAS",
+      "section": "research",
+      "tech": [
+        "Generative AI"
+      ],
+      "title": "Human Rights LLM Evaluation",
+      "when": "Jan 2026 – Present"
+    }
+  ],
+  "volunteering": [
+    {
+      "details": [
+        "Acts as a liaison between EGSC and the M.S. in Data Science program.",
+        "Brings student concerns and ideas to the council's weekly general body meeting.",
+        "Represents the department to Columbia Engineering's administration, and helps organize EGSC events."
+      ],
+      "icon": "🏛️",
+      "logo": {
+        "id": "716d81a570084532a089",
+        "kind": "image",
+        "name": "egsc.png"
+      },
+      "note": "Elected by fellow M.S. Data Science students to represent the program on Columbia Engineering's graduate student council. The link between the council and the program: carrying student concerns and ideas to its general body, and the department's voice to the school's administration.",
+      "place": "EGSC, Columbia University",
+      "title": "Department Representative",
+      "when": "Sep 2026 to present"
+    },
+    {
+      "details": [
+        "Promoting council initiatives across the DSI community.",
+        "Helping students stay informed, build meaningful connections, and make the most of their time at Columbia.",
+        "<strong>Built for it:</strong> the <a href=\"https://dsi-course-evaluation.streamlit.app/\" target=\"_blank\" rel=\"noopener noreferrer\">DSI Course Evaluation website</a>, a course decision dashboard for Columbia MSDS students."
+      ],
+      "icon": "🗳️",
+      "logo": {
+        "id": "3fbabe4df6704618b2b2",
+        "kind": "image",
+        "name": "dsi-student-council.png"
+      },
+      "note": "A voting member of the DSI student council, in its Communications & Professional Resources and Social departments. Connects students with internships, research openings, networking events and career resources.",
+      "place": "DSI, Columbia University",
+      "title": "Student Council Voting Member",
+      "when": "Sep 2025 to present"
+    },
+    {
+      "details": [
+        "Helped organize events, workshops and discussions that made Shell a more supportive place for LGBTQ+ employees.",
+        "Worked to make policies and practices inclusive and representative of diverse perspectives.",
+        "Part of building an open, welcoming culture at Shell."
+      ],
+      "icon": "🌈",
+      "logo": {
+        "id": "61df9f8a39744f9eacfb",
+        "kind": "image",
+        "name": "Color-Shell-Logo.jpg"
+      },
+      "note": "A member of Shell's LGBTQ+ network, promoting inclusivity across the organization. Helped organize events, workshops and discussions for LGBTQ+ employees, and worked for policies that represented diverse perspectives.",
+      "place": "Shell",
+      "title": "LGBTQIA+ Volunteer",
+      "when": "Aug 2023 to Jul 2025"
+    },
+    {
+      "details": [
+        "Helped organize events and initiatives that improved understanding of accessibility challenges.",
+        "Advocated for policies and practices that gave employees with disabilities the resources and support they needed.",
+        "Part of making Shell a more accessible and supportive workplace for everyone."
+      ],
+      "icon": "♿",
+      "logo": {
+        "id": "61df9f8a39744f9eacfb",
+        "kind": "image",
+        "name": "Color-Shell-Logo.jpg"
+      },
+      "note": "Part of Shell's enABLE network, raising awareness of the needs of employees with disabilities. Helped organize events on accessibility challenges, and advocated for policies that gave colleagues the support they needed.",
+      "place": "Shell",
+      "title": "enABLE Networks Volunteer",
+      "when": "Aug 2023 to Jul 2025"
+    },
+    {
+      "details": [
+        "Kept communication open between students and faculty, and resolved academic concerns quickly.",
+        "Shared student feedback to improve the curriculum, and mentored junior students.",
+        "Organized events that brought the program together and built a strong sense of community."
+      ],
+      "icon": "🙋",
+      "logo": {
+        "id": "e11a9fb7d5494af699f1",
+        "kind": "image",
+        "name": "vit.jpeg"
+      },
+      "note": "Three years as the link between the students and faculty of her program. Resolved academic concerns quickly, shared feedback that shaped the curriculum, mentored junior students and organized events for the cohort.",
+      "place": "VIT, Vellore",
+      "title": "Program Representative",
+      "when": "Jul 2020 to Jun 2023"
+    },
+    {
+      "details": [
+        "Helped organize community outreach programs, fundraising efforts and awareness campaigns."
+      ],
+      "icon": "🌱",
+      "logo": {
+        "id": "a62fe42e6f134385b72b",
+        "kind": "image",
+        "name": "images.jpeg"
+      },
+      "note": "Volunteered on initiatives for underprivileged children and marginalized communities, helping organize community outreach programs, fundraising efforts and awareness campaigns.",
+      "place": "Ayuda NGO",
+      "title": "Student Assistant",
+      "when": "Aug 2020 to Apr 2021"
+    }
+  ]
+}
