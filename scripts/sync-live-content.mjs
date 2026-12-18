@@ -86,11 +86,25 @@ async function main() {
   const token = process.env.ADMIN_API_TOKEN;
   if (!token) throw new Error("ADMIN_API_TOKEN is required (these endpoints are owner-only)");
 
+  // The first run could not reach the site and the next one, a minute later,
+  // could. A dropped connection gets two more tries; an answer is taken as given.
+  const ask = async (url, tries = 3) => {
+    try {
+      return await fetch(`${SITE}${url}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (e) {
+      const why = e.cause?.code ?? e.message;
+      if (tries === 1) throw new Error(`${url}: could not connect (${why})`);
+      console.log(`  ${url}: ${why}, trying again`);
+      await new Promise((r) => setTimeout(r, 15_000));
+      return ask(url, tries - 1);
+    }
+  };
+
   const grab = async (url) => {
-    const res = await fetch(`${SITE}${url}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(60_000),
-    });
+    const res = await ask(url);
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     return res.json();
   };
