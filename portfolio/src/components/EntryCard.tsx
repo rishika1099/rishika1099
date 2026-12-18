@@ -329,6 +329,27 @@ export default function EntryCard({
   const tagRow = companyTags ? "flex flex-wrap items-center gap-x-2 gap-y-1" : undefined;
   const domains = <DomainChips domains={entry.domains} inline={companyTags} />;
   const tech = entry.tech && <TechChips categories={entry.tech} inline={companyTags} />;
+  // The two-across cards (teaching, research) keep the mark a small square, and
+  // start the role and the place at the card's edge underneath it. Beside a
+  // stretched tile those lines were squeezed into half a narrow card.
+  const compact = companyTags && !showFiles;
+  const where = (
+    <>
+      {entry.subtitle && (
+        <EvidenceHtml as="div"
+          className="rich-passage font-body text-base font-semibold text-ink/80"
+          html={copyToHtml(entry.subtitle)}
+        />
+      )}
+      <div className={companyTags ? `${tagRow} mt-1` : undefined}>
+        <div
+          className="rich-passage font-body text-sm font-semibold text-ink-soft"
+          dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
+        />
+        {companyTags && domains}
+      </div>
+    </>
+  );
   const fills = useContext(FilledNotes);
   const filledNote = summary ?? (inlineFiles ? entry.note : fills[entryNoteKey(entry)] ?? entry.note);
   return (
@@ -384,7 +405,7 @@ export default function EntryCard({
             Letting the title itself wrap around a float dropped its last word
             to the far left below the emoji, dangling under an indented line
             above it. Only what reads as a paragraph should flow that way. */}
-        <div className={companyTags ? "flex gap-4 max-md:[&>span]:h-14" : "flex gap-4"}>
+        <div className={compact ? "flex gap-4 [&>span]:h-14" : companyTags ? "flex gap-4 max-md:[&>span]:h-14" : "flex gap-4"}>
           {!noMark && <EntryMark entry={entry} hidden={noMark} />}
           {/* room kept clear on the right for the corner icon */}
           <div className={`min-w-0 flex-1 ${hasDetails ? "pr-9" : ""}`}>
@@ -399,21 +420,10 @@ export default function EntryCard({
               />
               {companyTags && tech}
             </div>
-            {entry.subtitle && (
-              <EvidenceHtml as="div"
-                className="rich-passage font-body text-base font-semibold text-ink/80"
-                html={copyToHtml(entry.subtitle)}
-              />
-            )}
-            <div className={companyTags ? `${tagRow} mt-1` : undefined}>
-              <div
-                className="rich-passage font-body text-sm font-semibold text-ink-soft"
-                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
-              />
-              {companyTags && domains}
-            </div>
+            {!compact && where}
           </div>
         </div>
+        {compact && <div className="mt-2">{where}</div>}
         <div className={inlineFiles || summary ? "flex items-start gap-3" : hasDetails ? "pr-9" : ""}>
           {inlineFiles && files.length > 0 && (
             <div className="pointer-events-auto w-[4.5rem] shrink-0">
