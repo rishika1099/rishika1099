@@ -7,10 +7,10 @@ import { richToText } from "@/lib/richHtml";
 
 const PLACE_LOGOS: { match: RegExp; src: string; name: string }[] = [
   { match: /lamont|\bLDEO\b/i, src: "/logos/lamont-doherty.webp", name: "Lamont-Doherty Earth Observatory" },
-  { match: /irving medical/i, src: "/logos/irving-medical-center.webp", name: "Columbia University Irving Medical Center" },
+  { match: /irving medical|\bCUIMC\b|\bAI4VS\b/i, src: "/logos/irving-medical-center.webp", name: "Columbia University Irving Medical Center" },
   { match: /\bSIPA\b|international and public affairs/i, src: "/logos/columbia-sipa.webp", name: "Columbia SIPA" },
   { match: /\bGSAS\b|graduate school of arts/i, src: "/logos/columbia-gsas.webp", name: "Columbia GSAS" },
-  { match: /columbia.*computer science/i, src: "/logos/columbia-cs.webp", name: "Columbia Computer Science" },
+  { match: /columbia.*(computer science|\bCS\b)/i, src: "/logos/columbia-cs.webp", name: "Columbia Computer Science" },
 ];
 
 /** The picture for an entry's mark: her upload, else the place's, else none. */

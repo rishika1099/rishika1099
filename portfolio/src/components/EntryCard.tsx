@@ -330,10 +330,9 @@ export default function EntryCard({
   // The role and the place start at the card's edge, under the mark. The shelf
   // cards line their rows up with each other, so there they stay beside it.
   const shelf = inlineFiles || Boolean(summary);
-  // The work bars lead with the company and keep the dates in the far corner.
-  const work = companyTags && showFiles;
+  // Work, research and teaching lead with the place, dates in the far corner.
   const place = (
-    <div className={work ? tagRow : companyTags ? `${tagRow} mt-1` : undefined}>
+    <div className={tagRow}>
       <div
         className="rich-passage font-body text-sm font-semibold text-ink-soft"
         dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
@@ -349,7 +348,7 @@ export default function EntryCard({
           html={copyToHtml(entry.subtitle)}
         />
       )}
-      {!work && place}
+      {!companyTags && place}
     </>
   );
   const fills = useContext(FilledNotes);
@@ -411,10 +410,10 @@ export default function EntryCard({
           {!noMark && <EntryMark entry={entry} hidden={noMark} />}
           {/* room kept clear on the right for the corner icon */}
           <div className={`min-w-0 flex-1 ${hasDetails ? "pr-9" : ""}`}>
-            <div className={work ? "sm:flex sm:items-start sm:justify-between sm:gap-4" : undefined}>
-              {work && place}
+            <div className={companyTags ? "sm:flex sm:items-start sm:justify-between sm:gap-2" : undefined}>
+              {companyTags && place}
               <div
-                className={`rich-passage shrink-0 font-body text-sm italic text-ink-soft ${work ? "max-sm:mt-1" : ""}`}
+                className={`rich-passage shrink-0 font-body text-sm italic text-ink-soft ${companyTags ? "max-sm:mt-1" : ""}`}
                 dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
               />
             </div>

@@ -60,7 +60,7 @@ export const timeline: Entry[] = [
     when: "Jan 2026 – Present",
     title: "Research Assistant: Clinical LLM & Phenotyping",
     section: "research",
-    place: "Columbia University Irving Medical Center",
+    place: "CUIMC",
     note: "An LLM pipeline that turns years of messy clinical notes into structured, research-ready data, with patient privacy and accuracy built in.",
     domains: ["Healthcare"],
     tech: ["Generative AI", "NLP"],
@@ -77,7 +77,7 @@ export const timeline: Entry[] = [
     when: "Jan 2026 – Present",
     title: "Research Assistant: Human Rights LLM Evaluation",
     section: "research",
-    place: "Columbia GSAS",
+    place: "GSAS",
     note: "An LLM framework that scores defense manufacturers on human-rights due diligence and checks its own judgments against expert raters.",
     domains: ["Human Rights", "Legal"],
     tech: ["Generative AI"],
@@ -154,9 +154,8 @@ export const teaching: Entry[] = [
     when: "Fall 2026",
     title: "Natural Language Processing",
     subtitle: "Teaching Assistant, COMS 4705",
-    place:
-      'Columbia University, Computer Science, taught by <a href="https://www.cs.columbia.edu/~johnhew/coms4705/index.html" target="_blank" rel="noopener noreferrer">John Hewitt</a>',
-    note: "From tokenization and transformers through RLHF, agents and interpretability.",
+    place: "Columbia CS",
+    note: 'From tokenization and transformers through RLHF, agents and interpretability. Taught by <a href="https://www.cs.columbia.edu/~johnhew/coms4705/index.html" target="_blank" rel="noopener noreferrer">John Hewitt</a>.',
     details: [
       "**Foundations:** language modeling, tokenization, and representation learning, from architectures to how they learn.",
       "**Transformers:** self-attention, GPUs and parallelizable architectures, pretraining, and finetuning and sampling.",
@@ -171,7 +170,7 @@ export const teaching: Entry[] = [
     when: "Spring 2026",
     title: "Artificial Intelligence for Public Policy",
     subtitle: "Teaching Assistant",
-    place: "Columbia University, School of International and Public Affairs (SIPA)",
+    place: "Columbia SIPA",
     note: "AI fundamentals for policy students, and how to turn a policy problem into an AI solution.",
     details: [
       "**Foundations:** the fundamentals of AI, and the mathematical and programming principles behind common machine learning algorithms for prediction, classification and clustering.",
