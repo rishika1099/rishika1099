@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useFeatureCopy } from "./FeatureCopy";
+import { useWhimsy } from "./WhimsyProvider";
 import { Butterfly, GardenScene, MoodFlower, gardenMoods, moodFor } from "./GardenFlowers";
 import styles from "./GuestbookGarden.module.css";
+
+// only whimsy mode needs the forest, so nobody else downloads it
+const ForestScene = dynamic(() => import("./ForestScene"), { ssr: false });
 
 export interface GuestEntry {
   id: string;
@@ -55,6 +60,7 @@ function NoteDialog({ entry, onClose }: { entry: GuestEntry; onClose: () => void
 
 export default function GuestbookGarden({ entries }: { entries: GuestEntry[] }) {
   const t = useFeatureCopy();
+  const { active: whimsy } = useWhimsy();
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const pages = Math.max(1, Math.ceil(entries.length / BED_SIZE));
@@ -73,20 +79,22 @@ export default function GuestbookGarden({ entries }: { entries: GuestEntry[] }) 
       <p>{t("contact.garden.count", { count: entries.length })}</p>
 
     </div>
-    <div ref={sceneRef} className={styles.scene}>
-      <div className={styles.sky} aria-hidden="true" />
-      <div className={styles.clouds} aria-hidden="true">
-        <svg className={styles.sun} viewBox="700 75 324 325" focusable="false">
-          <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
-        </svg>
-        <svg className={styles.cloudTall} viewBox="10 50 680 390" focusable="false">
-          <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
-        </svg>
-        <svg className={styles.cloudWide} viewBox="10 800 680 175" focusable="false">
-          <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
-        </svg>
-      </div>
-      <GardenScene />
+    <div ref={sceneRef} className={`${styles.scene} ${whimsy ? styles.forest : ""}`}>
+      {whimsy ? <ForestScene /> : <>
+        <div className={styles.sky} aria-hidden="true" />
+        <div className={styles.clouds} aria-hidden="true">
+          <svg className={styles.sun} viewBox="700 75 324 325" focusable="false">
+            <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+          </svg>
+          <svg className={styles.cloudTall} viewBox="10 50 680 390" focusable="false">
+            <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+          </svg>
+          <svg className={styles.cloudWide} viewBox="10 800 680 175" focusable="false">
+            <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+          </svg>
+        </div>
+        <GardenScene />
+      </>}
       {!entries.length ? <p className={styles.empty}>{t("contact.garden.empty")}</p> :
         <ul className={styles.bed} aria-label={t("contact.garden.garden")}>
           {visible.map((entry, index) => {
