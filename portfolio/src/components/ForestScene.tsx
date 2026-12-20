@@ -38,13 +38,15 @@ const GRASS = kind("grass");
 const VINES = kind("vines");
 const LOGS = kind("roots");
 
-// the packs are drawn facing different ways; a fish is flipped when it swims the other way
-const FISH = [
-  ...[2, 4, 5, 6, 8, 9, 10, 11, 15, 16, 17, 20].map(n => ({ name: `fish-fantasy-${n}`, faces: 1 })),
-  ...[1, 2, 4, 16].map(n => ({ name: `fish-tropical-${n}`, faces: 1 })),
-  ...[1, 2, 5, 9, 13].map(n => ({ name: `fish-freshwater-${n}`, faces: -1 })),
-  ...[11, 12].map(n => ({ name: `fish-deep-${n}`, faces: -1 })),
-];
+// All 100 fish, 20 to a set. They are drawn facing different ways (1 is right),
+// and a fish is flipped when it swims the other way.
+const FISH = Object.entries({
+  fantasy: () => 1,
+  tropical: () => 1,
+  freshwater: () => -1,
+  ocean: (n: number) => (n <= 15 ? 1 : -1),
+  deep: (n: number) => ([2, 3, 6].includes(n) ? 1 : -1),
+}).flatMap(([set, faces]) => Array.from({ length: 20 }, (_, i) => ({ name: `fish-${set}-${i + 1}`, faces: faces(i + 1) })));
 
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
 interface Forest { far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; fireflies: { x: number; y: number; delay: number }[] }
