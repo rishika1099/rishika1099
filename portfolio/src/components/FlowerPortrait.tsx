@@ -41,7 +41,11 @@ const potted: Record<string, string[]> = {
   white: ["daisy"],
 };
 
-type Bloom = { file: string; crisp: boolean };
+type Bloom = { file: string; crisp: boolean; colour: string };
+
+// colours that blur together when they sit side by side
+const ALIKE = ["red pink", "red orange", "orange yellow", "blue purple", "pink purple", "blue green"];
+const alike = (a: Bloom, b: Bloom) => ALIKE.includes(`${a.colour} ${b.colour}`) || ALIKE.includes(`${b.colour} ${a.colour}`);
 
 function shuffled<T>(list: T[]): T[] {
   const out = [...list];
@@ -52,16 +56,33 @@ function shuffled<T>(list: T[]): T[] {
   return out;
 }
 
-/** two big blooms, two potted and four painted, every one a different colour */
+/** Four painted, two big blooms and two potted, every one a different colour.
+ * They go round as painted, big, painted, potted, twice over, so the sets
+ * alternate and each flower faces one from its own set. */
 function gather(): Bloom[] {
   const used = new Set<string>();
   const take = (from: Record<string, string[]>, n: number, type: "png" | "webp"): Bloom[] =>
     shuffled(Object.keys(from).filter(colour => !used.has(colour))).slice(0, n).map(colour => {
       used.add(colour);
-      return { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png" };
+      return { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png", colour };
     });
   // the sets with the fewest colours choose first
-  return shuffled([...take(blossoms, 2, "png"), ...take(potted, 2, "png"), ...take(painted, 4, "webp")]);
+  const big = take(blossoms, 2, "png");
+  const small = take(potted, 2, "png");
+  const large = take(painted, 4, "webp");
+
+  // try a few orders and keep the one with the fewest similar neighbours
+  let best: Bloom[] = [];
+  let fewest = Infinity;
+  for (let tries = 0; tries < 40 && fewest > 0; tries++) {
+    const [p, b, s] = [shuffled(large), shuffled(big), shuffled(small)];
+    const ring = [p[0], b[0], p[1], s[0], p[2], b[1], p[3], s[1]];
+    const clashes = ring.filter((bloom, i) => alike(bloom, ring[(i + 1) % ring.length])).length;
+    if (clashes < fewest) [best, fewest] = [ring, clashes];
+  }
+  // start the pattern anywhere on the circle
+  const turn = Math.floor(Math.random() * best.length);
+  return [...best.slice(turn), ...best.slice(0, turn)];
 }
 
 const count = 8;
