@@ -1,5 +1,5 @@
 import { byFeaturedOrder, projects as curated, type Category, type Domain, type Project } from "@/data/projects";
-import { readProjectOverrides, repoSlug } from "@/lib/projectOverrides";
+import { getProjectOverrides, repoSlug } from "@/lib/projectOverrides";
 import { pickEmojisLater, readEmojiPicks, type EmojiAsk } from "@/lib/projectEmoji";
 
 const GH_USER = "rishika1099";
@@ -325,7 +325,7 @@ export async function getAllProjects(): Promise<Project[]> {
   const repoBySlug = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
   const validHomepage = (h: string | null) =>
     h && /^https?:\/\//.test(h) ? h : undefined;
-  const overrides = await readProjectOverrides();
+  const overrides = await getProjectOverrides();
   const mergedCurated: Project[] = curated.map((p) => {
     const r = repoBySlug.get(p.repo.split("/").pop()!.toLowerCase());
     if (!r) return p;

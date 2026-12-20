@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { shuffled } from "@/lib/shuffled";
+import { Sticker, type Piece } from "./Sticker";
 import styles from "./GuestbookGarden.module.css";
 
 // The guestbook garden, built from her sticker set in /public/garden: 34
@@ -77,23 +79,12 @@ export function Butterfly({ mood }: { mood: GardenMood }) {
   );
 }
 
-/** one sticker in the meadow: centred on x (a share of the width), standing on y, h tall */
-interface Piece { name: string; x: number; y: number; h: number; flip: boolean }
-
 /** a fresh meadow (the scene is 185 tall). Every
  * piece's base sits at or below the bottom edge so nothing floats. Returns
  * what goes behind the ground strips and what goes in front of them. */
 function arrange(): { behind: Piece[]; front: Piece[] } {
   const r = Math.random;
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)];
-  const shuffled = <T,>(list: T[]) => {
-    const a = [...list];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
   const spread = (n: number, i: number, jitter: number, offset = 0) =>
     Math.min(0.99, Math.max(0.01, (i + 0.5 + offset) / n + (r() - 0.5) * jitter));
   const out: Piece[] = [];
@@ -118,15 +109,12 @@ function arrange(): { behind: Piece[]; front: Piece[] } {
   return { behind: out, front: ahead };
 }
 
-/** a continuous band of ground along the bottom, overlapping so it has no
- * gaps at any width; laid out from the live width so resizing never opens one */
-function Sticker({ p, width }: { p: Piece; width: number }) {
-  const w = p.h * ASPECT[p.name];
-  const x = p.x * width;
-  return <image href={src(p.name)} x={x - w / 2} y={p.y - p.h} width={w} height={p.h}
-    transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
+function Pieces({ list, width }: { list: Piece[]; width: number }) {
+  return list.map((p, i) => <Sticker key={i} p={p} width={width} href={src(p.name)} aspect={ASPECT[p.name]} />);
 }
 
+/** a continuous band of ground along the bottom, overlapping so it has no
+ * gaps at any width; laid out from the live width so resizing never opens one */
 function groundStrips(width: number): Piece[] {
   const h = 26, w = h * ASPECT["ground-strip-1"];
   const n = Math.ceil(width / (w * 0.7)) + 2;
@@ -155,16 +143,30 @@ export function GardenScene() {
     seen.observe(el);
     return () => { resize.disconnect(); seen.disconnect(); };
   }, []);
-  return <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" style={{ opacity: pieces ? 1 : 0, transition: "opacity .6s ease" }}>
-    <defs>
-      <linearGradient id="gardenSoil" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#7fa94f" />
-        <stop offset="1" stopColor="#5a8a4b" />
-      </linearGradient>
-    </defs>
-    {pieces && pieces.behind.map((p, i) => <Sticker key={i} p={p} width={width} />)}
-    {/* solid ground, so the bottom edge is green all the way across */}
-    {pieces && <rect x={0} y={174} width={width} height={12} fill="url(#gardenSoil)" />}
-    {pieces && [...groundStrips(width), ...pieces.front].map((p, i) => <Sticker key={i} p={p} width={width} />)}
-  </svg>;
+  return <>
+    <div className={styles.sky} aria-hidden="true" />
+    <div className={styles.clouds} aria-hidden="true">
+      <svg className={styles.sun} viewBox="700 75 324 325" focusable="false">
+        <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+      </svg>
+      <svg className={styles.cloudTall} viewBox="10 50 680 390" focusable="false">
+        <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+      </svg>
+      <svg className={styles.cloudWide} viewBox="10 800 680 175" focusable="false">
+        <image href="/garden/sky-soft-sheet.webp" width="1024" height="1024" />
+      </svg>
+    </div>
+    <svg ref={ref} className={styles.landscape} viewBox={`0 0 ${width} 185`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" style={{ opacity: pieces ? 1 : 0, transition: "opacity .6s ease" }}>
+      <defs>
+        <linearGradient id="gardenSoil" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7fa94f" />
+          <stop offset="1" stopColor="#5a8a4b" />
+        </linearGradient>
+      </defs>
+      {pieces && <Pieces list={pieces.behind} width={width} />}
+      {/* solid ground, so the bottom edge is green all the way across */}
+      {pieces && <rect x={0} y={174} width={width} height={12} fill="url(#gardenSoil)" />}
+      {pieces && <Pieces list={[...groundStrips(width), ...pieces.front]} width={width} />}
+    </svg>
+  </>;
 }

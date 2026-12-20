@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { answerQuestion, answerStream, type Turn } from "@/lib/rag";
 import { recordQuestion } from "@/lib/analytics";
 import { allowVisitor } from "@/lib/rateLimit";
+import { aiConfigured } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "empty" }, { status: 400 });
   }
   if (question.length > 500) question = question.slice(0, 500);
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     return NextResponse.json({ error: "ask-unconfigured" }, { status: 503 });
   }
   // every answer is a paid model call: generous for a person, a wall for a script

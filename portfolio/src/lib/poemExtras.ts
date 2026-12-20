@@ -6,7 +6,7 @@
 // background after the save has answered. Neither is ever redone once it
 // exists; the art manager in the atelier is where art is changed.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { MOODS } from "@/lib/moods";
 import { getPoem, readMoods, savePoem, setMood } from "@/lib/poems-store";
 import { generateFirstArt, hasActiveArt } from "@/lib/poemArtStore";
@@ -15,7 +15,7 @@ import { richToText } from "@/lib/richHtml";
 /** The same classification `npm run media` does, so the two agree. */
 export async function tagMood(slug: string): Promise<void> {
   const poem = await getPoem(slug);
-  if (!poem || !process.env.OPENAI_API_KEY) return;
+  if (!poem || !aiConfigured()) return;
   const body = poem.rich ? richToText(poem.content) : poem.content;
   const res = await ai("poemText").chat.completions.create({
     model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
@@ -83,7 +83,7 @@ export function echoesTitle(line: string, title: string): boolean {
  */
 export async function writeOneLiner(slug: string, replace = false): Promise<string | null> {
   const poem = await getPoem(slug, true);
-  if (!poem || (poem.excerpt.trim() && !replace) || !process.env.OPENAI_API_KEY) return null;
+  if (!poem || (poem.excerpt.trim() && !replace) || !aiConfigured()) return null;
   const body = (poem.rich ? richToText(poem.content) : poem.content).trim();
   const ask = async (extra: string) => {
     const res = await ai("poemText").chat.completions.create({

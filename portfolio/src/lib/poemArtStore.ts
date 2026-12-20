@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled } from "@/lib/blobs";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 import { generateArt } from "@/lib/poemArt";
 
 // Poem art, with variants beyond the single active image:
@@ -18,10 +18,7 @@ const ART_DIR = path.join(process.cwd(), "public/poem-art");
 // eventually consistent read could still hand back the draft before it, which
 // looked exactly like the model drawing the same picture twice. The poem room
 // itself reads through poemArt.ts and keeps its fast, cached reads.
-async function artStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "poem-art", consistency: "strong" });
-}
+const artStore = () => store("poem-art", { fresh: true });
 const INDEX_KEY = "~index";
 // her direction for each poem's picture ("no trees"), by slug
 const NOTES_KEY = "~notes";
@@ -95,13 +92,7 @@ async function readIndex(): Promise<ArtIndex> {
 }
 
 async function writeIndex(idx: ArtIndex): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await artStore();
-    await s.setJSON(INDEX_KEY, idx);
-  } else {
-    fs.mkdirSync(ART_DIR, { recursive: true });
-    fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
-  }
+  await saveJson("poem-art", INDEX_KEY, INDEX_FILE, idx);
 }
 
 async function readNotes(): Promise<Record<string, string>> {
@@ -127,12 +118,7 @@ export async function setArtNote(slug: string, note: string): Promise<void> {
   const clean = note.replace(/\s+/g, " ").trim().slice(0, 300);
   if (clean) notes[safeSlug(slug)] = clean;
   else delete notes[safeSlug(slug)];
-  if (blobsEnabled()) {
-    await (await artStore()).setJSON(NOTES_KEY, notes);
-  } else {
-    fs.mkdirSync(ART_DIR, { recursive: true });
-    fs.writeFileSync(NOTES_FILE, JSON.stringify(notes, null, 2));
-  }
+  await saveJson("poem-art", NOTES_KEY, NOTES_FILE, notes);
 }
 
 export async function listSaved(slug: string): Promise<SavedArt[]> {

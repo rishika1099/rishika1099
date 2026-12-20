@@ -3,7 +3,7 @@ import { purgeTag } from "./cdnPurge";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 
 export interface PhotoFrame {
   x: number; // focal point, 0..100 (%)
@@ -63,11 +63,14 @@ export function listPhotoFiles(): string[] {
 export async function listPhotos(): Promise<Photo[]> {
   if (blobsEnabled()) {
     const s = await store("photos");
-    const { blobs } = await s.list();
+    const [{ blobs }, raw, frames] = await Promise.all([
+      s.list(),
+      s.get(CAPTIONS_KEY, { type: "text" }),
+      readFramesAny(),
+    ]);
     const files = blobs.map((b) => b.key).filter((k) => IMAGE_RE.test(k)).sort();
 
     let captions: Record<string, string> = {};
-    const raw = await s.get(CAPTIONS_KEY, { type: "text" });
     if (raw) {
       try {
         captions = JSON.parse(raw) as Record<string, string>;
@@ -75,7 +78,6 @@ export async function listPhotos(): Promise<Photo[]> {
         captions = {};
       }
     }
-    const frames = await readFramesAny();
     return files.map((file) => ({
       src: `/api/photo/${file}`,
       caption: captions[file] ?? "",
@@ -123,8 +125,7 @@ export async function writeClusters(c: Clusters): Promise<void> {
  * Falls back to one ungrouped group when there's no clusters.json.
  */
 export async function getPhotoData(): Promise<{ groups: PhotoGroup[]; silhouette: number | null }> {
-  const photos = await listPhotos();
-  const clusters = await readClusters();
+  const [photos, clusters] = await Promise.all([listPhotos(), readClusters()]);
   if (!clusters || photos.length < 4) {
     return { groups: [{ label: null, photos }], silhouette: null };
   }
@@ -150,10 +151,7 @@ export async function getPhotoData(): Promise<{ groups: PhotoGroup[]; silhouette
 // list with one change, and the edit made just before it is gone: two photos
 // uploaded back to back left the first with no caption. So every read that is
 // about to be written back asks for the latest copy, not the nearest one.
-async function editStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "photos", consistency: "strong" });
-}
+const editStore = () => store("photos", { fresh: true });
 
 async function readCaptionsAny(): Promise<Record<string, string>> {
   if (blobsEnabled()) {
@@ -169,13 +167,7 @@ async function readCaptionsAny(): Promise<Record<string, string>> {
 }
 
 async function writeCaptionsAny(captions: Record<string, string>): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await editStore();
-    await s.setJSON(CAPTIONS_KEY, captions);
-  } else {
-    fs.mkdirSync(PHOTOS_DIR, { recursive: true });
-    fs.writeFileSync(CAPTIONS_FILE, JSON.stringify(captions, null, 2));
-  }
+  await saveJson("photos", CAPTIONS_KEY, CAPTIONS_FILE, captions);
 }
 
 export const photoTag = (file: string) => `photo-${createHash("sha256").update(file).digest("hex").slice(0, 16)}`;
@@ -223,7 +215,7 @@ export async function setCaption(file: string, caption: string): Promise<void> {
 async function readFramesAny(fresh = false): Promise<Record<string, PhotoFrame>> {
   try {
     if (blobsEnabled()) {
-      const s = fresh ? await editStore() : await store("photos");
+      const s = await store("photos", { fresh });
       const raw = await s.get(FRAMES_KEY, { type: "text" });
       return raw ? (JSON.parse(raw) as Record<string, PhotoFrame>) : {};
     }
@@ -235,13 +227,7 @@ async function readFramesAny(fresh = false): Promise<Record<string, PhotoFrame>>
 }
 
 async function writeFramesAny(frames: Record<string, PhotoFrame>): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await editStore();
-    await s.setJSON(FRAMES_KEY, frames);
-  } else {
-    fs.mkdirSync(PHOTOS_DIR, { recursive: true });
-    fs.writeFileSync(FRAMES_FILE, JSON.stringify(frames, null, 2));
-  }
+  await saveJson("photos", FRAMES_KEY, FRAMES_FILE, frames);
 }
 
 /** null clears the frame (back to a centered crop) */

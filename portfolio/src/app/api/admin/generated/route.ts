@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { clearStore, countStore } from "@/lib/genCache";
 
 export const runtime = "nodejs";
@@ -24,14 +24,8 @@ const STORES = [
   { id: "resume-picks", label: "résumé lines chosen per role" },
 ];
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const stores = await Promise.all(
     STORES.map(async (s) => ({ ...s, count: await countStore(s.id) })),
@@ -40,7 +34,7 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { id } = (await request.json()) as { id?: string };

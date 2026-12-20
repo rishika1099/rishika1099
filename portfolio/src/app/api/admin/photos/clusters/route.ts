@@ -1,21 +1,15 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { readClusters } from "@/lib/photos";
 import { listGroups, renameGroups, saveRegrouped, type Regrouped } from "@/lib/photoGroups";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 // Which photos the current groups were made from, so the regroup job can tell
 // in one request whether there is anything for it to do.
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const c = await readClusters();
   return NextResponse.json({
@@ -28,7 +22,7 @@ export async function GET(request: Request) {
 
 // Rename groups by hand, from the atelier.
 export async function PATCH(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { names } = (await request.json()) as { names?: Record<string, string> };
@@ -44,7 +38,7 @@ export async function PATCH(request: Request) {
 
 // A fresh grouping from the regroup job. The site names the groups and saves it.
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as Partial<Regrouped>;

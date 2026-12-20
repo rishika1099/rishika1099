@@ -1,17 +1,11 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { readBlogOverrides, saveBlogOverride, type BlogOverride } from "@/lib/blogOverrides";
 
 export const runtime = "nodejs";
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({ overrides: await readBlogOverrides() });
 }
@@ -22,7 +16,7 @@ const strArr = (v: unknown) =>
     : undefined;
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as { key?: string } & Record<string, unknown>;

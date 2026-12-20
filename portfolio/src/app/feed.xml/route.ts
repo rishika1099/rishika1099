@@ -1,17 +1,11 @@
 import { getBlogPosts } from "@/lib/content";
 import { SITE_URL } from "@/lib/siteUrl";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 export const runtime = "nodejs";
 export const revalidate = 3600; // rebuild the feed at most hourly
 
 const SITE = SITE_URL;
-
-const esc = (s: string) =>
-  s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 export async function GET() {
   const posts = getBlogPosts();
@@ -20,11 +14,11 @@ export async function GET() {
       const link = p.external ?? `${SITE}/blog/technical/${p.slug}`;
       const date = p.date ? new Date(`${p.date}T12:00:00Z`).toUTCString() : new Date().toUTCString();
       return `    <item>
-      <title>${esc(p.title)}</title>
-      <link>${esc(link)}</link>
-      <guid isPermaLink="false">${esc(link)}</guid>
+      <title>${escapeHtml(p.title)}</title>
+      <link>${escapeHtml(link)}</link>
+      <guid isPermaLink="false">${escapeHtml(link)}</guid>
       <pubDate>${date}</pubDate>
-      <description>${esc(p.excerpt || "")}</description>
+      <description>${escapeHtml(p.excerpt || "")}</description>
     </item>`;
     })
     .join("\n");

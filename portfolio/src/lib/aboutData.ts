@@ -3,9 +3,8 @@
 // local file in dev) and win over the repo defaults at render time, so an
 // edit goes live instantly with no rebuild.
 
-import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { blobsEnabled, removeJson, saveJson, store } from "@/lib/blobs";
 import { readLocalOrLive } from "@/lib/liveCopy";
 import {
   certifications as repoCertifications,
@@ -95,45 +94,16 @@ export async function getAboutEntries(): Promise<AboutEntries> {
   );
 }
 
-/** What "revert" comes back to. */
-export async function getAboutDefaults(): Promise<AboutEntries> {
-  return (
-    (await read(BASELINE_KEY, LOCAL_BASELINE)) ??
-    {
-      education: repoEducation,
-      timeline: repoTimeline,
-      certifications: repoCertifications,
-      teaching: repoTeaching,
-      volunteering: repoVolunteering,
-    }
-  );
-}
-
 /** Pin what is on the page now, so a later revert lands here and not on the code. */
 export async function promoteAboutBaseline(): Promise<void> {
   const current = await getAboutEntries();
-  if (blobsEnabled()) {
-    const s = await store("about");
-    await s.setJSON(BASELINE_KEY, current);
-  } else {
-    fs.writeFileSync(LOCAL_BASELINE, JSON.stringify(current, null, 2));
-  }
+  await saveJson("about", BASELINE_KEY, LOCAL_BASELINE, current);
 }
 
 export async function saveAboutEntries(data: AboutEntries): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("about");
-    await s.setJSON(KEY, data);
-  } else {
-    fs.writeFileSync(LOCAL_FILE, JSON.stringify(data, null, 2));
-  }
+  await saveJson("about", KEY, LOCAL_FILE, data);
 }
 
 export async function clearAboutEntries(): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("about");
-    await s.delete(KEY);
-  } else if (fs.existsSync(LOCAL_FILE)) {
-    fs.unlinkSync(LOCAL_FILE);
-  }
+  await removeJson("about", KEY, LOCAL_FILE);
 }

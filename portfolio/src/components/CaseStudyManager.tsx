@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminApi } from "@/components/editing";
+import { compactStyles } from "@/components/editorStyles";
 import InkEditor from "@/components/InkEditor";
 import type { CaseMetric, CaseStudy } from "@/lib/caseStudies";
 
@@ -15,12 +16,7 @@ import type { CaseMetric, CaseStudy } from "@/lib/caseStudies";
  * answered is "which of my projects has one" rather than "what have I written".
  */
 
-const btn =
-  "rounded-full px-3.5 py-1 font-body text-xs font-semibold transition disabled:opacity-50";
-const btnDark = `${btn} bg-ink text-cream hover:opacity-90`;
-const btnSoft = `${btn} bg-white/70 text-ink-soft hover:bg-white`;
-const field =
-  "w-full rounded-2xl border border-white/70 bg-white/80 px-3 py-1.5 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30";
+const { btnDark, btnSoft, field } = compactStyles;
 
 interface Row {
   slug: string;

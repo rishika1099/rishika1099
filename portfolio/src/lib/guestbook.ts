@@ -4,20 +4,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ai } from "@/lib/ai";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { ai, aiConfigured } from "@/lib/ai";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 
 export const GUESTBOOK_MOODS = ["sweet", "excited", "curious", "funny", "kind", "proud"] as const;
 export type GuestMood = (typeof GUESTBOOK_MOODS)[number];
-
-export const guestMoodStyle: Record<GuestMood, { emoji: string; tint: string }> = {
-  sweet: { emoji: "💗", tint: "#f7b7c9" },
-  excited: { emoji: "⚡", tint: "#f6d99b" },
-  curious: { emoji: "🤔", tint: "#bfe0f0" },
-  funny: { emoji: "😄", tint: "#cdeac0" },
-  kind: { emoji: "🌸", tint: "#e6d7f5" },
-  proud: { emoji: "🌟", tint: "#ffc6a8" },
-};
 
 export interface GuestEntry {
   id: string;
@@ -31,11 +22,12 @@ export interface GuestEntry {
 const KEY = "entries";
 const LOCAL_FILE = path.join(process.cwd(), "src/content/guestbook.json");
 
-async function readAll(): Promise<GuestEntry[]> {
+// `fresh` for a read that is about to be changed and written back
+async function readAll(fresh = false): Promise<GuestEntry[]> {
   try {
     let raw: string | null = null;
     if (blobsEnabled()) {
-      const s = await store("guestbook");
+      const s = await store("guestbook", { fresh });
       raw = (await s.get(KEY, { type: "text" })) ?? null;
     } else if (fs.existsSync(LOCAL_FILE)) {
       raw = fs.readFileSync(LOCAL_FILE, "utf8");
@@ -48,17 +40,11 @@ async function readAll(): Promise<GuestEntry[]> {
 }
 
 async function writeAll(list: GuestEntry[]): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("guestbook");
-    await s.setJSON(KEY, list);
-  } else {
-    fs.mkdirSync(path.dirname(LOCAL_FILE), { recursive: true });
-    fs.writeFileSync(LOCAL_FILE, JSON.stringify(list, null, 2));
-  }
+  await saveJson("guestbook", KEY, LOCAL_FILE, list);
 }
 
 async function classifyMood(message: string): Promise<GuestMood | undefined> {
-  if (!process.env.OPENAI_API_KEY) return undefined;
+  if (!aiConfigured()) return undefined;
   try {
     const res = await ai("guestbook").chat.completions.create({
       model: process.env.OPENAI_TEXT_MODEL || "gpt-4o-mini",
@@ -94,19 +80,19 @@ export async function addGuestEntry(nameRaw: string, messageRaw: string): Promis
   const message = messageRaw.trim().slice(0, 500);
   const mood = await classifyMood(message);
   const entry: GuestEntry = { id: Date.now().toString(36), name, message, mood, at: new Date().toISOString() };
-  const list = await readAll();
+  const list = await readAll(true);
   list.push(entry);
   await writeAll(list.slice(-1000));
   return entry;
 }
 
 export async function setGuestHidden(id: string, hidden: boolean): Promise<void> {
-  const list = await readAll();
+  const list = await readAll(true);
   const e = list.find((x) => x.id === id);
   if (e) e.hidden = hidden;
   await writeAll(list);
 }
 
 export async function removeGuestEntry(id: string): Promise<void> {
-  await writeAll((await readAll()).filter((e) => e.id !== id));
+  await writeAll((await readAll(true)).filter((e) => e.id !== id));
 }

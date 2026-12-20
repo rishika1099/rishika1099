@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { projectMap } from "@/lib/search";
+import { aiConfigured } from "@/lib/ai";
 
 // The same answer for every visitor, so Netlify keeps it under the pages tag:
 // fresh for a minute, refreshed in the background after, and purged by any
@@ -12,7 +13,7 @@ const CDN = {
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     return NextResponse.json({ error: "map-unconfigured" }, { status: 503 });
   }
   try {

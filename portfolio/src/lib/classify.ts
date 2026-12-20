@@ -15,6 +15,7 @@
 import { ai, comparableScore, embedVia, type EmbedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { type Category, type Domain } from "@/data/projects";
+import { dot, normalize } from "@/lib/vectors";
 
 const CATEGORY_PROTOS: Record<Category, string[]> = {
   "Generative AI": [
@@ -157,15 +158,6 @@ const TECH_FLOOR = 0.2;
 const DOM_FLOOR = 0.31;
 const DOM_MARGIN = 0.07;
 
-function normalize(v: number[]): number[] {
-  const n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
-  return v.map((x) => x / n);
-}
-function dot(a: number[], b: number[]): number {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
-  return s;
-}
 function average(vs: number[][]): number[] {
   const out = new Array(vs[0].length).fill(0);
   for (const v of vs) for (let i = 0; i < v.length; i++) out[i] += v[i];
@@ -212,11 +204,24 @@ async function ensureProtos(openai: AI) {
   return protoCache;
 }
 
+// What each text was tagged, so a render only pays to embed posts it has not
+// seen. Keyed by provider too, since the two do not score alike.
+const tagged = new Map<string, Tags>();
+
 /**
  * Classify each text into one tech category + zero-or-one domain by cosine
- * similarity to label prototypes. One batched embedding call for all texts.
+ * similarity to label prototypes. One batched embedding call for the new ones.
  */
 export async function classifyTexts(texts: string[]): Promise<Tags[]> {
+  const via = await embedVia("search");
+  const key = (text: string) => `${via}\n${text}`;
+  const unseen = [...new Set(texts)].filter((text) => !tagged.has(key(text)));
+  const tags = await embedAndTag(unseen);
+  unseen.forEach((text, i) => tagged.set(key(text), tags[i]));
+  return texts.map((text) => tagged.get(key(text))!);
+}
+
+async function embedAndTag(texts: string[]): Promise<Tags[]> {
   if (texts.length === 0) return [];
   const openai = ai("search");
   const { via, cats, doms } = await ensureProtos(openai);

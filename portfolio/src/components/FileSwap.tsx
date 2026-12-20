@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { adminApi } from "@/components/editing";
-import { smallImage, webImage } from "@/lib/webImage";
+import { fileToBase64, smallImage, webImage } from "@/lib/webImage";
 import type { Frame } from "@/lib/frame";
 
 // The browser keeps its own copy of the portrait for a minute. Fetching it with
@@ -48,12 +48,7 @@ export function useFileSwap(keyVal: string) {
     try {
       // the portrait is drawn in a small circle, so it travels at a size that fits one
       const file = kind === "portrait" ? await smallImage(picked, 1024) : await webImage(picked);
-      const b64 = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
+      const b64 = await fileToBase64(file)
       await api("/api/admin/files", {
         method: "POST",
         body: JSON.stringify({ kind, ext: file.name.split(".").pop(), dataBase64: b64 }),

@@ -2,22 +2,14 @@
 
 import { useEffect } from "react";
 import { METRIC_EVENT } from "@/lib/metric";
+import { isUntracked, sendJson } from "@/lib/beacon";
 
 // Fire-and-forget analytics events: outbound / conversion clicks, form submits,
 // on-site search usage, and Core Web Vitals (LCP / CLS / INP / TTFB / FCP).
 // All aggregate + non-identifying, so no consent banner is needed.
 
-function send(name: string, value?: number) {
-  try {
-    const body = JSON.stringify(value !== undefined ? { name, value } : { name });
-    const blob = new Blob([body], { type: "application/json" });
-    if (!navigator.sendBeacon?.("/api/event", blob)) {
-      fetch("/api/event", { method: "POST", body, keepalive: true }).catch(() => {});
-    }
-  } catch {
-    // analytics must never break the page
-  }
-}
+// a missing value drops out of the JSON
+const send = (name: string, value?: number) => sendJson("/api/event", { name, value });
 
 // map an anchor's href to a named conversion/click event (or null to ignore)
 function classify(href: string): string | null {
@@ -40,17 +32,7 @@ function classify(href: string): string | null {
 
 export default function Metrics() {
   useEffect(() => {
-    // don't record the owner's own device (or anyone who opted out)
-    try {
-      if (
-        localStorage.getItem("no-track") ||
-        localStorage.getItem("admin-key") ||
-        localStorage.getItem("stats-key")
-      )
-        return;
-    } catch {
-      // storage blocked: fall through
-    }
+    if (isUntracked()) return;
 
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement | null)?.closest?.("a");

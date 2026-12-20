@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import {
   acceptDraft,
   artStatus,
@@ -15,14 +15,8 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60; // image generation can take a while
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request, ctx: { params: Promise<{ slug: string }> }) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const { slug } = await ctx.params;
   try {
@@ -33,7 +27,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
 }
 
 export async function POST(request: Request, ctx: { params: Promise<{ slug: string }> }) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const { slug } = await ctx.params;
   const type = request.headers.get("content-type") ?? "";

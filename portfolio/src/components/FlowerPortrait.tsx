@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { m } from "framer-motion";
 import { frameStyle, type Frame } from "@/lib/frame";
+import { shuffled } from "@/lib/shuffled";
 
 // Three sets of flowers, each grouped by colour, so a ring can mix all three and
 // still never use a colour twice.
@@ -46,15 +47,6 @@ type Bloom = { file: string; crisp: boolean; colour: string };
 // colours that blur together when they sit side by side
 const ALIKE = ["red pink", "red orange", "orange yellow", "blue purple", "pink purple", "blue green"];
 const alike = (a: Bloom, b: Bloom) => ALIKE.includes(`${a.colour} ${b.colour}`) || ALIKE.includes(`${b.colour} ${a.colour}`);
-
-function shuffled<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 /** Four painted, two big blooms and two potted, every one a different colour.
  * They go round as painted, big, painted, potted, twice over, so the sets

@@ -1,9 +1,6 @@
 body[data-whimsy] { isolation: isolate; background: #102849; }
 body[data-whimsy] #content > div > .fixed { display: none; }
 body[data-whimsy] footer { color: #fff5df; text-shadow: 0 2px 5px #102849; }
-.whimsy-toggle { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #82709c60; border-radius: 99px; padding: 7px 10px; font-size: 12px; font-weight: 700; background: #f1e7f8; color: #51465d; cursor: pointer; white-space: nowrap; }
-.whimsy-toggle[aria-pressed="true"] { background: #243c60; border-color: #e0c779; color: #ffe6a4; }
-.whimsy-toggle:focus-visible { outline: 3px solid #b88a46; outline-offset: 3px; }
 @media(max-width:767px) {
   body[data-whimsy="light"] #content .page-rise,body[data-painting="rhone"] #content .page-rise { margin: 20px 10px; width: calc(100% - 20px); padding-left: 16px; padding-right: 16px; border-radius: 24px; }
 }
@@ -40,9 +37,6 @@ body[data-whimsy] #content input::placeholder, body[data-whimsy] #content textar
 body[data-whimsy] #content button[type="submit"] { background:var(--paint-button); color:var(--paint-text); border:1px solid var(--paint-border); }
 
 body[data-painting="water-lilies"] { --paint-panel:#293e45d6; --paint-hover:#40545fe8; --paint-text:#f2edff; --paint-muted:#d9e4de; --paint-border:#b5b2d780; --paint-button:#645c81; --paint-field:#253942c9; }
-nav.soft-card button.whimsy-toggle { display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit;font-size:24px;box-shadow:none; }
-nav.soft-card button.whimsy-toggle[aria-pressed="true"] { background:transparent;filter:drop-shadow(0 0 5px #ffe5a0); }
-nav.soft-card button.whimsy-toggle:hover { transform:rotate(-12deg); }
 body[data-whimsy] button[aria-controls="pebble-chat"],
 body[data-whimsy] #pebble-chat { color:var(--paint-text);border:1px solid var(--paint-border); }
 body[data-whimsy] #pebble-chat { background:var(--paint-hover); }
@@ -130,12 +124,8 @@ body #content button.bg-cream { color:#263342; }
 @keyframes whimsy-spark { 0%{opacity:0;transform:translate(-50%,-50%) scale(.2);} 18%{opacity:1;} 100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.25) rotate(80deg);} }
 @media(prefers-reduced-motion:reduce) { .whimsy-magic{display:none;} .whimsy-switching :is(.soft-card,nav,footer,#content input,#content textarea){transition:none;} }
 
-/* The recruiter page's periwinkle pills and buttons carry their colour inline,
-   so the painting's own button colours have to win over it here. */
-body[data-whimsy] #content .recruiter-chip { background-color:var(--paint-field) !important; color:var(--paint-muted); box-shadow:inset 0 0 0 1px var(--paint-border); }
-body[data-whimsy] #content .recruiter-chip:hover,
-body[data-whimsy] #content .recruiter-chip[aria-current="page"] { color:var(--paint-text); }
-body[data-whimsy] #content .recruiter-chip[aria-current="page"],
+/* The recruiter page's periwinkle buttons carry their colour inline, so the
+   painting's own button colours have to win over it here. */
 body[data-whimsy] #content .paint-button { background-color:var(--paint-button) !important; color:var(--paint-text); box-shadow:inset 0 0 0 1px var(--paint-border); }
 
 /* Rich emphasis follows its surface instead of retaining the normal dark ink. */

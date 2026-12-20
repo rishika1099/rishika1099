@@ -3,6 +3,7 @@ import { ai, embedVia, type EmbedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
 import { buildKnowledge, type Chunk } from "@/lib/knowledge";
 import { rankChunks } from "@/lib/ragRank";
+import { dot, normalize } from "@/lib/vectors";
 
 export interface Source {
   title: string;
@@ -28,15 +29,6 @@ export interface Turn {
   text: string;
 }
 
-function normalize(v: number[]): number[] {
-  const n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
-  return v.map((x) => x / n);
-}
-function dot(a: number[], b: number[]): number {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
-  return s;
-}
 
 // Embed the knowledge base once per server instance; re-embed if it changes.
 let cache: { key: string; via: EmbedVia; chunks: Chunk[]; vectors: number[][] } | null = null;

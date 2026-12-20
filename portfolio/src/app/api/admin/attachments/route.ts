@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { deleteAttachment, kindForMime, saveAttachment, savePdfPreview } from "@/lib/attachments";
 
 export const runtime = "nodejs";
@@ -7,15 +7,9 @@ export const maxDuration = 60;
 
 const MAX = 8 * 1024 * 1024; // 8MB per file
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 // Upload one picture/PDF, returns { id, name, kind } to pin onto an entry.
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as { name?: string; mime?: string; dataBase64?: string; previewFor?: string };
@@ -45,7 +39,7 @@ export async function POST(request: Request) {
 
 // Remove an uploaded file (best-effort; entries reference it by id).
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { id } = (await request.json()) as { id?: string };

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { getAllProjects } from "@/lib/github-projects";
 import {
   clearProjectOverride,
@@ -15,14 +15,8 @@ import { richToText, sanitizeRichHtml } from "@/lib/richHtml";
 
 export const runtime = "nodejs";
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const [projects, overrides, copy] = await Promise.all([getAllProjects(), readProjectOverrides(), getCopy()]);
   return NextResponse.json({
@@ -68,7 +62,7 @@ const strArr = (v: unknown) =>
     : undefined;
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as { slug?: string } & Record<string, unknown>;
@@ -120,7 +114,7 @@ export async function POST(request: Request) {
 
 // reset one project to fully automatic
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { slug } = (await request.json()) as { slug?: string };

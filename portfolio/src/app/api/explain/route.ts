@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { explainAbout, explainProjects, type Level } from "@/lib/explain";
+import { aiConfigured } from "@/lib/ai";
 
 // The same answer for every visitor, so Netlify keeps it under the pages tag:
 // fresh for a minute, refreshed in the background after, and purged by any
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   if (level !== "eli5" && level !== "expert" && level !== "default") {
     return NextResponse.json({ error: "bad-level" }, { status: 400 });
   }
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     return NextResponse.json({ error: "explain-unconfigured" }, { status: 503 });
   }
   try {

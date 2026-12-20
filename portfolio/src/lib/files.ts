@@ -5,7 +5,7 @@
 import { readVariant, writeVariant, removeVariant, webVariant, displayKey } from "./imageVariants";
 import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled } from "@/lib/blobs";
+import { blobsEnabled, store } from "@/lib/blobs";
 import { cleanFrame, type Frame } from "@/lib/frame";
 import { roleOfKind, roleResumeName, type RoleResumeKind } from "@/lib/roleResume";
 
@@ -18,10 +18,7 @@ const LOCAL_DIR = path.join(process.cwd(), "src/content/files");
 
 // Read-your-writes: a replaced file is the new one on the very next request,
 // not the old one for the minute an eventually consistent read can lag.
-async function filesStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "files", consistency: "strong" });
-}
+const filesStore = () => store("files", { fresh: true });
 const META_SUFFIX = ".meta.json";
 
 export interface StoredFile {

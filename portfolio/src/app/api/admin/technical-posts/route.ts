@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 
 export const runtime = "nodejs";
@@ -7,8 +7,8 @@ export const runtime = "nodejs";
 // The merged Technical Blogs list (local md + rich + auto-pulled Substack),
 // used by the atelier's blog manager to list auto-pulled posts to override.
 export async function GET(request: Request) {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
+  const denied = adminGuard(request);
+  if (denied) return denied;
   const posts = await getTechnicalPosts();
   return NextResponse.json({
     posts: posts.map((p) => ({

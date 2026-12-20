@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { ai, geminiOn } from "@/lib/ai";
 
 export const runtime = "nodejs";
@@ -121,8 +121,8 @@ async function askGemini(prompt: string): Promise<Suggestion[]> {
 }
 
 export async function POST(request: Request) {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
+  const denied = adminGuard(request);
+  if (denied) return denied;
   try {
     const { text, tone, latex } = (await request.json()) as {
       text?: string;

@@ -1,6 +1,6 @@
 import { fitNowCards } from "@/lib/nowCards";
 import { after, NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { copyDefaults } from "@/data/copy";
 import {
   clearCopy,
@@ -14,14 +14,8 @@ import { sanitizeRichHtml } from "@/lib/richHtml";
 
 export const runtime = "nodejs";
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   if (new URL(request.url).searchParams.get("view") === "editor") {
     // Editors already ship the defaults. Send only differences, including pinned edits.
@@ -42,7 +36,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as {
@@ -87,7 +81,7 @@ export async function POST(request: Request) {
 // Revert edits to the current default (your pinned baseline, else the code).
 // ?hard=1 also wipes the baseline, going all the way back to the repo code.
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const params = new URL(request.url).searchParams;
   if (params.get("hard") === "1") {

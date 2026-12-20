@@ -7,15 +7,13 @@ import { useEffect, useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
 import { EditableText, adminApi } from "@/components/editing";
+import { editorStyles } from "@/components/editorStyles";
 import { useFileSwap } from "@/components/FileSwap";
 import PortraitFramer from "@/components/PortraitFramer";
 import IconSwap from "@/components/IconSwap";
 import type { ContactLink } from "@/lib/contactLinks";
 
-const btn =
-  "rounded-full px-4 py-1.5 font-body text-sm font-semibold transition disabled:opacity-50";
-const btnDark = `${btn} bg-ink text-cream hover:opacity-90`;
-const btnSoft = `${btn} bg-white/70 text-ink-soft hover:bg-white`;
+const { btnDark, btnSoft } = editorStyles;
 
 export default function ContactManager({ keyVal }: { keyVal: string }) {
   const api = adminApi(keyVal);

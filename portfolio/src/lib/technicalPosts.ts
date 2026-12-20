@@ -11,13 +11,10 @@ const postSlug = (url?: string) => url?.match(/\/p\/([^/?#]+)/)?.[1];
 
 export async function getTechnicalPosts(): Promise<Doc[]> {
   const local = getBlogPosts();
-  const rich = await richPostDocs();
+  const [rich, posts, overrides] = await Promise.all([richPostDocs(), getSubstackPosts(), readBlogOverrides()]);
   const localSlugs = new Set(local.map((p) => postSlug(p.external)).filter(Boolean));
-  const substack = (await getSubstackPosts()).filter(
-    (s) => !localSlugs.has(postSlug(s.external)),
-  );
+  const substack = posts.filter((s) => !localSlugs.has(postSlug(s.external)));
   // her edits win over the automatic RSS values; empty = automatic
-  const overrides = await readBlogOverrides();
   const withOverrides = [...local, ...rich, ...substack].map((p) => {
     const o = overrides[externalKey(p.external)];
     if (!o) return p;

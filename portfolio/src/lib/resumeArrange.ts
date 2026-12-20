@@ -15,6 +15,7 @@
 import type { ResumeEntry, ResumeSection } from "@/lib/resumeTex";
 import type { Project } from "@/data/projects";
 import type { TailoredEntry } from "@/lib/tailor";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 // the picks carry plain text, the parsed resume carries HTML
 const norm = (s: string) =>
@@ -56,12 +57,9 @@ export function arrangeForRole(
 
 // ---------------------------------------------------------------- projects
 
-const escHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 const link = (href: string) =>
   /^https?:\/\//i.test(href)
-    ? `<a href="${escHtml(href)}" target="_blank" rel="noreferrer">${escHtml(
+    ? `<a href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${escapeHtml(
         href.replace(/^https?:\/\//i, "").replace(/\/$/, ""),
       )}</a>`
     : "";
@@ -84,7 +82,7 @@ function blurbLines(blurb: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean)
     .slice(0, 2)
-    .map(escHtml);
+    .map(escapeHtml);
 }
 
 /**
@@ -135,7 +133,7 @@ export function projectsForRole(
     const bullets = blurbLines(p.blurb);
     if (!bullets.length) continue;
     chosen.push({
-      left: escHtml(p.name),
+      left: escapeHtml(p.name),
       right: [link(p.repo), p.demo ? link(p.demo) : ""].filter(Boolean).join(" | "),
       bullets,
     });

@@ -13,7 +13,7 @@
 // real overlap the reader would otherwise miss, not to manufacture one.
 
 import { entryNoteKey } from "@/lib/aboutSections";
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import type { Entry } from "@/data/about";
 import { richToText } from "@/lib/richHtml";
 import { putStore, readStore, srcHash } from "@/lib/genCache";
@@ -39,7 +39,7 @@ export async function angleEntries(
   cacheKey?: string,
   cacheOnly = false,
 ): Promise<Angles> {
-  if (!process.env.OPENAI_API_KEY || !entries.length || !focus.trim()) return {};
+  if (!aiConfigured() || !entries.length || !focus.trim()) return {};
 
   const items = entries.map((e, id) => ({
     id,

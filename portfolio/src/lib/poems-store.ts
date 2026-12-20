@@ -34,8 +34,7 @@ export interface PoemOrder {
  */
 export async function setMood(slug: string, mood: string, confidence: number | null): Promise<void> {
   if (blobsEnabled()) {
-    const { getStore } = await import("@netlify/blobs");
-    const s = getStore({ name: "poems", consistency: "strong" });
+    const s = await store("poems", { fresh: true });
     const raw = (await s.get(MOODS_KEY, { type: "text" })) ?? null;
     let map: MoodMap = {};
     try {
@@ -129,27 +128,22 @@ export async function savePoemOrder(o: PoemOrder): Promise<void> {
   }
 }
 
-export async function listPoems(): Promise<Poem[]> {
-  let poems: Poem[];
+async function readPoems(): Promise<Poem[]> {
   if (blobsEnabled()) {
     const s = await store("poems");
     const { blobs } = await s.list();
     const keys = blobs.map((b) => b.key).filter((k) => !k.startsWith("__"));
-    poems = await Promise.all(
-      keys.map(async (key) => fromRaw(key, (await s.get(key, { type: "text" })) ?? "")),
-    );
-  } else if (fs.existsSync(POEMS_DIR)) {
-    poems = fs
-      .readdirSync(POEMS_DIR)
-      .filter((f) => f.endsWith(".md"))
-      .map((file) =>
-        fromRaw(file.replace(/\.md$/, ""), fs.readFileSync(path.join(POEMS_DIR, file), "utf8")),
-      );
-  } else {
-    poems = [];
+    return Promise.all(keys.map(async (key) => fromRaw(key, (await s.get(key, { type: "text" })) ?? "")));
   }
+  if (!fs.existsSync(POEMS_DIR)) return [];
+  return fs
+    .readdirSync(POEMS_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .map((file) => fromRaw(file.replace(/\.md$/, ""), fs.readFileSync(path.join(POEMS_DIR, file), "utf8")));
+}
 
-  const moods = await readMoods();
+export async function listPoems(): Promise<Poem[]> {
+  const [poems, moods, ord] = await Promise.all([readPoems(), readMoods(), readPoemOrder()]);
   for (const p of poems) {
     const m = moods[p.slug];
     if (m) {
@@ -160,7 +154,6 @@ export async function listPoems(): Promise<Poem[]> {
 
   // pinned first, then the hand-dragged order; poems not yet in the order
   // (newly written) lead their section, newest first
-  const ord = await readPoemOrder();
   const pos = new Map(ord.order.map((s, i) => [s, i]));
   const pinnedSet = new Set(ord.pinned);
   for (const p of poems) if (pinnedSet.has(p.slug)) p.pinned = true;
@@ -180,9 +173,7 @@ export async function listPoems(): Promise<Poem[]> {
  */
 export async function getPoem(slug: string, fresh = false): Promise<Poem | null> {
   if (blobsEnabled()) {
-    const s = fresh
-      ? (await import("@netlify/blobs")).getStore({ name: "poems", consistency: "strong" })
-      : await store("poems");
+    const s = await store("poems", { fresh });
     const raw = await s.get(slug, { type: "text" });
     return raw ? fromRaw(slug, raw) : null;
   }

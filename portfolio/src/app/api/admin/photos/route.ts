@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { ai } from "@/lib/ai";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { ai, aiConfigured } from "@/lib/ai";
+import { adminGuard } from "@/lib/adminAuth";
 import { listPhotos, removePhoto, setCaption, setFrame, writePhoto, type PhotoFrame } from "@/lib/photos";
 
 export const runtime = "nodejs";
@@ -9,15 +9,9 @@ export const maxDuration = 60;
 const MAX_BYTES = 8 * 1024 * 1024; // 8MB
 const EXT_RE = /\.(jpe?g|png|webp)$/i;
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 // journal-style caption, same voice as the batch pipeline
 async function autoCaption(dataUrl: string): Promise<string> {
-  if (!process.env.OPENAI_API_KEY) return "";
+  if (!aiConfigured()) return "";
   try {
     const openai = ai("photos");
     const res = await openai.chat.completions.create({
@@ -44,13 +38,13 @@ async function autoCaption(dataUrl: string): Promise<string> {
 }
 
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({ photos: await listPhotos() });
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as {
@@ -95,7 +89,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { name } = (await request.json()) as { name?: string };

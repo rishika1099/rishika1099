@@ -12,8 +12,7 @@ export const metadata = { title: "Technical Blogs" };
 export const dynamic = "force-dynamic";
 
 export default async function TechnicalIndex() {
-  const copy = await getCopy();
-  const posts = await getTechnicalPosts();
+  const [copy, posts] = await Promise.all([getCopy(), getTechnicalPosts()]);
   return (
     <PageShell vibe="azure">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

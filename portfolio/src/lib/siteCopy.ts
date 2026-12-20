@@ -10,9 +10,9 @@
 import fs from "node:fs";
 import { cache } from "react";
 import path from "node:path";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { blobsEnabled, removeJson, saveJson, store } from "@/lib/blobs";
 import { newerThanLive, readLocalOrLive } from "@/lib/liveCopy";
-import { readProjectOverrides } from "./projectOverrides";
+import { getProjectOverrides } from "./projectOverrides";
 import { studyCopy, copyDefaults, type CopyMap } from "@/data/copy";
 
 const OVERRIDES_KEY = "overrides";
@@ -24,10 +24,10 @@ async function readMap(blobKey: string, localFile: string): Promise<CopyMap> {
   try {
     let raw: string | null = null;
     if (blobsEnabled()) {
-      // strong: saves and "make default" are read-modify-write, so a stale
+      // fresh: saves and "make default" are read-modify-write, so a stale
       // read here would quietly write an old value back over a fresh edit
-      const s = await store("copy");
-      raw = (await s.get(blobKey, { type: "text", consistency: "strong" })) ?? null;
+      const s = await store("copy", { fresh: true });
+      raw = (await s.get(blobKey, { type: "text" })) ?? null;
     } else if (blobKey === OVERRIDES_KEY) {
       raw = readLocalOrLive(localFile, "copy.json");
     } else if (newerThanLive(localFile, "copy.json")) {
@@ -46,22 +46,11 @@ async function readMap(blobKey: string, localFile: string): Promise<CopyMap> {
 }
 
 async function writeMap(blobKey: string, localFile: string, map: CopyMap): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("copy");
-    await s.setJSON(blobKey, map);
-  } else {
-    fs.mkdirSync(path.dirname(localFile), { recursive: true });
-    fs.writeFileSync(localFile, JSON.stringify(map, null, 2));
-  }
+  await saveJson("copy", blobKey, localFile, map);
 }
 
 async function deleteMap(blobKey: string, localFile: string): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("copy");
-    await s.delete(blobKey);
-  } else if (fs.existsSync(localFile)) {
-    fs.unlinkSync(localFile);
-  }
+  await removeJson("copy", blobKey, localFile);
 }
 
 const readOverrides = () => readMap(OVERRIDES_KEY, LOCAL_OVERRIDES);
@@ -96,7 +85,7 @@ export async function getPageCopy(...prefixes: string[]): Promise<CopyMap> {
 // Report defaults load with the expanded card. Send only edited fields and
 // headlines (which identify the cards with a full report) in the page payload.
 export async function getProjectCopy(...prefixes: string[]): Promise<CopyMap> {
-  const [base, projects] = await Promise.all([getCopy(), readProjectOverrides()]);
+  const [base, projects] = await Promise.all([getCopy(), getProjectOverrides()]);
   const copy = { ...base };
   for (const [slug, project] of Object.entries(projects)) {
     if (project.featured && project.study && !base[`work.study.${slug}.headline`]) {

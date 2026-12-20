@@ -8,7 +8,7 @@
 //
 // It is a fallback, not a replacement. An uploaded screenshot always wins.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { getAllProjects } from "@/lib/github-projects";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { putStore, readStore, srcHash } from "@/lib/genCache";
@@ -60,7 +60,7 @@ export async function buildPipeline(slug: string): Promise<Pipeline | null> {
   const all = await readStore(STORE);
   if (all[slug]?.src === source) return parse(all[slug].text);
   if (!readme.trim()) return null;
-  if (!process.env.OPENAI_API_KEY) return null;
+  if (!aiConfigured()) return null;
 
   const openai = ai("caseStudies");
   const res = await openai.chat.completions.create({

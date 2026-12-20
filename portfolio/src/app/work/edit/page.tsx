@@ -8,8 +8,7 @@ import { categories } from "@/data/projects";
 export const dynamic = "force-dynamic";
 
 export default async function WorkEdit() {
-  const projects = await getAllProjects();
-  const copy = await getProjectCopy("work.");
+  const [projects, copy] = await Promise.all([getAllProjects(), getProjectCopy("work.")]);
   const domains = readDomains(copy["work.domains.options"]);
   return (
     <FeatureCopy copy={copy}>

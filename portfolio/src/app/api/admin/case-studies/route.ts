@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import {
   deleteCaseStudy,
   getCaseStudy,
@@ -10,15 +10,9 @@ import {
 
 export const runtime = "nodejs";
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 /** All of them, or one by ?slug=. */
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const slug = new URL(request.url).searchParams.get("slug");
   if (slug) return NextResponse.json({ caseStudy: await getCaseStudy(slug) });
@@ -37,7 +31,7 @@ const metrics = (v: unknown): CaseMetric[] =>
     : [];
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as Record<string, unknown>;
@@ -56,7 +50,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { slug } = (await request.json()) as { slug?: string };

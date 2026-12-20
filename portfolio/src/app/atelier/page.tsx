@@ -5,6 +5,8 @@
 // through key-gated admin APIs into Netlify Blobs (or local files in dev).
 
 import { Suspense, useEffect, useState } from "react";
+import { adminApi } from "@/components/editing";
+import { editorStyles } from "@/components/editorStyles";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useFeatureCopy } from "@/components/FeatureCopy";
@@ -14,7 +16,7 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import OwnerLogin from "@/components/OwnerLogin";
 import InkEditor from "@/components/InkEditor";
-import { webImage } from "@/lib/webImage";
+import { fileToBase64, webImage } from "@/lib/webImage";
 
 // Keep inactive tabs out of the initial editor download.
 const ArtworkGallery = dynamic(() => import("@/components/ArtworkGallery"));
@@ -52,13 +54,7 @@ interface Photo {
   caption: string;
 }
 
-const field =
-  "w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30";
-const btn =
-  "rounded-full px-4 py-1.5 font-body text-sm font-semibold transition disabled:opacity-50";
-const btnDark = `${btn} bg-ink text-cream hover:opacity-90`;
-const btnSoft = `${btn} bg-white/70 text-ink-soft hover:bg-white`;
-const btnDanger = `${btn} bg-rose/60 text-ink hover:bg-rose/80`;
+const { field, btn, btnDark, btnSoft, btnDanger } = editorStyles;
 
 // each page's dominant background pastel, used to tint pills + passage cards
 const PAGE_TINT: Record<string, string> = {
@@ -111,25 +107,10 @@ const IN_PLACE = [
 ] as const;
 const CLUSTER_IDS = CLUSTERS.map((c) => c[0]) as ClusterId[];
 
-function useAdminApi(key: string) {
-  return async function api<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(path, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-key": key,
-        ...(init?.headers ?? {}),
-      },
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    return (await res.json()) as T;
-  };
-}
-
 /* ---------------- poems ---------------- */
 
 function PoemsTab({ keyVal }: { keyVal: string }) {
-  const api = useAdminApi(keyVal);
+  const api = adminApi(keyVal);
   const [poems, setPoems] = useState<Poem[] | null>(null);
   const [editing, setEditing] = useState<Poem | null>(null);
   const [msg, setMsg] = useState("");
@@ -220,7 +201,7 @@ function PoemsTab({ keyVal }: { keyVal: string }) {
 /* ---------------- photos ---------------- */
 
 function PhotosTab({ keyVal }: { keyVal: string }) {
-  const api = useAdminApi(keyVal);
+  const api = adminApi(keyVal);
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -238,12 +219,7 @@ function PhotosTab({ keyVal }: { keyVal: string }) {
     setMsg(`uploading ${picked.name}…`);
     try {
       const file = await webImage(picked);
-      const b64 = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
+      const b64 = await fileToBase64(file)
       const d = await api<{ caption?: string }>("/api/admin/photos", {
         method: "POST",
         body: JSON.stringify({ name: file.name, dataBase64: b64 }),
@@ -353,7 +329,7 @@ function CopyTab({
   kind: CopyKind;
   scopeLabel: string;
 }) {
-  const api = useAdminApi(keyVal);
+  const api = adminApi(keyVal);
   const [blocks, setBlocks] = useState<CopyBlockRow[] | null>(null);
   const [pinned, setPinned] = useState(false);
   const [pageFilter, setPageFilter] = useState<string | null>(null);

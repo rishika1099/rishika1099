@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { MAX_JD, tailorTo } from "@/lib/tailor";
 import { allowVisitor } from "@/lib/rateLimit";
+import { aiConfigured } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -13,7 +14,7 @@ export const maxDuration = 30;
  * Nothing is stored: the posting is read, answered, and forgotten.
  */
 export async function POST(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     return NextResponse.json({ error: "unconfigured" }, { status: 503 });
   }
   try {

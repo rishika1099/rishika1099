@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,8 +11,8 @@ const CGI = "https://texlive.net/cgi-bin/latexcgi";
 const MAX_TEX = 200_000; // ~200KB of source is plenty for a resume
 
 export async function POST(request: Request) {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
+  const denied = adminGuard(request);
+  if (denied) return denied;
   try {
     const { tex } = (await request.json()) as { tex?: string };
     if (!tex?.trim()) return NextResponse.json({ error: "tex is required" }, { status: 400 });

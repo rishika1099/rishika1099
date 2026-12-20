@@ -17,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { blobsEnabled } from "@/lib/blobs";
+import { blobsEnabled, store } from "@/lib/blobs";
 
 interface Window {
   start: number;
@@ -53,10 +53,7 @@ const fingerprint = (v: string) =>
     .digest("hex")
     .slice(0, 16);
 
-async function blobStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "rate-limits", consistency: "strong" });
-}
+const blobStore = () => store("rate-limits", { fresh: true });
 
 async function readWindow(bucket: string): Promise<Window | null> {
   try {

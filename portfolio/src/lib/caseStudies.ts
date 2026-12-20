@@ -43,10 +43,6 @@ export async function listCaseStudies(): Promise<CaseStudy[]> {
   }
 }
 
-export async function listCaseStudySlugs(): Promise<string[]> {
-  return (await listCaseStudies()).filter(hasContent).map((c) => c.slug);
-}
-
 export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
   const clean = slug.toLowerCase();
   try {

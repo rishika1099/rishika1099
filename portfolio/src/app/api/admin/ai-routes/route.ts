@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { geminiConfigured, geminiOn } from "@/lib/ai";
 import { AI_FEATURES, readAiRoutes, writeAiRoutes, type AiRoutes } from "@/lib/aiRoutes";
 
@@ -13,14 +13,8 @@ export const runtime = "nodejs";
  * running on OpenAI for now. POST saves the whole set.
  */
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({
     features: AI_FEATURES,
@@ -30,7 +24,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { routes } = (await request.json()) as { routes?: AiRoutes };

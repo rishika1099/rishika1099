@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import {
   deleteFileKind,
   getPortraitFrame,
@@ -42,14 +42,8 @@ const LIMITS: Record<FileKind, { mimes: Record<string, string>; max: number }> =
 
 const isKind = (k: unknown): k is FileKind => typeof k === "string" && Object.hasOwn(LIMITS, k);
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   const includeRoles = new URL(request.url).searchParams.get("roles") !== "0";
   const [resume, portrait, icon, frame, roles] = await Promise.all([
@@ -69,7 +63,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as { kind?: string; ext?: string; dataBase64?: string };
@@ -117,7 +111,7 @@ export async function POST(request: Request) {
 
 // Save how the portrait sits in its circle; a null frame centres it again.
 export async function PATCH(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { frame } = (await request.json()) as { frame?: unknown };
@@ -133,7 +127,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { kind } = (await request.json()) as { kind?: unknown };

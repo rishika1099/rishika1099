@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { blobsEnabled } from "@/lib/blobs";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 import { readFileKind } from "@/lib/files";
 import { roleResumeKind, roleResumeName } from "@/lib/roleResume";
 import { getResumeTex } from "@/lib/resumeSource";
@@ -30,6 +30,7 @@ import { getCopy } from "@/lib/siteCopy";
 import { getContactLinks } from "@/lib/contactLinks";
 import { SITE_URL } from "@/lib/siteUrl";
 import { sendEmail } from "@/lib/mail";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 export const FROM = "Rishika Mamidibathula <resume@rishika-m.com>";
 const FALLBACK_TO_HER = "rm4318@columbia.edu";
@@ -69,10 +70,7 @@ const fingerprint = (v: string) =>
 
 // Read-your-writes for the counters. The default store reads can trail a write
 // by up to a minute, which is long enough to send a burst straight past a cap.
-async function limitsStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "resume-email", consistency: "strong" });
-}
+const limitsStore = () => store("resume-email", { fresh: true });
 
 async function readCounts(): Promise<Counts> {
   const fresh: Counts = { day: today(), visitors: {}, recipients: {}, total: 0 };
@@ -92,11 +90,7 @@ async function readCounts(): Promise<Counts> {
 }
 
 async function writeCounts(c: Counts) {
-  if (blobsEnabled()) {
-    await (await limitsStore()).setJSON(LIMITS_KEY, c);
-  } else {
-    fs.writeFileSync(LOCAL_LIMITS, JSON.stringify(c, null, 2));
-  }
+  await saveJson("resume-email", LIMITS_KEY, LOCAL_LIMITS, c);
 }
 
 /**
@@ -122,9 +116,6 @@ export async function takeSlot(visitor: string, recipient: string): Promise<"ok"
 }
 
 // ---------------------------------------------------------------- content
-
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function withDeadline<T>(work: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([
@@ -182,7 +173,7 @@ async function herAddress(): Promise<string> {
 }
 
 const button = (href: string, label: string) =>
-  `<a href="${esc(href)}" style="display:inline-block;margin:4px 8px 4px 0;padding:10px 18px;border-radius:999px;background:#c2c0ef;color:#2b2540;font-weight:600;text-decoration:none">${esc(label)}</a>`;
+  `<a href="${escapeHtml(href)}" style="display:inline-block;margin:4px 8px 4px 0;padding:10px 18px;border-radius:999px;background:#c2c0ef;color:#2b2540;font-weight:600;text-decoration:none">${escapeHtml(label)}</a>`;
 
 function recruiterHtml(o: {
   intro: string;
@@ -200,10 +191,10 @@ function recruiterHtml(o: {
     .map(
       (e) => `
       <div style="margin:0 0 18px">
-        <div style="font-weight:700;color:#2b2540">${esc(e.title)}</div>
-        ${e.meta ? `<div style="font-size:13px;color:#6b6480;margin-top:2px">${esc(e.meta)}</div>` : ""}
+        <div style="font-weight:700;color:#2b2540">${escapeHtml(e.title)}</div>
+        ${e.meta ? `<div style="font-size:13px;color:#6b6480;margin-top:2px">${escapeHtml(e.meta)}</div>` : ""}
         <ul style="margin:8px 0 0;padding-left:18px;color:#3d3752">
-          ${e.bullets.map((b) => `<li style="margin:0 0 6px;line-height:1.5">${esc(b)}</li>`).join("")}
+          ${e.bullets.map((b) => `<li style="margin:0 0 6px;line-height:1.5">${escapeHtml(b)}</li>`).join("")}
         </ul>
       </div>`,
     )
@@ -211,18 +202,18 @@ function recruiterHtml(o: {
   const para = (s: string) =>
     s
       .split(/\n{2,}/)
-      .map((p) => `<p style="margin:0 0 14px;line-height:1.6">${esc(p).replace(/\n/g, "<br>")}</p>`)
+      .map((p) => `<p style="margin:0 0 14px;line-height:1.6">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
       .join("");
   return `<!doctype html><html><body style="margin:0;background:#f3f1fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#3d3752">
   <div style="max-width:580px;margin:0 auto;padding:28px 16px">
     <div style="background:#ffffff;border-radius:24px;padding:28px 26px">
       <div style="font-size:20px;font-weight:700;color:#2b2540">Rishika Mamidibathula</div>
-      <div style="font-size:13px;color:#6b6480;margin:2px 0 20px">${esc(SITE_URL.replace(/^https?:\/\//, ""))}</div>
+      <div style="font-size:13px;color:#6b6480;margin:2px 0 20px">${escapeHtml(SITE_URL.replace(/^https?:\/\//, ""))}</div>
       ${para(o.intro)}
-      ${o.attached ? `<p style="margin:0 0 20px;line-height:1.6">${esc(o.attachedLine)}</p>` : ""}
+      ${o.attached ? `<p style="margin:0 0 20px;line-height:1.6">${escapeHtml(o.attachedLine)}</p>` : ""}
       ${
         o.picks.length
-          ? `<div style="font-size:15px;font-weight:700;color:#2b2540;margin:8px 0 12px">${esc(o.heading)}</div>${entries}`
+          ? `<div style="font-size:15px;font-weight:700;color:#2b2540;margin:8px 0 12px">${escapeHtml(o.heading)}</div>${entries}`
           : ""
       }
       <div style="margin:18px 0 22px">
@@ -231,7 +222,7 @@ function recruiterHtml(o: {
       </div>
       ${para(o.signoff)}
     </div>
-    <p style="font-size:12px;color:#8a839c;line-height:1.5;margin:14px 8px 0">${esc(o.footer)}</p>
+    <p style="font-size:12px;color:#8a839c;line-height:1.5;margin:14px 8px 0">${escapeHtml(o.footer)}</p>
   </div>
 </body></html>`;
 }
@@ -323,12 +314,12 @@ export async function sendResume(req: {
     ["when", `${when} (New York)`],
   ];
   const noteHtml = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;color:#2b2540;max-width:620px">
-    <p style="margin:0 0 12px">Someone asked for your résumé at ${esc(SITE_URL.replace(/^https?:\/\//, ""))}. Reply to this email to write back to them.</p>
+    <p style="margin:0 0 12px">Someone asked for your résumé at ${escapeHtml(SITE_URL.replace(/^https?:\/\//, ""))}. Reply to this email to write back to them.</p>
     <table style="border-collapse:collapse;font-size:14px">${rows
-      .map(([k, v]) => `<tr><td style="padding:3px 14px 3px 0;color:#6b6480">${esc(k)}</td><td style="padding:3px 0">${esc(v)}</td></tr>`)
+      .map(([k, v]) => `<tr><td style="padding:3px 14px 3px 0;color:#6b6480">${escapeHtml(k)}</td><td style="padding:3px 0">${escapeHtml(v)}</td></tr>`)
       .join("")}</table>
-    ${picks.length ? `<p style="margin:14px 0 4px;color:#6b6480">lines it led with</p><ul style="margin:0;padding-left:18px">${picks.map((p) => `<li>${esc(p.title)}</li>`).join("")}</ul>` : ""}
-    ${req.posting ? `<p style="margin:14px 0 4px;color:#6b6480">their posting</p><div style="white-space:pre-wrap;font-size:13px;background:#f3f1fb;border-radius:12px;padding:12px">${esc(req.posting.slice(0, MAX_JD))}</div>` : ""}
+    ${picks.length ? `<p style="margin:14px 0 4px;color:#6b6480">lines it led with</p><ul style="margin:0;padding-left:18px">${picks.map((p) => `<li>${escapeHtml(p.title)}</li>`).join("")}</ul>` : ""}
+    ${req.posting ? `<p style="margin:14px 0 4px;color:#6b6480">their posting</p><div style="white-space:pre-wrap;font-size:13px;background:#f3f1fb;border-radius:12px;padding:12px">${escapeHtml(req.posting.slice(0, MAX_JD))}</div>` : ""}
   </div>`;
   const noteText = [
     "Someone asked for your résumé. Reply to this email to write back to them.",

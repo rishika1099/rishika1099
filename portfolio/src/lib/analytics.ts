@@ -252,6 +252,12 @@ export async function recordQuestion(q: string) {
   await writeJson("questions", list.slice(-500));
 }
 
+/** How often one page has been opened, without loading the logs. */
+export async function readViews(path: string): Promise<number> {
+  const visits = await readJson<VisitStats>("visits", structuredClone(EMPTY));
+  return normalize(visits).byPath[path] ?? 0;
+}
+
 export async function readStats() {
   const [visits, questions, searches] = await Promise.all([
     readJson<VisitStats>("visits", structuredClone(EMPTY)),

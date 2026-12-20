@@ -52,10 +52,6 @@ function shape(v: string): string {
   return `${kind}, ${v.length} chars${expected}`;
 }
 
-export function githubConfigured(): boolean {
-  return !!token();
-}
-
 async function gh(path: string, init?: RequestInit) {
   return fetch(`${API}${path}`, {
     ...init,

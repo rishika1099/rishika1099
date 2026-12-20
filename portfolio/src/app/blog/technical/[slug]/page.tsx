@@ -6,14 +6,7 @@ import PageShell from "@/components/PageShell";
 import { getBlogPost, getBlogPosts } from "@/lib/content";
 import ViewCount from "@/components/ViewCount";
 import ReactionBar from "@/components/ReactionBar";
-
-// one friendly date style (matches the technical index)
-const fmtDate = (raw: string) => {
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T12:00:00`) : new Date(raw);
-  return isNaN(d.getTime())
-    ? raw
-    : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-};
+import { formatDate } from "@/lib/formatDate";
 
 // ~220 wpm is a comfortable technical reading pace
 const readingMinutes = (text: string) =>
@@ -78,7 +71,7 @@ export default async function BlogPost({
       </Link>
       <article className="mt-3 rounded-3xl p-7 soft-card sm:p-10">
         <p className="flex flex-wrap gap-x-1.5 font-body text-sm italic text-ink-soft">
-          <span>{fmtDate(post.date)}</span>
+          <span>{formatDate(post.date)}</span>
           <span>· {readingMinutes(post.content)} min read ☕</span>
           <ViewCount path={`/blog/technical/${post.slug}`} />
         </p>

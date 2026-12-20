@@ -1,12 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { blobsEnabled } from "./blobs";
+import { blobsEnabled, store } from "./blobs";
 
-async function variantStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "image-variants", consistency: "strong" });
-}
+const variantStore = () => store("image-variants", { fresh: true });
 
 const directory = path.join(process.cwd(), "src/content/image-variants");
 export async function readVariant(key: string): Promise<Buffer | null> {

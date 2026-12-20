@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { isUntracked, sendJson } from "@/lib/beacon";
 
 // Counts a page view (aggregate-only, no cookies/IDs). Once per session it also
 // reports the referrer, the campaign tag a link was shared with, the landing
@@ -34,32 +35,11 @@ function campaignFrom(search: string): string | undefined {
   }
 }
 
-function beacon(url: string, payload: unknown) {
-  try {
-    const body = JSON.stringify(payload);
-    if (!navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" }))) {
-      fetch(url, { method: "POST", body, keepalive: true }).catch(() => {});
-    }
-  } catch {
-    // analytics must never affect the page
-  }
-}
-
 export default function VisitPing() {
   const pathname = usePathname();
   useEffect(() => {
     if (!pathname || pathname.startsWith("/analytics")) return;
-    // don't count the owner's own device (or anyone who opted out)
-    try {
-      if (
-        localStorage.getItem("no-track") ||
-        localStorage.getItem("admin-key") ||
-        localStorage.getItem("stats-key")
-      )
-        return;
-    } catch {
-      // storage blocked: fall through and count normally
-    }
+    if (isUntracked()) return;
 
     const extra: Record<string, string> = {};
     try {
@@ -105,7 +85,7 @@ export default function VisitPing() {
       // storage blocked: still count the page view
     }
 
-    beacon("/api/visit", { path: pathname, ...extra });
+    sendJson("/api/visit", { path: pathname, ...extra });
 
     // ---- read depth + engaged time for this page ----
     let maxDepth = 0;
@@ -144,7 +124,7 @@ export default function VisitPing() {
       const seconds = Math.round(engagedMs / 1000);
       const depth = Math.round(maxDepth);
       if (seconds < 1 && depth <= 0) return;
-      beacon("/api/event", { kind: "read", path: pathname, depth, seconds });
+      sendJson("/api/event", { kind: "read", path: pathname, depth, seconds });
     };
     window.addEventListener("pagehide", report);
 

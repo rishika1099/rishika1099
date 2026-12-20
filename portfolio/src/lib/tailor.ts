@@ -11,7 +11,7 @@
 // returning them by index. Anything it returns that is not an index we
 // recognise is dropped, so it cannot write a job she never had.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { searchProjects, type SearchHit } from "@/lib/search";
 import { categorizeAll, getAllProjects } from "@/lib/github-projects";
 import { richToText } from "@/lib/richHtml";
@@ -189,7 +189,7 @@ export async function tailorTo(jd: string): Promise<Tailored> {
   // hand back an entry that does not exist.
   const { flat, skillLines } = flattenResume(sections);
 
-  if (!process.env.OPENAI_API_KEY || !flat.length) {
+  if (!aiConfigured() || !flat.length) {
     return { summary: "", entries: [], skills: [], gaps: [], projects: [], angles: {} };
   }
 

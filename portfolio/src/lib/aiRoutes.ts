@@ -10,7 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 
 export type Provider = "gemini" | "openai";
 
@@ -65,13 +65,7 @@ export async function readAiRoutes(): Promise<AiRoutes> {
 
 export async function writeAiRoutes(next: AiRoutes): Promise<AiRoutes> {
   const routes = clean(next);
-  if (blobsEnabled()) {
-    const s = await store("settings");
-    await s.setJSON(KEY, routes);
-  } else {
-    fs.mkdirSync(path.dirname(LOCAL), { recursive: true });
-    fs.writeFileSync(LOCAL, JSON.stringify(routes, null, 2));
-  }
+  await saveJson("settings", KEY, LOCAL, routes);
   cached = { at: Date.now(), routes };
   return routes;
 }

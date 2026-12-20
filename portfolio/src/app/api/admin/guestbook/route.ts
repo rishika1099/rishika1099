@@ -1,25 +1,19 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { listGuestbookAll, removeGuestEntry, setGuestHidden } from "@/lib/guestbook";
 
 export const runtime = "nodejs";
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 // every entry, including hidden ones
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({ entries: await listGuestbookAll() });
 }
 
 // moderate: { action: "hide" | "show" | "delete", id }
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as { action?: string; id?: string };

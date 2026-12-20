@@ -11,7 +11,7 @@
 // including any name she chose by hand. Only a group that is new gets a new
 // name, written from its photos' captions.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { listPhotos, readClusters, writeClusters, type Clusters } from "@/lib/photos";
 
 export interface Regrouped {
@@ -51,7 +51,7 @@ function offence(name: string): string | null {
  * because that is what captions are written as.
  */
 async function nameGroup(images: string[], captions: string[], taken: string[], n: number): Promise<string> {
-  if (!process.env.OPENAI_API_KEY || (!images.length && !captions.length)) return `group ${n}`;
+  if (!aiConfigured() || (!images.length && !captions.length)) return `group ${n}`;
   const ask = async (extra: string) => {
     const res = await ai("photos").chat.completions.create({
       model: process.env.OPENAI_VISION_MODEL || "gpt-4o-mini",

@@ -11,7 +11,7 @@
 // ADMIN_API_TOKEN instead: a long random token that is never typed and never
 // sits in a browser. Without that variable set, no token is accepted.
 
-import { after } from "next/server";
+import { after, NextResponse } from "next/server";
 import { purgeTag } from "@/lib/cdnPurge";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { onLiveSite } from "@/lib/rateLimit";
@@ -148,6 +148,13 @@ export function isAdmin(request: Request): boolean {
   const ok = hasScope(request, "admin");
   if (ok && !READ_ONLY.has(request.method)) purgePagesAfterSave();
   return ok;
+}
+
+/** What an admin route returns instead of answering, or null for her. */
+export function adminGuard(request: Request): NextResponse | null {
+  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
+  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
+  return null;
 }
 
 const READ_ONLY = new Set(["GET", "HEAD", "OPTIONS"]);

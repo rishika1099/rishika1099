@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { ai, aiConfigured } from "@/lib/ai";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -30,8 +30,8 @@ Reply with ONLY JSON in exactly this shape:
 Be specific: quote the resume's own phrases in "where", and make every "fix" actionable (an actual rewritten line where possible). No generic advice.`;
 
 export async function POST(request: Request) {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
+  const denied = adminGuard(request);
+  if (denied) return denied;
   if (!aiConfigured()) return NextResponse.json({ error: "no provider key configured" }, { status: 503 });
   try {
     const { tex, role } = (await request.json()) as { tex?: string; role?: string };

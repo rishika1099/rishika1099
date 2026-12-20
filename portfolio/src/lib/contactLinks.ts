@@ -1,9 +1,8 @@
 // The four contact cards, editable in /contact/edit. Defaults live here;
 // overrides in Blobs (gitignored local file in dev).
 
-import fs from "node:fs";
 import path from "node:path";
-import { blobsEnabled, store } from "@/lib/blobs";
+import { blobsEnabled, removeJson, saveJson, store } from "@/lib/blobs";
 import { readLocalOrLive } from "@/lib/liveCopy";
 
 export interface ContactLink {
@@ -43,20 +42,9 @@ export async function getContactLinks(): Promise<ContactLink[]> {
 }
 
 export async function saveContactLinks(links: ContactLink[]): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("contact");
-    await s.setJSON(KEY, links);
-  } else {
-    fs.mkdirSync(path.dirname(LOCAL_FILE), { recursive: true });
-    fs.writeFileSync(LOCAL_FILE, JSON.stringify(links, null, 2));
-  }
+  await saveJson("contact", KEY, LOCAL_FILE, links);
 }
 
 export async function clearContactLinks(): Promise<void> {
-  if (blobsEnabled()) {
-    const s = await store("contact");
-    await s.delete(KEY);
-  } else if (fs.existsSync(LOCAL_FILE)) {
-    fs.unlinkSync(LOCAL_FILE);
-  }
+  await removeJson("contact", KEY, LOCAL_FILE);
 }

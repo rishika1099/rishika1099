@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { getResumeTex, saveResumeTex } from "@/lib/resumeSource";
 import { writeFileKind } from "@/lib/files";
 import { pushFileToGitHub } from "@/lib/githubFile";
@@ -9,15 +9,9 @@ export const maxDuration = 60;
 
 const MAX_PDF = 10 * 1024 * 1024; // same cap as the resume upload
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 // Return the current LaTeX source (or the starter template).
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({ tex: await getResumeTex() });
 }
@@ -25,7 +19,7 @@ export async function GET(request: Request) {
 // Save the source, and (optionally) the browser-compiled PDF, which then
 // becomes what /resume serves. Compilation happens client-side in the editor.
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     let github: Awaited<ReturnType<typeof pushFileToGitHub>> | undefined;

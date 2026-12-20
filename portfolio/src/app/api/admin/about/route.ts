@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import {
   clearAboutEntries,
   getAboutEntries,
@@ -10,12 +10,6 @@ import { richToText, sanitizeRichHtml } from "@/lib/richHtml";
 import { MAX_ENTRY_ATTACHMENTS, type Entry } from "@/data/about";
 
 export const runtime = "nodejs";
-
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const strArr = (v: unknown) =>
@@ -71,13 +65,13 @@ function cleanEntry(e: unknown): Entry | null {
 }
 
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json(await getAboutEntries());
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as {
@@ -127,7 +121,7 @@ export async function POST(request: Request) {
 // Revert to the current default: the pinned baseline if there is one, else the
 // repo code. Only the override is dropped, so a promoted baseline survives.
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   await clearAboutEntries();
   return NextResponse.json({ ok: true });

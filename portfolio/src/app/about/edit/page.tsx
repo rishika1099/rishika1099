@@ -9,32 +9,15 @@ import { useEffect, useState } from "react";
 import FileDrop from "@/components/FileDrop";
 import { useRouter } from "next/navigation";
 import PageShell from "@/components/PageShell";
-import AttachmentStripEditor from "@/components/AttachmentStripEditor";
 import { skillClusters, skillCopy } from "@/data/skills";
 import SkillGraph from "@/components/SkillGraph";
 import InkEditor from "@/components/InkEditor";
-import { copyToHtml, detailsToHtml } from "@/lib/copyRender";
+import { copyToHtml } from "@/lib/copyRender";
 import { isResearchEntry, stampSection } from "@/lib/aboutSections";
 import { AdminGate, EditableText, SaveBar, adminApi } from "@/components/editing";
 import { useFileSwap } from "@/components/FileSwap";
-import { MAX_ENTRY_ATTACHMENTS, type Attachment, type Entry } from "@/data/about";
-import TagPicker from "@/components/TagPicker";
-import { categories as ALL_CATEGORIES, domains as ALL_DOMAINS, domainColor, type Domain } from "@/data/projects";
-import { webImage } from "@/lib/webImage";
-import { sendPdfPreview } from "@/lib/pdfPreview";
-
-
-
-const BLANK: Entry = { icon: "✨", when: "", title: "", place: "", note: "" };
-
-// The card editors (InkEditor) are uncontrolled: they read initialHtml once, on
-// mount. Keying rows by index meant prepending a new blank reused an existing
-// editor (showing the old entry). A stable per-row key fixes that: a new blank
-// gets a fresh key, so React mounts a truly empty editor for it. The key rides
-// on the object (preserved across edits via spread) and is stripped server-side.
-type KEntry = Entry & { _k?: number };
-let KSEQ = 1;
-const keyed = (e: Entry): KEntry => ({ ...e, _k: KSEQ++ });
+import type { Entry } from "@/data/about";
+import EntryEditor, { BLANK, keyed, uploadAttachment, type KEntry } from "@/components/EntryEditor";
 
 // editable copy on this page (title + section headings)
 const ABOUT_COPY = [
@@ -58,193 +41,6 @@ const ABOUT_COPY = [
   "about.heading.volunteering",
 ] as const;
 
-const fileToBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
-
-function EntryEditor({
-  entry,
-  onChange,
-  onRemove,
-  onUpload,
-}: {
-  entry: Entry;
-  onChange: (e: Entry) => void;
-  onRemove: () => void;
-  onUpload: (file: File) => Promise<Attachment | null>;
-}) {
-  const [attMsg, setAttMsg] = useState("");
-  const attachments = entry.attachments ?? [];
-
-  async function addFile(file: File) {
-    setAttMsg(`uploading ${file.name}…`);
-    const meta = await onUpload(file);
-    if (meta) {
-      onChange({ ...entry, attachments: [...attachments, meta] });
-      setAttMsg("");
-    } else {
-      setAttMsg("upload failed (an image, or a pdf under 4MB)");
-    }
-  }
-
-  async function addLogo(file: File) {
-    setAttMsg(`uploading ${file.name}…`);
-    const meta = await onUpload(file);
-    if (meta && meta.kind === "image") {
-      onChange({ ...entry, logo: meta });
-      setAttMsg("");
-    } else setAttMsg("logo upload failed (it needs to be an image)");
-  }
-
-  return (
-    <div className="rounded-3xl p-5 soft-card">
-      <div className="flex gap-4">
-        <div className="flex w-14 shrink-0 flex-col items-center gap-2 self-start">
-          <EditableText
-            value={entry.icon}
-            onChange={(v) => onChange({ ...entry, icon: v })}
-            className="!w-14 text-center text-3xl"
-          />
-          {entry.logo && (
-            <span className="relative inline-flex">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/api/attachment/${entry.logo.id}`}
-                alt={entry.logo.name}
-                className="h-14 w-14 rounded-xl bg-white/80 object-contain p-1 ring-1 ring-white/70"
-              />
-              <button
-                type="button"
-                onClick={() => onChange({ ...entry, logo: undefined })}
-                aria-label="remove logo"
-                title="remove logo"
-                className="absolute -right-1.5 -top-1.5 h-5 w-5 rounded-full bg-rose/80 font-body text-[10px] font-bold text-ink shadow transition hover:bg-rose"
-              >
-                ✕
-              </button>
-            </span>
-          )}
-        </div>
-        <div className="flex-1 space-y-2">
-          <InkEditor
-            initialHtml={copyToHtml(entry.when)}
-            onChange={(v) => onChange({ ...entry, when: v })}
-            compact
-            surfaceClassName="font-body text-sm italic text-ink-soft"
-            placeholder="when (e.g. Jan 2026 – Present)"
-          />
-          <InkEditor
-            initialHtml={copyToHtml(entry.title)}
-            onChange={(v) => onChange({ ...entry, title: v })}
-            compact
-            surfaceClassName="font-body text-lg font-bold text-ink"
-            placeholder="title"
-          />
-          <InkEditor
-            initialHtml={copyToHtml(entry.subtitle ?? "")}
-            onChange={(v) => onChange({ ...entry, subtitle: v })}
-            compact
-            surfaceClassName="font-body text-lg font-bold text-ink"
-            placeholder="second line, e.g. the field of study"
-          />
-          <InkEditor
-            initialHtml={copyToHtml(entry.place)}
-            onChange={(v) => onChange({ ...entry, place: v })}
-            compact
-            surfaceClassName="font-body text-sm font-semibold text-ink-soft"
-            placeholder="place"
-          />
-          <InkEditor
-            initialHtml={copyToHtml(entry.note)}
-            onChange={(v) => onChange({ ...entry, note: v })}
-            compact
-            surfaceClassName="font-body text-sm text-ink-soft"
-            placeholder="a one-line description"
-          />
-          <p className="pt-1 font-body text-[11px] text-ink-soft/60">
-            details (revealed when the card is tapped):
-          </p>
-          <InkEditor
-            initialHtml={detailsToHtml(entry.details)}
-            onChange={(v) => onChange({ ...entry, details: v })}
-            compact
-            surfaceClassName="font-body text-sm text-ink-soft"
-            placeholder="extra highlights, use the bullet-list button"
-          />
-          <p className="pt-1 font-body text-[11px] text-ink-soft/60">domain chips, tap what applies:</p>
-          <TagPicker
-            options={ALL_DOMAINS}
-            value={entry.domains ?? []}
-            onChange={(v) => onChange({ ...entry, domains: v as Entry["domains"] })}
-            colorFor={(t) => domainColor[t as Domain]}
-          />
-          <p className="pt-1 font-body text-[11px] text-ink-soft/60">tech chips, tap what applies:</p>
-          <TagPicker
-            options={ALL_CATEGORIES}
-            value={entry.tech ?? []}
-            onChange={(v) => onChange({ ...entry, tech: v as Entry["tech"] })}
-          />
-          <p className="pt-1 font-body text-[11px] text-ink-soft/60">
-            company or school logo (shown next to the emoji on the card):
-          </p>
-          <FileDrop>
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
-              {entry.logo ? "🏷 change the logo" : "🏷 add a logo"}
-              <input
-                type="file"
-                accept="image/*,.heic,.heif"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) addLogo(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          </FileDrop>
-          <p className="pt-1 font-body text-[11px] text-ink-soft/60">files (a certificate picture, a diploma PDF):</p>
-          <AttachmentStripEditor
-            attachments={attachments}
-            onChange={(next) => onChange({ ...entry, attachments: next })}
-          />
-          {attachments.length >= MAX_ENTRY_ATTACHMENTS ? (
-            <span className="font-body text-xs text-ink-soft">📎 {attachments.length}/{MAX_ENTRY_ATTACHMENTS}</span>
-          ) : (
-            <FileDrop>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 font-body text-xs font-semibold text-ink-soft transition hover:bg-white">
-                📎 attach a file
-                <input
-                  type="file"
-                  accept="image/*,.heic,.heif,.pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) addFile(f);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </FileDrop>
-          )}
-          {attMsg && <p className="font-body text-[11px] text-ink-soft/70">{attMsg}</p>}
-        </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label="remove entry"
-          className="h-7 w-7 shrink-0 rounded-full bg-rose/50 font-body text-sm font-semibold text-ink transition hover:bg-rose/80"
-        >
-          ✕
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function Editor({ keyVal }: { keyVal: string }) {
   const api = adminApi(keyVal);
   const router = useRouter();
@@ -261,22 +57,6 @@ function Editor({ keyVal }: { keyVal: string }) {
   const [msg, setMsg] = useState("");
 
   // upload a picture/pdf, returns the attachment meta to pin on an entry
-  async function uploadAttachment(picked: File): Promise<Attachment | null> {
-    try {
-      const file = await webImage(picked);
-      const dataBase64 = await fileToBase64(file);
-      const meta = await api<Attachment>("/api/admin/attachments", {
-        method: "POST",
-        body: JSON.stringify({ name: file.name, mime: file.type, dataBase64 }),
-      });
-      // a PDF also gets a picture of its first page, so cards never load the PDF
-      if (meta.kind === "pdf") await sendPdfPreview(api, meta.id, file);
-      return meta;
-    } catch {
-      return null;
-    }
-  }
-
   useEffect(() => {
     Promise.all([
       api<{ education: Entry[]; timeline: Entry[]; certifications?: Entry[]; teaching?: Entry[]; volunteering?: Entry[] }>("/api/admin/about"),
@@ -444,7 +224,7 @@ function Editor({ keyVal }: { keyVal: string }) {
             entry={e}
             onChange={(ne) => set(list.map((x, j) => (j === i ? (ne as KEntry) : x)))}
             onRemove={() => set(list.filter((_, j) => j !== i))}
-            onUpload={uploadAttachment}
+            onUpload={(file) => uploadAttachment(api, file)}
           />
         ))}
       </div>

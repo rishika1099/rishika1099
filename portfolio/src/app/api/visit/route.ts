@@ -62,8 +62,10 @@ export async function POST(request: Request) {
     const { country, city } = geoFromHeaders(request.headers);
     const { device, browser, os } = parseUA(ua);
     const ref = refHost(referrer, new URL(request.url).hostname) ?? undefined;
-    await recordVisit({ path, country, city, referrer: ref, device, browser, os, visitor, ...extra });
-    if (sid) await recordJourney(sid, path, { city, country });
+    await Promise.all([
+      recordVisit({ path, country, city, referrer: ref, device, browser, os, visitor, ...extra }),
+      sid ? recordJourney(sid, path, { city, country }) : undefined,
+    ]);
   } catch {
     // analytics must never break the site
   }

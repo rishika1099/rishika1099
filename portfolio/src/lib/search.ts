@@ -5,6 +5,7 @@ import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { richToText } from "@/lib/richHtml";
 import type { Project } from "@/data/projects";
+import { dot, normalize } from "@/lib/vectors";
 
 export interface SearchHit {
   name: string;
@@ -25,15 +26,6 @@ function projectText(p: Project, readme = ""): string {
   return [p.name, richToText(p.blurb), ...(p.categories ?? []), ...(p.domains ?? []), ...(p.tags ?? []), readme]
     .filter(Boolean)
     .join(" . ");
-}
-function normalize(v: number[]): number[] {
-  const n = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
-  return v.map((x) => x / n);
-}
-function dot(a: number[], b: number[]): number {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += a[i] * b[i];
-  return s;
 }
 
 // Below this cosine, a project isn't a real match (unrelated text still scores
@@ -237,10 +229,6 @@ function pcaModel(vectors: number[][]): PcaModel {
   };
 
   return { coords, place };
-}
-
-export function pca2d(vectors: number[][]): [number, number][] {
-  return pcaModel(vectors).coords;
 }
 
 // 2D map of every project from its embedding (PCA), colored by its real

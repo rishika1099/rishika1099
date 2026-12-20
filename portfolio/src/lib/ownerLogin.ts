@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { blobsEnabled } from "@/lib/blobs";
+import { blobsEnabled, store } from "@/lib/blobs";
 import type { Scope } from "@/lib/adminAuth";
 
 const CODE_MINUTES = 10;
@@ -23,10 +23,7 @@ interface Challenge {
 
 const LOCAL_FILE = path.join(process.cwd(), "src/content/owner-login.json");
 
-async function blobStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: "owner-login", consistency: "strong" });
-}
+const blobStore = () => store("owner-login", { fresh: true });
 
 function readLocal(): Record<string, Challenge> {
   try {

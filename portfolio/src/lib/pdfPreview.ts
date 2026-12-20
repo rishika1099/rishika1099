@@ -4,6 +4,8 @@
 // About cards can show a preview without anyone downloading the whole PDF.
 // Run once, right after an upload; the server keeps the result.
 
+import { fileToBase64 } from "@/lib/webImage";
+
 export async function pdfFirstPage(file: Blob, width = 2000): Promise<Blob | null> {
   try {
     const pdfjs = await import("pdfjs-dist");
@@ -35,11 +37,8 @@ export async function sendPdfPreview(
 ): Promise<void> {
   const picture = await pdfFirstPage(file);
   if (!picture) return;
-  const bytes = new Uint8Array(await picture.arrayBuffer());
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   await api("/api/admin/attachments", {
     method: "POST",
-    body: JSON.stringify({ previewFor: id, dataBase64: btoa(binary) }),
+    body: JSON.stringify({ previewFor: id, dataBase64: await fileToBase64(picture) }),
   }).catch(() => undefined);
 }

@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { adminConfigured, isAdmin } from "@/lib/adminAuth";
+import { adminGuard } from "@/lib/adminAuth";
 import { deletePoem, listPoems, savePoem, savePoemOrder, slugify, type PoemOrder } from "@/lib/poems-store";
 import { sanitizeRichHtml } from "@/lib/richHtml";
 import { fillPoem, writeOneLiner } from "@/lib/poemExtras";
@@ -8,20 +8,14 @@ export const runtime = "nodejs";
 // a new poem's art is drawn after the save answers, and drawing takes a while
 export const maxDuration = 60;
 
-function guard(request: Request): NextResponse | null {
-  if (!adminConfigured()) return NextResponse.json({ error: "unconfigured" }, { status: 503 });
-  if (!isAdmin(request)) return NextResponse.json({ error: "nope" }, { status: 401 });
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   return NextResponse.json({ poems: await listPoems() });
 }
 
 export async function POST(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const body = (await request.json()) as {
@@ -76,7 +70,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = guard(request);
+  const denied = adminGuard(request);
   if (denied) return denied;
   try {
     const { slug } = (await request.json()) as { slug?: string };

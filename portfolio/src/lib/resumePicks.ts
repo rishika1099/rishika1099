@@ -11,7 +11,7 @@
 // is dropped. Chosen once per role, since the roles are fixed, and chosen again
 // only when the resume or the role changes.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { getResumeTex } from "@/lib/resumeSource";
 import { parseResumeTex } from "@/lib/resumeTex";
 import { flattenResume, type TailoredEntry } from "@/lib/tailor";
@@ -43,7 +43,7 @@ function isEntries(v: unknown): v is TailoredEntry[] {
 export async function resumeForRole(role: Role, cacheOnly = false): Promise<TailoredEntry[]> {
   const tex = await getResumeTex();
   const { flat } = flattenResume(parseResumeTex(tex));
-  if (!process.env.OPENAI_API_KEY || !flat.length) return [];
+  if (!aiConfigured() || !flat.length) return [];
 
   const spec = ROLE_SPECS[role];
   const others = ROLES.filter((r) => r !== role).map((r) => ROLE_SPECS[r].label);

@@ -10,7 +10,7 @@
 // different stores precisely so a generated draft cannot eat something she
 // wrote.
 
-import { ai } from "@/lib/ai";
+import { ai, aiConfigured } from "@/lib/ai";
 import { getAllProjects } from "@/lib/github-projects";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { putStore, readStore, srcHash } from "@/lib/genCache";
@@ -81,7 +81,7 @@ export async function buildAutoCaseStudy(slug: string): Promise<CaseStudy | null
 
   const all = await readStore(STORE);
   if (all[slug]?.src === source) return parse(all[slug].text, slug);
-  if (!readme.trim() || !process.env.OPENAI_API_KEY) return null;
+  if (!readme.trim() || !aiConfigured()) return null;
 
   const openai = ai("caseStudies");
   const res = await openai.chat.completions.create({

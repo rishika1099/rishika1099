@@ -13,9 +13,6 @@
 //
 // Anything else (a small image, a PDF) comes back untouched.
 
-/** Added to an uploader's accept list so the file picker offers iPhone photos. */
-export const HEIC_ACCEPT = ".heic,.heif";
-
 // Nothing on the site shows a photo wider than this.
 const LONGEST_SIDE = 3000;
 // Base64 makes a file a third larger in transit, so this is what fits in 6 MB
@@ -100,3 +97,12 @@ export async function webImage(file: File, side?: number): Promise<File> {
  * use.
  */
 export const smallImage = (file: File, side: number) => webImage(file, side);
+
+/** A file's bytes as base64, the form every upload route takes. */
+export const fileToBase64 = (file: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });

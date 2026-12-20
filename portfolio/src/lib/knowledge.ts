@@ -60,9 +60,14 @@ function entryText(e: Entry): string {
  */
 export async function buildKnowledge(): Promise<Chunk[]> {
   const chunks: Chunk[] = [];
+  // the merged views, so anything she edits in the atelier is what the bot knows
+  const [copyMap, { education, timeline, teaching, volunteering }, projects, writings] = await Promise.all([
+    getCopy(),
+    getAboutEntries(),
+    getAllProjects(),
+    getSubstackChunks(),
+  ]);
 
-  // the bio passage is editable in the atelier, use the merged copy
-  const copyMap = await getCopy();
   chunks.push({
     id: "bio",
     title: "About Rishika",
@@ -124,9 +129,6 @@ export async function buildKnowledge(): Promise<Chunk[]> {
     });
   }
 
-  // entries may be edited via the secret /edit room; use the merged view
-  const { education, timeline, teaching, volunteering } = await getAboutEntries();
-
   for (const e of education) {
     const title = richToText(e.title);
     chunks.push({
@@ -177,7 +179,6 @@ export async function buildKnowledge(): Promise<Chunk[]> {
     });
   }
 
-  const projects = await getAllProjects();
   // Pull each project's README in parallel so the bot understands the details,
   // not just the one-line blurb. Fetches are cached; failures degrade silently.
   const readmes = await Promise.all(projects.map((p) => getReadmeSnippet(p.repo)));
@@ -200,7 +201,6 @@ export async function buildKnowledge(): Promise<Chunk[]> {
   });
 
   // Substack posts: her technical writing, so the bot can speak to it in depth.
-  const writings = await getSubstackChunks();
   for (const w of writings) {
     chunks.push({
       id: w.id,

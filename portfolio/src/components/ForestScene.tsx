@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { shuffled } from "@/lib/shuffled";
+import { Sticker, type Piece } from "./Sticker";
 import styles from "./ForestScene.module.css";
 
 // The guestbook garden in whimsy mode: a forest at dusk with a stream running
 // along the front and a few fish going by. Built from her pixel forest and fish
 // packs (public/forest), and planted afresh on every visit.
 
-const HEIGHT = 300;
-const BANK = 240; // where the ground meets the stream
+const HEIGHT = 300; // and .scene.forest, which holds the space until this loads
+const GROUND = 222; // the top of the ground
+const BANK = 242; // where the ground meets the stream
 
 // width over height of each piece, so it is drawn at its true shape
 const ASPECT: Record<string, number> = {
@@ -43,19 +46,8 @@ const FISH = [
   ...[11, 12].map(n => ({ name: `fish-deep-${n}`, faces: -1 })),
 ];
 
-/** centred on x (a share of the width), standing on y, h tall */
-interface Piece { name: string; x: number; y: number; h: number; flip: boolean }
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
 interface Forest { far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; fireflies: { x: number; y: number; delay: number }[] }
-
-function shuffled<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 /** a row of pieces about `every` units apart, none repeated until all have been used */
 function row(names: string[], width: number, every: number, y: number, low: number, high: number): Piece[] {
@@ -85,7 +77,8 @@ function plant(width: number): Forest {
       { name: LOGS[Math.floor(Math.random() * LOGS.length)], x: 0.2 + Math.random() * 0.6, y: 258, h: 34, flip: Math.random() < 0.5 },
       ...row(GRASS, width, 260, HEIGHT + 6, 26, 36),
     ],
-    vines: row(VINES, width, 150, 0, 70, 112),
+    // hung from just above the top edge
+    vines: row(VINES, width, 150, 0, 70, 112).map(p => ({ ...p, y: p.h - 6 })),
     fish: swimmers.map((fish, i) => {
       const seconds = 22 + Math.random() * 16;
       return {
@@ -104,13 +97,8 @@ function plant(width: number): Forest {
 
 const src = (name: string) => `/forest/${name}.webp`;
 
-function Pieces({ list, width, hanging }: { list: Piece[]; width: number; hanging?: boolean }) {
-  return list.map((p, i) => {
-    const w = p.h * ASPECT[p.name];
-    const x = p.x * width;
-    return <image key={i} href={src(p.name)} x={x - w / 2} y={hanging ? -6 : p.y - p.h} width={w} height={p.h}
-      transform={p.flip ? `translate(${2 * x} 0) scale(-1 1)` : undefined} />;
-  });
+function Pieces({ list, width }: { list: Piece[]; width: number }) {
+  return list.map((p, i) => <Sticker key={i} p={p} width={width} href={src(p.name)} aspect={ASPECT[p.name]} />);
 }
 
 export default function ForestScene() {
@@ -147,13 +135,13 @@ export default function ForestScene() {
         </defs>
         <Pieces list={forest.far} width={width} />
         <rect width={width} height={HEIGHT} fill="url(#forestHaze)" />
-        <rect y={222} width={width} height={BANK - 216} fill="url(#forestGround)" />
+        <rect y={GROUND} width={width} height={BANK - GROUND + 4} fill="url(#forestGround)" />
         <Pieces list={forest.near} width={width} />
         <Pieces list={forest.floor} width={width} />
-        <Pieces list={forest.vines} width={width} hanging />
+        <Pieces list={forest.vines} width={width} />
         {forest.fireflies.map((f, i) => <circle key={i} className={styles.firefly} cx={f.x * width} cy={f.y} r={1.8} style={{ animationDelay: `${f.delay}s` }} />)}
       </svg>
-      <div className={styles.stream}>
+      <div className={styles.stream} style={{ top: BANK }}>
         {forest.fish.map(f => <span key={f.name} className={styles.fish} style={{
           top: f.top, width: f.size, ["--rest" as string]: `${f.start * 100}cqw`,
           animationDuration: `${f.seconds}s`, animationDelay: `${-f.start * f.seconds}s`,

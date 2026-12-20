@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import PageShell from "@/components/PageShell";
 import { AdminGate, adminApi } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
-import { webImage } from "@/lib/webImage";
+import { fileToBase64, webImage } from "@/lib/webImage";
 import RegroupButton from "@/components/RegroupButton";
 import PhotoGroupNames from "@/components/PhotoGroupNames";
 
@@ -135,12 +135,7 @@ function Gallery({ keyVal }: { keyVal: string }) {
     setMsg(`uploading ${picked.name}…`);
     try {
       const file = await webImage(picked);
-      const b64 = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
+      const b64 = await fileToBase64(file)
       const d = await api<{ caption?: string }>("/api/admin/photos", {
         method: "POST",
         body: JSON.stringify({ name: file.name, dataBase64: b64 }),

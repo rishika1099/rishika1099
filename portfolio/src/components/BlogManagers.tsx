@@ -11,18 +11,13 @@ import InkEditor from "@/components/InkEditor";
 import TagPicker from "@/components/TagPicker";
 import DomainPicker from "@/components/DomainPicker";
 import { adminApi } from "@/components/editing";
+import { editorStyles } from "@/components/editorStyles";
 import {
   categories as ALL_CATEGORIES,
 } from "@/data/projects";
 import type { RichPost } from "@/lib/richBlogs";
 
-const btn =
-  "rounded-full px-4 py-1.5 font-body text-sm font-semibold transition disabled:opacity-50";
-const btnDark = `${btn} bg-ink text-cream hover:opacity-90`;
-const btnSoft = `${btn} bg-white/70 text-ink-soft hover:bg-white`;
-const btnDanger = `${btn} bg-rose/60 text-ink hover:bg-rose/80`;
-const field =
-  "w-full rounded-2xl border border-white/70 bg-white/80 px-4 py-2 font-body text-sm text-ink outline-none placeholder:text-ink-soft/50 focus:border-blush focus:ring-2 focus:ring-blush/30";
+const { btnDark, btnSoft, btnDanger, field } = editorStyles;
 
 // ISO datetime <-> value for <input type="datetime-local"> (which is local, no tz)
 function toLocalInput(iso?: string): string {

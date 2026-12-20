@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { searchProjects } from "@/lib/search";
 import { recordSearch } from "@/lib/analytics";
 import { allowVisitor } from "@/lib/rateLimit";
+import { aiConfigured } from "@/lib/ai";
 
 export const runtime = "nodejs";
 
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ results: [] });
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!aiConfigured()) {
     return NextResponse.json({ error: "search-unconfigured" }, { status: 503 });
   }
   // each query is embedded by a paid model; the search box fires as people type

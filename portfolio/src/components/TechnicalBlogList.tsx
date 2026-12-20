@@ -6,18 +6,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { DomainChips, TechChips } from "./ProjectChips";
 import { categoryStyle, type Category } from "@/data/projects";
 import type { Doc } from "@/lib/content";
-
-// one friendly date style for every post (local + Substack)
-const fmtDate = (raw: string) => {
-  // bare YYYY-MM-DD parses as UTC midnight, which can render a day early in
-  // US timezones, so pin it to local noon before formatting
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(raw)
-    ? new Date(`${raw}T12:00:00`)
-    : new Date(raw);
-  return isNaN(d.getTime())
-    ? raw
-    : d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-};
+import { formatDate } from "@/lib/formatDate";
 
 // the tech areas a post is tagged with (domains stay as chips, not filters)
 const techOf = (p: Doc): string[] => [...new Set(p.tech ?? [])];
@@ -71,7 +60,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
             const inner = (
               <>
                 <p className="flex items-center gap-2 font-body text-sm italic text-ink-soft">
-                  {fmtDate(p.date)}
+                  {formatDate(p.date)}
                   {p.pinned && (
                     <span
                       data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"

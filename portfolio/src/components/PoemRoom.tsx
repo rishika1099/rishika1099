@@ -24,7 +24,7 @@ function CardArt({ poem }: { poem: Poem }) {
   if (!broken) {
     return (
       <Image
-        src={`/api/poem-art/${poem.slug}`}
+        src={`/api/poem-art/${poem.slug}?size=card`}
         alt={poem.title}
         fill
         unoptimized

@@ -7,17 +7,10 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "@/components/editing";
 import { ROLES, type Role } from "@/lib/recruiter";
+import { fileToBase64 } from "@/lib/webImage";
 import { roleResumeKind, roleResumeLabel } from "@/lib/roleResume";
 
 type Status = { status: string; reason?: string };
-
-const readBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve((r.result as string).split(",")[1] ?? "");
-    r.onerror = reject;
-    r.readAsDataURL(file);
-  });
 
 export default function RoleResumeSwap({ keyVal }: { keyVal: string }) {
   const api = adminApi(keyVal);
@@ -44,7 +37,7 @@ export default function RoleResumeSwap({ keyVal }: { keyVal: string }) {
     try {
       const res = await api<{ github?: Status }>("/api/admin/files", {
         method: "POST",
-        body: JSON.stringify({ kind: roleResumeKind(role), ext: "pdf", dataBase64: await readBase64(file) }),
+        body: JSON.stringify({ kind: roleResumeKind(role), ext: "pdf", dataBase64: await fileToBase64(file) }),
       });
       const gh = res.github?.status;
       setMsg(
