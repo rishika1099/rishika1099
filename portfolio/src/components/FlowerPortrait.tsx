@@ -23,25 +23,25 @@ const painted: Record<string, string[]> = {
   white: ["basic-04", "basic-13", "basic-18", "spring-07", "fantasy-13", "tropical-14", "water-03"],
   rainbow: ["basic-20", "spring-14", "spring-29", "spring-30", "fantasy-19", "tropical-19"],
 };
-// the little potted pixel ones
-const potted: Record<string, string[]> = {
-  red: ["rose", "poppy", "hibiscus"],
-  orange: ["marigold", "cosmos", "tulip"],
-  yellow: ["sunflower", "daffodil"],
+// the big pixel blooms
+const blossoms: Record<string, string[]> = {
+  red: ["rose"],
+  yellow: ["sunflower"],
   blue: ["bellflower", "forget-me-nots"],
-  purple: ["aster", "lavender", "violet"],
-  pink: ["pink-rose", "peony"],
+  purple: ["aster"],
+  pink: ["pink-rose"],
+};
+// the little ones, potted in earth
+const potted: Record<string, string[]> = {
+  red: ["poppy", "hibiscus"],
+  orange: ["marigold", "cosmos", "tulip"],
+  yellow: ["daffodil"],
+  purple: ["lavender", "violet"],
+  pink: ["peony"],
   white: ["daisy"],
 };
-// the originals
-const emoji: Record<string, string[]> = {
-  red: ["🌹"],
-  yellow: ["🌻", "🌼"],
-  purple: ["🪻"],
-  pink: ["🌸", "🌷", "🌺", "🪷"],
-};
 
-type Bloom = { set: "painted" | "potted" | "emoji"; name: string };
+type Bloom = { file: string; crisp: boolean };
 
 function shuffled<T>(list: T[]): T[] {
   const out = [...list];
@@ -52,16 +52,16 @@ function shuffled<T>(list: T[]): T[] {
   return out;
 }
 
-/** two emoji, two potted and four painted, every one a different colour */
+/** two big blooms, two potted and four painted, every one a different colour */
 function gather(): Bloom[] {
   const used = new Set<string>();
-  const take = (set: Bloom["set"], from: Record<string, string[]>, n: number): Bloom[] =>
+  const take = (from: Record<string, string[]>, n: number, type: "png" | "webp"): Bloom[] =>
     shuffled(Object.keys(from).filter(colour => !used.has(colour))).slice(0, n).map(colour => {
       used.add(colour);
-      return { set, name: shuffled(from[colour])[0] };
+      return { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png" };
     });
   // the sets with the fewest colours choose first
-  return shuffled([...take("emoji", emoji, 2), ...take("potted", potted, 2), ...take("painted", painted, 4)]);
+  return shuffled([...take(blossoms, 2, "png"), ...take(potted, 2, "png"), ...take(painted, 4, "webp")]);
 }
 
 const count = 8;
@@ -76,21 +76,6 @@ const blooms = Array.from({ length: count }, (_, i) => {
     d: 5 + (i % 4) * 0.5,
   };
 });
-
-function Flower({ bloom: { set, name } }: { bloom: Bloom }) {
-  if (set === "emoji") return <span className="block text-[1.8rem] leading-none sm:text-[2.2rem]">{name}</span>;
-  return (
-    <Image
-      src={`/portrait-flowers/${name}.${set === "potted" ? "png" : "webp"}`}
-      alt=""
-      width={48}
-      height={48}
-      unoptimized
-      className="size-10 sm:size-12"
-      style={set === "potted" ? { imageRendering: "pixelated" } : undefined}
-    />
-  );
-}
 
 export default function FlowerPortrait({ frame, celestial = false }: { frame?: Frame | null; celestial?: boolean }) {
   const [bouquet, setBouquet] = useState<Bloom[]>([]);
@@ -138,7 +123,17 @@ export default function FlowerPortrait({ frame, celestial = false }: { frame?: F
           transition={{ repeat: Infinity, duration: f.d, ease: "easeInOut", delay: i * 0.3 }}
           className="absolute w-max -translate-x-1/2 -translate-y-1/2 text-[0.9rem] text-amber-100 drop-shadow-sm sm:text-[1.2rem]"
         >
-          {celestial ? (i % 2 === 0 ? "✦" : "✧") : bouquet[i] && <Flower bloom={bouquet[i]} />}
+          {celestial ? (i % 2 === 0 ? "✦" : "✧") : bouquet[i] && (
+            <Image
+              src={`/portrait-flowers/${bouquet[i].file}`}
+              alt=""
+              width={48}
+              height={48}
+              unoptimized
+              className="size-10 sm:size-12"
+              style={bouquet[i].crisp ? { imageRendering: "pixelated" } : undefined}
+            />
+          )}
         </m.span>
       ))}
     </m.div>
