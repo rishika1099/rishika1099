@@ -5,9 +5,11 @@ import Image from "next/image";
 import { m } from "framer-motion";
 import { frameStyle, type Frame } from "@/lib/frame";
 
-// Grouped by colour, so each ring can take one of each and come out a rainbow.
-// Names are the sheet and the flower's number on it.
-const flowers = {
+// Three sets of flowers, each grouped by colour, so a ring can mix all three and
+// still never use a colour twice.
+
+// the painted ones; names are the sheet and the flower's number on it
+const painted: Record<string, string[]> = {
   red: ["basic-01", "basic-11", "basic-19", "fantasy-09", "tropical-01", "tropical-07"],
   orange: ["basic-06", "basic-16", "spring-02", "spring-10", "spring-16", "spring-25", "tropical-13"],
   yellow: ["basic-03", "basic-10", "spring-03", "spring-13", "spring-19", "spring-28", "fantasy-10", "tropical-04"],
@@ -21,6 +23,47 @@ const flowers = {
   white: ["basic-04", "basic-13", "basic-18", "spring-07", "fantasy-13", "tropical-14", "water-03"],
   rainbow: ["basic-20", "spring-14", "spring-29", "spring-30", "fantasy-19", "tropical-19"],
 };
+// the little potted pixel ones
+const potted: Record<string, string[]> = {
+  red: ["rose", "poppy", "hibiscus"],
+  orange: ["marigold", "cosmos", "tulip"],
+  yellow: ["sunflower", "daffodil"],
+  blue: ["bellflower", "forget-me-nots"],
+  purple: ["aster", "lavender", "violet"],
+  pink: ["pink-rose", "peony"],
+  white: ["daisy"],
+};
+// the originals
+const emoji: Record<string, string[]> = {
+  red: ["🌹"],
+  yellow: ["🌻", "🌼"],
+  purple: ["🪻"],
+  pink: ["🌸", "🌷", "🌺", "🪷"],
+};
+
+type Bloom = { set: "painted" | "potted" | "emoji"; name: string };
+
+function shuffled<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** two emoji, two potted and four painted, every one a different colour */
+function gather(): Bloom[] {
+  const used = new Set<string>();
+  const take = (set: Bloom["set"], from: Record<string, string[]>, n: number): Bloom[] =>
+    shuffled(Object.keys(from).filter(colour => !used.has(colour))).slice(0, n).map(colour => {
+      used.add(colour);
+      return { set, name: shuffled(from[colour])[0] };
+    });
+  // the sets with the fewest colours choose first
+  return shuffled([...take("emoji", emoji, 2), ...take("potted", potted, 2), ...take("painted", painted, 4)]);
+}
+
 const count = 8;
 const R = 52; // ring radius (% from center), so blooms hug the frame rim
 
@@ -34,17 +77,26 @@ const blooms = Array.from({ length: count }, (_, i) => {
   };
 });
 
+function Flower({ bloom: { set, name } }: { bloom: Bloom }) {
+  if (set === "emoji") return <span className="block text-[1.8rem] leading-none sm:text-[2.2rem]">{name}</span>;
+  return (
+    <Image
+      src={`/portrait-flowers/${name}.${set === "potted" ? "png" : "webp"}`}
+      alt=""
+      width={48}
+      height={48}
+      unoptimized
+      className="size-10 sm:size-12"
+      style={set === "potted" ? { imageRendering: "pixelated" } : undefined}
+    />
+  );
+}
+
 export default function FlowerPortrait({ frame, celestial = false }: { frame?: Frame | null; celestial?: boolean }) {
-  const [bouquet, setBouquet] = useState<string[]>([]);
+  const [bouquet, setBouquet] = useState<Bloom[]>([]);
   useEffect(() => {
     // Pick once after hydration so rerenders and theme changes keep the same flowers.
-    const id = requestAnimationFrame(() => {
-      const colours = Object.values(flowers);
-      setBouquet(blooms.map(() => {
-        const [colour] = colours.splice(Math.floor(Math.random() * colours.length), 1);
-        return colour[Math.floor(Math.random() * colour.length)];
-      }));
-    });
+    const id = requestAnimationFrame(() => setBouquet(gather()));
     return () => cancelAnimationFrame(id);
   }, []);
 
@@ -86,16 +138,7 @@ export default function FlowerPortrait({ frame, celestial = false }: { frame?: F
           transition={{ repeat: Infinity, duration: f.d, ease: "easeInOut", delay: i * 0.3 }}
           className="absolute w-max -translate-x-1/2 -translate-y-1/2 text-[0.9rem] text-amber-100 drop-shadow-sm sm:text-[1.2rem]"
         >
-          {celestial ? (i % 2 === 0 ? "✦" : "✧") : bouquet[i] && (
-            <Image
-              src={`/portrait-flowers/${bouquet[i]}.webp`}
-              alt=""
-              width={48}
-              height={48}
-              unoptimized
-              className="size-10 sm:size-12"
-            />
-          )}
+          {celestial ? (i % 2 === 0 ? "✦" : "✧") : bouquet[i] && <Flower bloom={bouquet[i]} />}
         </m.span>
       ))}
     </m.div>
