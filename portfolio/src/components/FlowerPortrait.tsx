@@ -9,21 +9,21 @@ import { shuffled } from "@/lib/shuffled";
 // Three sets of flowers, each grouped by colour, so a ring can mix all three and
 // still never use a colour twice.
 
-// the painted ones; names are the sheet and the flower's number on it
-const painted: Record<string, string[]> = {
-  red: ["basic-01", "basic-11", "basic-19", "fantasy-09", "tropical-01", "tropical-07"],
-  orange: ["basic-06", "basic-16", "spring-02", "spring-10", "spring-16", "spring-25", "tropical-13"],
-  yellow: ["basic-03", "basic-10", "spring-03", "spring-13", "spring-19", "spring-28", "fantasy-10", "tropical-04"],
-  green: ["spring-04", "spring-18", "fantasy-15", "water-27"],
-  blue: ["basic-08", "basic-15", "spring-08", "spring-15", "spring-22", "fantasy-01", "tropical-06", "water-21"],
-  purple: ["basic-05", "basic-09", "basic-14", "spring-05", "spring-11", "spring-20", "spring-24", "tropical-05", "rare-04"],
-  pink: [
-    "basic-02", "basic-07", "basic-12", "basic-17", "spring-01", "spring-06", "spring-09", "spring-12",
-    "spring-17", "spring-26", "spring-27", "fantasy-05", "fantasy-12", "tropical-03",
-  ],
-  white: ["basic-04", "basic-13", "basic-18", "spring-07", "fantasy-13", "tropical-14", "water-03"],
-  rainbow: ["basic-20", "spring-14", "spring-29", "spring-30", "fantasy-19", "tropical-19"],
-};
+// the painted ones, all 180: each sheet and the numbers on it of that colour
+const painted = Object.fromEntries(Object.entries({
+  red: "basic 1 11 19, fantasy 9, magical 9, rare 5 13, tropical 1 7 16, vintage 9",
+  orange: "basic 6 16, fantasy 6, magical 4 18, rare 8, spring 2 10 16 23 25, tropical 2 11 13, vintage 4 18",
+  yellow: "basic 3 10, fantasy 2 10 17, magical 13, rare 2 15 19, spring 3 13 19 28, tropical 4 8 18, vintage 13",
+  green: "fantasy 15, magical 8 15, rare 10, spring 4 18, vintage 8 15, water 13 27",
+  blue: "basic 8 15, fantasy 1 7 11 18, magical 1 5 12, rare 6 14 18, spring 8 15 22, tropical 6 10 17, vintage 1 5 12, water 1 2 4 5 6 8 11 14 15 17 18 20 21 22 25 28 30",
+  purple: "basic 5 9 14, fantasy 3 8 14, magical 2 6 14 16, rare 1 4 11 17, spring 5 11 20 24, tropical 5 12 20, vintage 2 6 14 16, water 9 12 24",
+  pink: "basic 2 7 12 17, fantasy 5 12 16, magical 3 11, rare 7 16, spring 1 6 9 12 17 21 26 27, tropical 3 9 15, vintage 3 11, water 29",
+  white: "basic 4 13 18, fantasy 4 13, magical 10 17, rare 3 9, spring 7, tropical 14, vintage 10 17, water 3 7 10 16 23 26",
+  rainbow: "basic 20, fantasy 19 20, magical 7 19 20, rare 12 20, spring 14 29 30, tropical 19, vintage 7 19 20, water 19",
+}).map(([colour, sheets]) => [colour, sheets.split(", ").flatMap(sheet => {
+  const [name, ...numbers] = sheet.split(" ");
+  return numbers.map(n => `${name}-${n.padStart(2, "0")}`);
+})]));
 // the big pixel blooms
 const blossoms: Record<string, string[]> = {
   red: ["rose"],

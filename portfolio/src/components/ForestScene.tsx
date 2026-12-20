@@ -6,37 +6,22 @@ import { Sticker, type Piece } from "./Sticker";
 import styles from "./ForestScene.module.css";
 
 // The guestbook garden in whimsy mode: a forest at dusk with a stream running
-// along the front and a few fish going by. Built from her pixel forest and fish
+// along the front, leaves coming down and fish going by. Built from her pixel forest and fish
 // packs (public/forest), and planted afresh on every visit.
 
 const HEIGHT = 300; // and .scene.forest, which holds the space until this loads
 const GROUND = 222; // the top of the ground
 const BANK = 242; // where the ground meets the stream
 
-// width over height of each piece, so it is drawn at its true shape
-const ASPECT: Record<string, number> = {
-  "bushes-4": 1.185, "bushes-6": 1.169, "bushes-8": 1.115, "bushes-9": 1.023, "bushes-14": 1.131, "bushes-16": 1.162,
-  "bushes-20": 1.092, "grass-3": 1.282, "grass-4": 1.182, "grass-9": 1.282, "grass-10": 1.018, "grass-12": 1.209,
-  "grass-13": 1.218, "grass-15": 1.145, "grass-17": 1.064, "grass-19": 1.236, "grass-20": 1.009, "magical-1": 0.824,
-  "magical-2": 0.859, "magical-3": 0.871, "magical-4": 0.871, "magical-5": 0.947, "magical-7": 0.9,
-  "magical-10": 0.859, "magical-11": 0.824, "magical-13": 0.847, "magical-15": 0.918, "magical-18": 0.906,
-  "magical-19": 0.982, "mushrooms-1": 0.958, "mushrooms-5": 1.033, "mushrooms-6": 0.892, "mushrooms-7": 1.083,
-  "mushrooms-8": 1.008, "mushrooms-12": 1.083, "mushrooms-18": 0.85, "mushrooms-20": 0.933, "roots-12": 1.256,
-  "roots-13": 1.344, "trees-1": 0.924, "trees-2": 0.626, "trees-4": 0.812, "trees-5": 0.8, "trees-6": 0.866,
-  "trees-8": 0.857, "trees-10": 0.723, "trees-13": 0.66, "trees-16": 0.845, "trees-18": 0.873, "trees-19": 0.779,
-  "trees-20": 0.686, "vines-1": 0.662, "vines-3": 0.617, "vines-5": 0.621, "vines-6": 0.617, "vines-7": 0.596,
-  "vines-13": 0.679, "vines-18": 0.533, "vines-19": 0.637, "vines-20": 0.608, "wildflowers-1": 0.927,
-  "wildflowers-2": 0.913, "wildflowers-3": 0.9, "wildflowers-9": 0.74, "wildflowers-10": 1.0, "wildflowers-11": 1.06,
-  "wildflowers-12": 0.827, "wildflowers-13": 0.867, "wildflowers-15": 0.867, "wildflowers-16": 1.02,
-  "wildflowers-19": 1.013, "wildflowers-20": 0.86,
-};
-const kind = (name: string) => Object.keys(ASPECT).filter(key => key.startsWith(`${name}-`));
+// every piece in the packs, 20 of each kind
+const kind = (name: string, from = 1, to = 20) => Array.from({ length: to - from + 1 }, (_, i) => `${name}-${from + i}`);
 const TREES = kind("trees");
-const BUSHES = kind("bushes");
+const BUSHES = [...kind("bushes"), ...kind("berries"), ...kind("roots", 16)]; // the last five are stumps
 const PLANTS = [...kind("wildflowers"), ...kind("mushrooms"), ...kind("magical")];
 const GRASS = kind("grass");
 const VINES = kind("vines");
-const LOGS = kind("roots");
+const LOGS = kind("roots", 1, 15);
+const LEAVES = kind("leaves");
 
 // All 100 fish, 20 to a set. They are drawn facing different ways (1 is right),
 // and a fish is flipped when it swims the other way.
@@ -49,7 +34,7 @@ const FISH = Object.entries({
 }).flatMap(([set, faces]) => Array.from({ length: 20 }, (_, i) => ({ name: `fish-${set}-${i + 1}`, faces: faces(i + 1) })));
 
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
-interface Forest { far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; fireflies: { x: number; y: number; delay: number }[] }
+interface Forest { far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
 
 /** a row of pieces about `every` units apart, none repeated until all have been used */
 function row(names: string[], width: number, every: number, y: number, low: number, high: number): Piece[] {
@@ -93,6 +78,9 @@ function plant(width: number): Forest {
         start: (i + 0.5) / swimmers.length,
       };
     }),
+    leaves: shuffled(LEAVES).slice(0, Math.max(3, Math.round(width / 100))).map(name => ({
+      name, x: 4 + Math.random() * 90, size: 15 + Math.random() * 6, seconds: 13 + Math.random() * 9, start: Math.random(), turn: Math.round(Math.random() * 360),
+    })),
     fireflies: Array.from({ length: Math.round(width / 60) }, () => ({ x: Math.random(), y: 90 + Math.random() * 130, delay: -Math.random() * 5 })),
   };
 }
@@ -100,7 +88,7 @@ function plant(width: number): Forest {
 const src = (name: string) => `/forest/${name}.webp`;
 
 function Pieces({ list, width }: { list: Piece[]; width: number }) {
-  return list.map((p, i) => <Sticker key={i} p={p} width={width} href={src(p.name)} aspect={ASPECT[p.name]} />);
+  return list.map((p, i) => <Sticker key={i} p={p} width={width} href={src(p.name)} />);
 }
 
 export default function ForestScene() {
@@ -143,6 +131,13 @@ export default function ForestScene() {
         <Pieces list={forest.vines} width={width} />
         {forest.fireflies.map((f, i) => <circle key={i} className={styles.firefly} cx={f.x * width} cy={f.y} r={1.8} style={{ animationDelay: `${f.delay}s` }} />)}
       </svg>
+      {forest.leaves.map(l => <span key={l.name} className={styles.leaf} style={{
+        left: `${l.x}%`, width: l.size, ["--turn" as string]: `${l.turn}deg`,
+        animationDuration: `${l.seconds}s`, animationDelay: `${-l.start * l.seconds}s`,
+      }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src(l.name)} alt="" />
+      </span>)}
       <div className={styles.stream} style={{ top: BANK }}>
         {forest.fish.map(f => <span key={f.name} className={styles.fish} style={{
           top: f.top, width: f.size, ["--rest" as string]: `${f.start * 100}cqw`,
