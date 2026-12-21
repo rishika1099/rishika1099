@@ -490,6 +490,7 @@ Serving infrastructure, inference efficiency, and the measurement harnesses that
 | [LLM-Over-Refusal-Rate](https://github.com/rishika1099/LLM-Over-Refusal-Rate) | A false-positive rate for LLM safety behaviour: does the model refuse legitimate, sensitive-adjacent requests? | Python | ![LLM Systems](https://img.shields.io/badge/LLM_Systems-283593?style=flat-square) |
 | [Secure-Context-To-LLM](https://github.com/rishika1099/Secure-Context-To-LLM) | Secure context sharing with LLMs, privacy evaluation and Streamlit application | Python | ![LLM Systems](https://img.shields.io/badge/LLM_Systems-283593?style=flat-square) |
 | [LLM-Routing-Guards-And-Calibration-Pipeline](https://github.com/rishika1099/LLM-Routing-Guards-And-Calibration-Pipeline) | End-to-end LLM serving pipeline — measured model catalog, constraint routing, guards, calibrated confidence/budget gates, CI evals, trace observability — where every decision, including not doing something, is backed by a measurement. | Python | ![LLM Systems](https://img.shields.io/badge/LLM_Systems-283593?style=flat-square) |
+| [LLM-Control-Plane](https://github.com/rishika1099/LLM-Control-Plane) | End-to-end LLM serving pipeline: measured model catalog, constraint routing, guards, calibrated confidence and budget gates, CI evals and trace observability. Every decision, including not doing something, is backed by a measurement. | Python | ![LLM Systems](https://img.shields.io/badge/LLM_Systems-283593?style=flat-square) |
 
 ---
 
