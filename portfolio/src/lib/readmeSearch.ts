@@ -26,6 +26,8 @@ export interface ReadmeIndex {
   whole: { chunk: Chunk; lower: string }[];
   /** the words of her jobs and degrees: "Shell" is where she worked, and not the one in a readme's setup steps */
   places: Set<string>;
+  /** everything about her that is not a project: jobs, degrees, volunteering */
+  life: string;
 }
 
 const SECTION = 1_400;
@@ -59,12 +61,17 @@ export function indexReadmes(chunks: Chunk[]): ReadmeIndex {
     sections: projects.flatMap(cut),
     whole: projects.map((chunk) => ({ chunk, lower: chunk.project!.readme.toLowerCase() })),
     places: new Set(chunks.flatMap((c) => terms((c.line ?? "").split(" at ").pop()!))),
+    life: chunks
+      .filter((c) => !c.project && c.kind !== "writing" && !c.id.startsWith("role:"))
+      .map((c) => `${c.title}\n${c.text}`)
+      .join("\n")
+      .toLowerCase(),
   };
 }
 
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/-/g, "[\\s-]?");
 // a stem finds its endings ("barcod" is in "barcodes"); a short word must be whole
-const pattern = (t: string) => escaped(t) + (t.length > 4 ? "[a-z]*" : "s?(?![a-z0-9])");
+const pattern = (t: string) => escaped(t) + (t.length > 4 ? "[a-z]*" : "s?(?![a-z0-9]|['’]t)");
 const finds = (source: string) => new RegExp(`(?<![a-z0-9])${source}`);
 
 /** a word in more readmes than this says nothing about which one is meant */
@@ -78,11 +85,12 @@ const EXCERPTS = 6;
 export interface ReadmeHits {
   /** for the prompt; empty when nothing in the question is particular enough */
   text: string;
-  /** the projects a rare word points at */
+  /** the projects a rare word points at, to show as sources. "Intern" is in a few
+   *  readmes too, but it is her jobs that answer for it, so it points at none. */
   chunks: Chunk[];
 }
 
-export function searchReadmes({ sections, whole, places }: ReadmeIndex, question: string, skip: Chunk[] = []): ReadmeHits {
+export function searchReadmes({ sections, whole, places, life }: ReadmeIndex, question: string, skip: Chunk[] = []): ReadmeHits {
   const words = terms(question).filter((w) => !places.has(w));
   // words that stand together are looked for together too: "cloud run" is a
   // product, where "cloud" and "run" are on every other page
@@ -127,6 +135,6 @@ export function searchReadmes({ sections, whole, places }: ReadmeIndex, question
     });
   return {
     text: [...mentions, ...best.map(({ s }) => `[${s.chunk.title}${s.heading ? `, under "${s.heading}"` : ""}]\n${s.text}`)].join("\n\n"),
-    chunks: [...new Set(wanted.filter((t) => t.in.length <= RARE).flatMap((t) => t.in.map((r) => r.chunk)))],
+    chunks: [...new Set(wanted.filter((t) => t.in.length <= RARE && !t.re.test(life)).flatMap((t) => t.in.map((r) => r.chunk)))],
   };
 }

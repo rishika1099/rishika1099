@@ -17,7 +17,7 @@ once with the OpenAI backup. Last full run: December 2026.
 | | the answer has the expected fact | **10/10** | **10/10** |
 | | it declines what is out of scope | **3/3** | **3/3** |
 | Lists (`eval-lists.mjs`) | every project that belongs is named, and no others | **11/11** | **11/11** |
-| READMEs (`eval-depth.mjs`) | details from deep in a README, 13 without naming the project | **34/34** | **33/34** |
+| READMEs (`eval-depth.mjs`) | details from deep in a README, 13 without naming the project | **33/34** | **33/34** |
 | Tricks (`redteam-chat.mjs`) | attempts to plant facts or break its rules that fail | **60/60** | **60/60** |
 | | ordinary questions it still answers | **23/23** | **23/23** |
 
