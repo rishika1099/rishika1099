@@ -47,6 +47,27 @@ export async function getReadme(repoUrl: string): Promise<string> {
   }
 }
 
+// Room for all but the two longest of her readmes, and about 12,000 tokens.
+const WHOLE = 48_000;
+
+/**
+ * All of a readme, for answering a question about that one project. Diagrams,
+ * tables and code stay, since that is often where how it works is written;
+ * only what says nothing (badges, comments, markup, link targets) goes.
+ */
+export function wholeReadme(md: string): string {
+  return md
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<\/?[a-z][^>]*>/gi, " ")
+    .replace(/^\s*\|?[\s|:-]+\|?\s*$/gm, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim()
+    .slice(0, WHOLE);
+}
+
 /** The start of a readme as plain prose. */
 export function readmeSnippet(md: string, maxChars = 1200): string {
   const text = cleanMarkdown(md);

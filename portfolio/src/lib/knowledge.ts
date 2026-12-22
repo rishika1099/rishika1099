@@ -7,7 +7,7 @@ import { isResearchEntry } from "@/lib/aboutSections";
 import { detailsToHtml } from "@/lib/copyRender";
 import { getAllProjects } from "@/lib/github-projects";
 import { ROLES, ROLE_SPECS } from "@/lib/recruiter";
-import { getReadme, readmeSnippet } from "@/lib/github-readme";
+import { getReadme, readmeSnippet, wholeReadme } from "@/lib/github-readme";
 import { toolsIn } from "@/lib/projectGraph";
 import { getSubstackChunks } from "@/lib/substack";
 
@@ -46,6 +46,8 @@ export interface Chunk {
   project?: Pick<Project, "categories" | "domains" | "tags" | "blurb" | "demo" | "article"> & {
     /** the tools its description and whole readme name */
     tools: string[];
+    /** all of its readme, handed over when a question is about this project */
+    readme: string;
   };
 }
 
@@ -231,7 +233,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       text: bits.join(" "),
       findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Tools named in its readme): /.test(b)).join(" ")}`,
       href: p.demo ?? p.repo,
-      project: { ...p, blurb: richToText(p.blurb), tools },
+      project: { ...p, blurb: richToText(p.blurb), tools, readme: wholeReadme(readmes[idx]) },
     });
   });
 

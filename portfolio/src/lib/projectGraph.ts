@@ -158,6 +158,14 @@ const TASTE = 10;
 /** few enough to say something about each */
 const FEW = 6;
 
+/** The projects a question calls by name: "Folio" is enough for "Folio: Clinical Multimodal RAG". */
+export function projectsNamed(question: string, chunks: Chunk[]): Chunk[] {
+  const asked = ` ${keyOf(question)} `;
+  return chunks.filter(
+    (c) => c.project && [c.title, c.title.split(":")[0]].some((n) => keyOf(n).length > 2 && asked.includes(` ${keyOf(n)} `)),
+  );
+}
+
 export interface Lookup {
   /** for the prompt; empty when the question names nothing in the graph */
   text: string;

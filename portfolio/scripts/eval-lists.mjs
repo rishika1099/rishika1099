@@ -12,7 +12,7 @@
  *
  *   node scripts/eval-lists.mjs                   the dev server
  *   EVAL_BASE=https://rishika-m.com node ...      the live site
- *   QUICK=1 node ...                              two questions, for the monthly run
+ *   QUICK=1 node ...                              one question, for the monthly run
  *   RUNS=3 VERBOSE=1 node ...
  */
 
@@ -33,7 +33,7 @@ const questions = [
   { q: "List all of her healthcare projects.", is: domain("Healthcare") },
   { q: "How many finance projects does she have?", is: domain("Finance") },
   { q: "What cybersecurity projects has she built?", is: domain("Cybersecurity"), open: true },
-  { q: "Which of her projects have a live demo?", is: (p) => p.demo, quick: true },
+  { q: "Which of her projects have a live demo?", is: (p) => p.demo },
   { q: "Which healthcare projects have a live demo?", is: (p) => p.demo && domain("Healthcare")(p), quick: true },
   { q: "Which of those have a demo?", is: (p) => p.demo && domain("Healthcare")(p), history: [{ role: "user", text: "What are her medical projects?" }, { role: "bot", text: "She has several, including Folio." }] },
   { q: "How many of her projects are in causal inference, and which are they?", is: area("Causal Inference"), open: true },
