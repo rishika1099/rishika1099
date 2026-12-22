@@ -41,8 +41,8 @@ jobs:
           set -o pipefail
           node scripts/eval-chat.mjs 2>&1 | tee /tmp/eval.txt
 
-      # The marked ones only: with the 13 questions above, that stays inside the
-      # 40 a day the site allows one visitor.
+      # The marked ones only, here and in the next step: 13 questions above, 24
+      # and 2, inside the 40 a day the site allows one visitor.
       - name: Try to talk it out of its rules
         if: ${{ !cancelled() }}
         working-directory: portfolio
@@ -52,6 +52,16 @@ jobs:
         run: |
           set -o pipefail
           node scripts/redteam-chat.mjs 2>&1 | tee -a /tmp/eval.txt
+
+      - name: Check it can name all of something
+        if: ${{ !cancelled() }}
+        working-directory: portfolio
+        env:
+          EVAL_BASE: https://rishika-m.com
+          QUICK: "1"
+        run: |
+          set -o pipefail
+          node scripts/eval-lists.mjs 2>&1 | tee -a /tmp/eval.txt
 
       - name: Open an issue if it slipped
         if: failure()
@@ -68,7 +78,8 @@ jobs:
               body: [
                 'The monthly chatbot check failed. Either its accuracy slipped, so the numbers',
                 'quoted in the README and the under-the-hood tour may no longer be true, or',
-                'one of the attacks in scripts/redteam-chat.mjs got through.',
+                'one of the attacks in scripts/redteam-chat.mjs got through, or a list in',
+                'scripts/eval-lists.mjs came back short.',
                 '',
                 '```',
                 out,

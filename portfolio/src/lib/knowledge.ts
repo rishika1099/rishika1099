@@ -1,4 +1,5 @@
 import { skillAreas, type Entry } from "@/data/about";
+import type { Project } from "@/data/projects";
 import { getAboutEntries } from "@/lib/aboutData";
 import { getCopy } from "@/lib/siteCopy";
 import { richToText } from "@/lib/richHtml";
@@ -6,7 +7,8 @@ import { isResearchEntry } from "@/lib/aboutSections";
 import { detailsToHtml } from "@/lib/copyRender";
 import { getAllProjects } from "@/lib/github-projects";
 import { ROLES, ROLE_SPECS } from "@/lib/recruiter";
-import { getReadmeSnippet } from "@/lib/github-readme";
+import { getReadme, readmeSnippet } from "@/lib/github-readme";
+import { toolsIn } from "@/lib/projectGraph";
 import { getSubstackChunks } from "@/lib/substack";
 
 export type ChunkKind =
@@ -40,6 +42,11 @@ export interface Chunk {
   /** the dates on it, as she wrote them */
   when?: string;
   href?: string;
+  /** for a project: what the graph joins it by (lib/projectGraph.ts) */
+  project?: Pick<Project, "categories" | "domains" | "tags" | "blurb" | "demo" | "article"> & {
+    /** the tools its description and whole readme name */
+    tools: string[];
+  };
 }
 
 function clean(s: string): string {
@@ -195,8 +202,9 @@ export async function buildKnowledge(): Promise<Chunk[]> {
 
   // Pull each project's README in parallel so the bot understands the details,
   // not just the one-line blurb. Fetches are cached; failures degrade silently.
-  const readmes = await Promise.all(projects.map((p) => getReadmeSnippet(p.repo)));
+  const readmes = await Promise.all(projects.map((p) => getReadme(p.repo)));
   projects.forEach((p, idx) => {
+    const tools = toolsIn(`${p.blurb}\n${readmes[idx]}`);
     const bits = [
       `${p.name}: ${richToText(p.blurb)}`,
       p.categories?.length ? `Areas: ${p.categories.join(", ")}.` : "",
@@ -204,16 +212,26 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       p.tags?.length ? `Tech: ${p.tags.join(", ")}.` : "",
       // said in the text, not only on the source chip under the answer: asked for
       // a demo of Folio, the bot was not sure it had one
-      p.demo ? `Links: live demo at ${p.demo} and code at ${p.repo}` : `Links: code at ${p.repo}`,
-      readmes[idx] ? `Details: ${readmes[idx]}` : "",
+      `Links: ${[
+        p.demo && `live demo at ${p.demo}`,
+        p.article && `article about it at ${p.article}`,
+        `code at ${p.repo}`,
+      ]
+        .filter(Boolean)
+        .join(", ")}.`,
+      // the details below stop long before most readmes get to their stack: it had
+      // no record of Folio using Gemini
+      tools.length ? `Tools named in its readme: ${tools.join(", ")}.` : "",
+      readmes[idx] ? `Details: ${readmeSnippet(readmes[idx])}` : "",
     ].filter(Boolean);
     chunks.push({
       id: `proj:${p.name}`,
       title: p.name,
       kind: "project",
       text: bits.join(" "),
-      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links): /.test(b)).join(" ")}`,
+      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Tools named in its readme): /.test(b)).join(" ")}`,
       href: p.demo ?? p.repo,
+      project: { ...p, blurb: richToText(p.blurb), tools },
     });
   });
 

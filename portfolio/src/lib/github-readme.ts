@@ -28,7 +28,8 @@ function cleanMarkdown(md: string): string {
     .trim();
 }
 
-export async function getReadmeSnippet(repoUrl: string, maxChars = 1200): Promise<string> {
+/** The readme as written, diagrams and all; empty when there is none to be had. */
+export async function getReadme(repoUrl: string): Promise<string> {
   const parsed = parseRepo(repoUrl);
   if (!parsed) return "";
 
@@ -40,11 +41,17 @@ export async function getReadmeSnippet(repoUrl: string, maxChars = 1200): Promis
       `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/readme`,
       { headers, next: { revalidate: 86400 } },
     );
-    if (!res.ok) return "";
-    const md = await res.text();
-    const text = cleanMarkdown(md);
-    return text.length > maxChars ? text.slice(0, maxChars) + "…" : text;
+    return res.ok ? await res.text() : "";
   } catch {
     return "";
   }
 }
+
+/** The start of a readme as plain prose. */
+export function readmeSnippet(md: string, maxChars = 1200): string {
+  const text = cleanMarkdown(md);
+  return text.length > maxChars ? text.slice(0, maxChars) + "…" : text;
+}
+
+export const getReadmeSnippet = async (repoUrl: string, maxChars?: number): Promise<string> =>
+  readmeSnippet(await getReadme(repoUrl), maxChars);
