@@ -8,6 +8,7 @@ import InlineSendButton from "./InlineSendButton";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useFeatureCopy } from "./FeatureCopy";
+import { useWhimsy } from "./WhimsyProvider";
 import GuestbookGarden, { type GuestEntry } from "./GuestbookGarden";
 import layout from "./ContactLayout.module.css";
 
@@ -22,6 +23,7 @@ const GB_DEFAULTS = {
 
 export default function Guestbook({ copy, contactForm, companion }: { copy?: Record<string, string>; contactForm: ReactNode; companion: ReactNode }) {
   const text = useFeatureCopy();
+  const { active: whimsy } = useWhimsy();
   const t = (k: keyof typeof GB_DEFAULTS) => copy?.[k]?.trim() || GB_DEFAULTS[k];
   const [entries, setEntries] = useState<GuestEntry[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -132,7 +134,7 @@ export default function Guestbook({ copy, contactForm, companion }: { copy?: Rec
       {companion}
       <section id="guestbook-garden" className={layout.wall} aria-labelledby="guestbook-wall-title">
         <h2 id="guestbook-wall-title" className="font-serif text-3xl text-ink">{text("contact.garden.title")}</h2>
-        <p className="mt-2 max-w-xl font-body text-sm text-ink-soft">{text("contact.garden.intro")}</p>
+        <p className="mt-2 max-w-xl font-body text-sm text-ink-soft">{text(whimsy ? "contact.garden.introWhimsy" : "contact.garden.intro")}</p>
         {loadError && <p role="status" className="mt-4 font-body text-sm text-ink-soft">{text("contact.garden.error")}</p>}
         {entries === null && !loadError && <p className="mt-4 font-body text-sm text-ink-soft">{text("contact.guestbook.loading")}</p>}
         {entries !== null && <GuestbookGarden entries={entries} />}

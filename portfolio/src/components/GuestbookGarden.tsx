@@ -19,6 +19,7 @@ export interface GuestEntry {
 }
 
 const BED_SIZE = 8;
+const NARROW_BED_SIZE = 4; // in the forest on a phone, where eight animals would not fit
 
 interface Perch { left: number; top: number; tilt: number; flip: boolean; delay: number }
 
@@ -44,16 +45,17 @@ function scatter(count: number, width: number, height: number): Perch[] {
   return out;
 }
 
-function NoteDialog({ entry, onClose }: { entry: GuestEntry; onClose: () => void }) {
+function NoteDialog({ entry, animal, onClose }: { entry: GuestEntry; animal?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useFeatureCopy();
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className={styles.dialog} onClose={onClose} aria-labelledby="garden-note-name" onClick={event => { if (event.target === event.currentTarget) ref.current?.close(); }}>
     <button autoFocus type="button" className={styles.close} onClick={() => ref.current?.close()}>{t("contact.garden.close")}</button>
-    <MoodFlower mood={moodFor(entry.mood)} className={styles.flower} />
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {animal ? <img src={animal} alt="" className={styles.animal} /> : <MoodFlower mood={moodFor(entry.mood)} className={styles.flower} />}
     <h3 id="garden-note-name">{entry.name || t("contact.guestbook.anonymous")}</h3>
     <p className={styles.message}>{entry.message}</p>
-    <p className={styles.mood}>{t(`contact.garden.mood.${moodFor(entry.mood)}`)} · {t(`contact.garden.flower.${gardenMoods[moodFor(entry.mood)].flower}`)}</p>
+    <p className={styles.mood}>{t(`contact.garden.mood.${moodFor(entry.mood)}`)}{!animal && <> · {t(`contact.garden.flower.${gardenMoods[moodFor(entry.mood)].flower}`)}</>}</p>
     <time dateTime={entry.at}>{new Date(entry.at).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}</time>
   </dialog>;
 }
@@ -63,26 +65,33 @@ export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[
   const t = useFeatureCopy();
   const { active: whimsy } = useWhimsy();
   const [page, setPage] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const pages = Math.max(1, Math.ceil(entries.length / BED_SIZE));
+  const [open, setOpen] = useState<{ id: string; animal?: string } | null>(null);
+  const [narrow, setNarrow] = useState(false);
+  const bedSize = whimsy && narrow ? NARROW_BED_SIZE : BED_SIZE;
+  const pages = Math.max(1, Math.ceil(entries.length / bedSize));
   const current = Math.min(page, pages - 1);
-  const visible = entries.slice(current * BED_SIZE, (current + 1) * BED_SIZE);
-  const selected = entries.find(entry => entry.id === selectedId);
+  const visible = entries.slice(current * bedSize, (current + 1) * bedSize);
+  const selected = entries.find(entry => entry.id === open?.id);
   const sceneRef = useRef<HTMLDivElement>(null);
   const [perches, setPerches] = useState<Perch[] | null>(null);
   // after mount, so the server and browser agree on the first paint
   useEffect(() => {
     const box = sceneRef.current?.getBoundingClientRect();
+    setNarrow((box?.width ?? 500) < 480);
     setPerches(scatter(visible.length, box?.width || 500, box?.height || 236));
   }, [current, visible.length]);
+  const nameOf = (entry: GuestEntry) => entry.name || t("contact.guestbook.anonymous");
+  const openLabel = (entry: GuestEntry) => t("contact.garden.open", { name: nameOf(entry) });
   return <div className={styles.garden}>
     <div className={styles.toolbar}>
       <p>{t("contact.garden.count", { count: entries.length })}</p>
 
     </div>
     <div ref={sceneRef} className={`${styles.scene} ${whimsy ? styles.forest : ""}`}>
-      {whimsy ? <ForestScene /> : <GardenScene />}
-      {!entries.length ? <p className={styles.empty}>{t("contact.garden.empty")}</p> :
+      {whimsy
+        ? <ForestScene notes={visible.map(entry => ({ id: entry.id, name: nameOf(entry), label: openLabel(entry) }))} label={t("contact.garden.garden")} onOpen={(id, animal) => setOpen({ id, animal })} />
+        : <GardenScene />}
+      {!entries.length ? <p className={styles.empty}>{t(whimsy ? "contact.garden.emptyWhimsy" : "contact.garden.empty")}</p> : !whimsy &&
         <ul className={styles.bed} aria-label={t("contact.garden.garden")}>
           {visible.map((entry, index) => {
             const spot = perches?.[index];
@@ -90,9 +99,9 @@ export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[
               left: `${spot.left}%`, top: `${spot.top}%`,
               ["--tilt" as string]: `${spot.tilt}deg`, ["--flip" as string]: spot.flip ? -1 : 1, ["--delay" as string]: `${spot.delay}s`,
             } : undefined}>
-            <button className={styles.bloom} type="button" aria-haspopup="dialog" aria-label={t("contact.garden.open", { name: entry.name || t("contact.guestbook.anonymous") })} onClick={() => setSelectedId(entry.id)}>
+            <button className={styles.bloom} type="button" aria-haspopup="dialog" aria-label={openLabel(entry)} onClick={() => setOpen({ id: entry.id })}>
               <Butterfly mood={moodFor(entry.mood)} />
-              <span>{entry.name || t("contact.guestbook.anonymous")}</span>
+              <span>{nameOf(entry)}</span>
             </button>
           </li>;
           })}
@@ -103,6 +112,6 @@ export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[
       <span role="status">{t("contact.garden.page", { page: current + 1, total: pages })}</span>
       <button type="button" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>{t("contact.garden.next")}</button>
     </nav>}
-    {selected && <NoteDialog key={selected.id} entry={selected} onClose={() => setSelectedId(null)} />}
+    {selected && <NoteDialog key={selected.id} entry={selected} animal={open?.animal} onClose={() => setOpen(null)} />}
   </div>;
 });

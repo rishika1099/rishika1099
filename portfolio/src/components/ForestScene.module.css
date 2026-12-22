@@ -18,6 +18,18 @@
 .leaf img{display:block;width:100%;height:auto;}
 /* the animals breathe */
 .animal{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite;}
+/* the ones with a note: the whole animal is the button, never smaller than a fingertip */
+.notes{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none;}
+.notes li{position:absolute;transform:translateX(-50%);animation:appear .6s ease both;}
+.notes li:hover,.notes li:focus-within{z-index:1;}
+.holder{position:relative;display:grid;place-items:end center;min-width:44px;min-height:44px;background:none;cursor:pointer;pointer-events:auto;}
+.holding{position:relative;display:block;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite;}
+.holding img{display:block;width:auto;max-width:none;filter:drop-shadow(0 0 5px #fff3c4aa);}
+.holder:hover .holding img,.holder:focus-visible .holding img{filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 8px #fff3c4);}
+.envelope{position:absolute;right:-10px;bottom:0;width:18px;height:auto;transform:rotate(-8deg);filter:drop-shadow(0 0 3px #fff3c4);transition:transform .2s ease;}
+.holder:hover .envelope,.holder:focus-visible .envelope{transform:rotate(4deg) translateY(-5px) scale(1.15);}
+.name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:3px 7px;border-radius:8px;background:#fff8ed;color:#514d64;opacity:0;pointer-events:none;}
+.holder:hover .name,.holder:focus-visible .name{opacity:1;}
 .firefly{fill:#fff3a6;filter:drop-shadow(0 0 3px #ffe66b);animation:glow 5s ease-in-out infinite;}
 @keyframes swim{
   from{transform:translate(-60px,0);}25%{transform:translate(calc(25cqw - 30px),-3px);}50%{transform:translate(50cqw,2px);}
@@ -34,7 +46,8 @@
 @keyframes glow{0%,100%{opacity:.1;}50%{opacity:1;}}
 @keyframes appear{from{opacity:0;}}
 @media(prefers-reduced-motion:reduce){
-  .land,.fish,.leaf,.stream::before,.stream::after,.animal,.firefly{animation:none;}
+  .land,.fish,.leaf,.stream::before,.stream::after,.animal,.holding,.notes li,.firefly{animation:none;}
+  .envelope{transition:none;}
   .fish{transform:translateX(calc(var(--rest) - 50%));will-change:auto;}
   .leaf{transform:translateY(246px) rotate(var(--turn));will-change:auto;}
 }
