@@ -206,7 +206,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
             id="pebble-chat"
             aria-label={t("chat.name")}
             onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}
-            className="fixed bottom-24 right-5 z-50 flex h-[28rem] max-h-[calc(100dvh-8rem)] w-[min(22rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-white/70 bg-cream/95 shadow-2xl backdrop-blur"
+            className="fixed bottom-24 right-5 z-50 flex h-[calc(100dvh-8rem)] w-[calc(100vw-2.5rem)] flex-col sm:h-[calc(100dvh-11rem)] sm:w-[max(26rem,56vw)] sm:max-w-[60rem] overflow-hidden rounded-[1.75rem] border border-white/70 bg-cream/95 shadow-2xl backdrop-blur"
           >
             <div className="flex items-center gap-2 border-b border-ink/10 bg-white/60 px-4 py-3">
               <span className={styles.headerOtter}><Otter /></span>
@@ -218,12 +218,12 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
               </div>
             </div>
 
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:space-y-4 sm:px-6 sm:py-5">
               {messages.map((m, i) => (
                 <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
                   <div
                     data-chat-role={m.role}
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 font-body text-sm ${
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2 font-body text-sm sm:max-w-[min(85%,42rem)] sm:px-4 sm:py-2.5 sm:text-base ${
                       m.role === "user"
                         ? "bg-ink text-cream"
                         : "bg-white/80 text-ink-soft"
@@ -243,14 +243,14 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
                               href={s.href}
                               target={s.href.startsWith("http") ? "_blank" : undefined}
                               rel="noreferrer"
-                              className="rounded-full bg-mint/70 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-soft transition hover:bg-mint"
+                              className="rounded-full bg-mint/70 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-soft sm:text-xs transition hover:bg-mint"
                             >
                               {s.kind} · {s.title}
                             </a>
                           ) : (
                             <span
                               key={j}
-                              className="rounded-full bg-mint/70 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-soft"
+                              className="rounded-full bg-mint/70 px-2 py-0.5 font-body text-[10px] font-semibold text-ink-soft sm:text-xs"
                             >
                               {s.kind} · {s.title}
                             </span>
@@ -269,7 +269,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
                       key={s}
                       type="button"
                       onClick={() => ask(s)}
-                      className="rounded-full border border-ink/10 bg-white/70 px-2.5 py-1 text-left font-body text-[11px] text-ink-soft transition hover:bg-white"
+                      className="rounded-full border border-ink/10 bg-white/70 px-2.5 py-1 text-left font-body text-[11px] text-ink-soft sm:px-3 sm:text-sm transition hover:bg-white"
                     >
                       {s}
                     </button>
@@ -284,7 +284,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
                       key={f}
                       type="button"
                       onClick={() => ask(f)}
-                      className="rounded-full border border-blush/40 bg-blush/15 px-2.5 py-1 text-left font-body text-[11px] text-ink-soft transition hover:bg-blush/30"
+                      className="rounded-full border border-blush/40 bg-blush/15 px-2.5 py-1 text-left font-body text-[11px] text-ink-soft sm:px-3 sm:text-sm transition hover:bg-blush/30"
                     >
                       {f}
                     </button>
@@ -306,7 +306,7 @@ export default function AskMe({ initiallyOpen = false, onReady }: { initiallyOpe
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("chat.placeholder")}
                 aria-label={t("chat.inputLabel")}
-                className="min-w-0 flex-1 rounded-full border border-ink/10 bg-white px-4 py-2 font-body text-sm text-ink outline-none transition focus:border-blush focus:ring-2 focus:ring-blush/30"
+                className="min-w-0 flex-1 rounded-full border border-ink/10 bg-white px-4 py-2 font-body text-sm text-ink outline-none sm:text-base transition focus:border-blush focus:ring-2 focus:ring-blush/30"
               />
               <button
                 type="submit"
