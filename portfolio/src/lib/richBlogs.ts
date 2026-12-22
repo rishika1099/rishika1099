@@ -8,7 +8,7 @@ import { blobsEnabled, store } from "@/lib/blobs";
 import { newerThanLive, readLocalOrLive } from "@/lib/liveCopy";
 import { sanitizeRichHtml, richToText } from "@/lib/richHtml";
 import { slugify } from "@/lib/poems-store";
-import { categorize, detectDomains } from "@/lib/github-projects";
+import { categorize, detectDomains } from "@/lib/tagRules";
 import type { Doc } from "@/lib/content";
 
 // "published" shows now, "draft" never shows publicly, "scheduled" shows once

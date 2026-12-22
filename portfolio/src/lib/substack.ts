@@ -2,7 +2,7 @@
 // speak to her technical writing in depth. Public RSS, cached for a day.
 
 import type { Doc } from "@/lib/content";
-import { categorize, detectDomains } from "@/lib/github-projects";
+import { categorize, detectDomains } from "@/lib/tagRules";
 import { classifyTexts } from "@/lib/classify";
 
 const FEED = "https://rishika1099.substack.com/feed";

@@ -1,0 +1,37 @@
+name: Check project tags
+
+# A new repo is tagged from its name, description and topics. When those say too
+# little it is filed under Machine Learning without a word, and goes missing from
+# the Work filters and the chatbot's lists. This finds those once a week and
+# keeps one issue open with topics to paste. It never edits a repo itself.
+
+on:
+  schedule:
+    - cron: "50 6 * * 1" # Mondays, 06:50 UTC, after the content sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-tags
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # 24 reads the site's TypeScript rules without a build
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Find projects that need tags
+        working-directory: portfolio
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: "1"
+        run: node scripts/check-tags.mjs

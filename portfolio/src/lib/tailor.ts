@@ -13,7 +13,8 @@
 
 import { ai, aiConfigured } from "@/lib/ai";
 import { searchProjects, type SearchHit } from "@/lib/search";
-import { categorizeAll, getAllProjects } from "@/lib/github-projects";
+import { getAllProjects } from "@/lib/github-projects";
+import { categorizeAll } from "@/lib/tagRules";
 import { richToText } from "@/lib/richHtml";
 import { getResumeTex } from "@/lib/resumeSource";
 import { parseResumeTex } from "@/lib/resumeTex";
