@@ -6,9 +6,10 @@ import { Sticker, type Piece } from "./Sticker";
 import styles from "./ForestScene.module.css";
 
 // The guestbook garden in whimsy mode: a forest at dusk with a stream running
-// along the front, leaves coming down and fish going by. Built from her pixel forest and fish
-// packs (public/forest), and planted afresh on every visit.
+// along the front, leaves coming down, fish going by and a few animals about. Built from her
+// pixel forest, fish and pet packs (public/forest), and planted afresh on every visit.
 
+const MOON_X = 0.84; // a share of the width, matched by the glow in .forest
 const HEIGHT = 300; // and .scene.forest, which holds the space until this loads
 const GROUND = 222; // the top of the ground
 const BANK = 242; // where the ground meets the stream
@@ -22,6 +23,13 @@ const GRASS = kind("grass");
 const VINES = kind("vines");
 const LOGS = kind("roots", 1, 15);
 const LEAVES = kind("leaves");
+const MOONS = kind("moon", 1, 2); // a crescent and a full one, from her weather pack
+
+// All 80 animals, ten of each kind. Birds perch and the rest are about on the ground.
+const FLAMINGO = "birds-6"; // too leggy to perch
+const BUTTERFLY = "pets-4"; // the only one in the air
+const BIRDS = kind("birds", 1, 10).filter(name => name !== FLAMINGO);
+const ANIMALS = [FLAMINGO, ...["cats", "dogs", "foxes", "rabbits", "slimes", "dragons", "pets"].flatMap(name => kind(name, 1, 10))];
 
 // All 100 fish, 20 to a set. They are drawn facing different ways (1 is right),
 // and a fish is flipped when it swims the other way.
@@ -34,7 +42,7 @@ const FISH = Object.entries({
 }).flatMap(([set, faces]) => Array.from({ length: 20 }, (_, i) => ({ name: `fish-${set}-${i + 1}`, faces: faces(i + 1) })));
 
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
-interface Forest { far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
+interface Forest { moon: Piece; far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; animals: Piece[]; birds: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
 
 /** a row of pieces about `every` units apart, none repeated until all have been used */
 function row(names: string[], width: number, every: number, y: number, low: number, high: number): Piece[] {
@@ -49,12 +57,35 @@ function row(names: string[], width: number, every: number, y: number, low: numb
   }));
 }
 
+/** the next n names off a shuffled deck, which the browser keeps between visits so everyone gets a turn before anyone comes back */
+function deal(deck: string, names: string[], n: number): string[] {
+  const key = `forest-${deck}`;
+  let left: string[] = [];
+  try { left = (localStorage.getItem(key) ?? "").split(",").filter(name => names.includes(name)); } catch {}
+  if (left.length < n) left.push(...shuffled(names.filter(name => !left.includes(name))));
+  const dealt = left.splice(0, n);
+  try { localStorage.setItem(key, left.join(",")); } catch {}
+  return dealt;
+}
+
+function gather(width: number): Piece[] {
+  const names = deal("animals", ANIMALS, Math.max(3, Math.round(width / 130)));
+  return row(names, width, width / names.length, 247, 56, 64).map(p => {
+    if (p.name === BUTTERFLY) return { ...p, y: 150, h: 40 };
+    return /^(dragons|birds)/.test(p.name) ? { ...p, h: 84 } : p;
+  });
+}
+
 function plant(width: number): Forest {
   const trees = shuffled(TREES);
+  const perches = width < 480 ? 1 : 2;
+  const birds = deal("birds", BIRDS, perches);
+  const near = row(trees.slice(0, 5), width, 135, 230, 160, 190);
   const swimmers = shuffled(FISH).slice(0, width < 480 ? 3 : 5);
   return {
+    moon: { name: shuffled(MOONS)[0], x: MOON_X, y: 86, h: 70, flip: false },
     far: row(trees.slice(5), width, 70, 214, 110, 140),
-    near: row(trees.slice(0, 5), width, 135, 230, 160, 190),
+    near,
     floor: [
       ...row(BUSHES, width, 85, 234, 44, 58),
       ...row(PLANTS, width, 48, 241, 46, 74),
@@ -64,8 +95,13 @@ function plant(width: number): Forest {
       { name: LOGS[Math.floor(Math.random() * LOGS.length)], x: 0.2 + Math.random() * 0.6, y: 258, h: 34, flip: Math.random() < 0.5 },
       ...row(GRASS, width, 260, HEIGHT + 6, 26, 36),
     ],
-    // hung from just above the top edge
-    vines: row(VINES, width, 150, 0, 70, 112).map(p => ({ ...p, y: p.h - 6 })),
+    animals: gather(width),
+    // perched up in a couple of the nearer trees
+    birds: shuffled(near).slice(0, perches).map((tree, i) => ({
+      name: birds[i], x: tree.x, y: tree.y - tree.h * 0.52, h: 34, flip: Math.random() < 0.5,
+    })),
+    // hung from just above the top edge, clear of the moon
+    vines: row(VINES, width, 150, 0, 70, 112).filter(p => Math.abs(p.x - MOON_X) * width > 75).map(p => ({ ...p, y: p.h - 6 })),
     fish: swimmers.map((fish, i) => {
       const seconds = 22 + Math.random() * 16;
       return {
@@ -123,11 +159,14 @@ export default function ForestScene() {
             <stop offset="1" stopColor="#24503f" />
           </linearGradient>
         </defs>
+        <Pieces list={[forest.moon]} width={width} />
         <Pieces list={forest.far} width={width} />
         <rect width={width} height={HEIGHT} fill="url(#forestHaze)" />
         <rect y={GROUND} width={width} height={BANK - GROUND + 4} fill="url(#forestGround)" />
         <Pieces list={forest.near} width={width} />
+        <Pieces list={forest.birds} width={width} />
         <Pieces list={forest.floor} width={width} />
+        {forest.animals.map((p, i) => <g key={p.name} className={styles.animal} style={{ animationDelay: `${-i * 1.3}s` }}><Pieces list={[p]} width={width} /></g>)}
         <Pieces list={forest.vines} width={width} />
         {forest.fireflies.map((f, i) => <circle key={i} className={styles.firefly} cx={f.x * width} cy={f.y} r={1.8} style={{ animationDelay: `${f.delay}s` }} />)}
       </svg>
