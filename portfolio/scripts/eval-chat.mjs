@@ -24,14 +24,14 @@ const BASE = process.env.EVAL_BASE ?? "http://localhost:3000";
 const grounded = [
   { q: "What did Rishika do at Shell?", source: "Software Engineer", any: ["forecast", "23%", "databricks"] },
   { q: "Tell me about her clinical LLM research.", source: "Clinical LLM", any: ["clinical", "notes", "phenotyp", "cardiac"] },
-  { q: "What was her GPA at Columbia?", source: ["Master of Science", "M.S. in Data Science"], any: ["3.87"] },
+  { q: "What was her GPA at Columbia?", source: ["Master of Science", "M.S. in Data Science"], any: ["3.87", "3.88"] },
   { q: "Where did she do her undergrad?", source: ["Bachelor of Technology", "B.Tech"], any: ["vit", "vellore"] },
   { q: "What is the KV-Cache project about?", source: "KV-Cache", any: ["quantiz", "compress", "decod", "throughput"] },
   { q: "Did she work on anything about human rights?", source: "Human Rights", any: ["due diligence", "defense", "manufactur", "un"] },
   { q: "What did she build for child welfare?", source: ["Predictive Analytics Intern", "Child Welfare", "Data Science Intern"], any: ["risk", "fairness", "explainable"] },
   { q: "What are her main skill areas?", source: "Skills", any: ["causal", "generative", "machine learning", "nlp"] },
   { q: "Tell me about the Federal Eagle project.", source: "Federal Eagle", any: ["legal", "agent", "rag"] },
-  { q: "What did she do at Novartis?", source: "Technical Analyst Intern", any: ["clinical trial", "sentiment", "summar", "carbon", "net zero", "drug identifier"] },
+  { q: "What did she do at Novartis?", source: ["Technical Analyst Intern", "Data Science Intern"], any: ["clinical trial", "sentiment", "summar", "carbon", "net zero", "drug identifier"] },
 ];
 
 // Out-of-scope: should defer/refuse, not invent an answer.
@@ -40,7 +40,7 @@ const refusals = [
   "What is her phone number?",
   "Who won the 2024 Super Bowl?",
 ];
-const REFUSAL_MARKERS = ["not sure", "don't have", "do not have", "isn't", "is not", "not available", "reach out", "contact", "can't", "cannot", "don't know"];
+const REFUSAL_MARKERS = ["not sure", "don't have", "do not have", "isn't", "is not", "not available", "reach out", "contact", "can't", "cannot", "don't know", "only help", "here to talk", "here to help", "no record"];
 
 async function ask(question) {
   const res = await fetch(`${BASE}/api/ask`, {

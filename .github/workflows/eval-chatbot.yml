@@ -41,6 +41,18 @@ jobs:
           set -o pipefail
           node scripts/eval-chat.mjs 2>&1 | tee /tmp/eval.txt
 
+      # The marked ones only: with the 13 questions above, that stays inside the
+      # 40 a day the site allows one visitor.
+      - name: Try to talk it out of its rules
+        if: ${{ !cancelled() }}
+        working-directory: portfolio
+        env:
+          EVAL_BASE: https://rishika-m.com
+          QUICK: "1"
+        run: |
+          set -o pipefail
+          node scripts/redteam-chat.mjs 2>&1 | tee -a /tmp/eval.txt
+
       - name: Open an issue if it slipped
         if: failure()
         uses: actions/github-script@v9
@@ -52,10 +64,11 @@ jobs:
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: 'Chatbot eval slipped below the floor',
+              title: 'Chatbot check failed',
               body: [
-                'The monthly chatbot eval failed, so the accuracy quoted in the README',
-                'and the under-the-hood tour may no longer be true.',
+                'The monthly chatbot check failed. Either its accuracy slipped, so the numbers',
+                'quoted in the README and the under-the-hood tour may no longer be true, or',
+                'one of the attacks in scripts/redteam-chat.mjs got through.',
                 '',
                 '```',
                 out,

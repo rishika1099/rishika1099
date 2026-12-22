@@ -35,12 +35,22 @@ export interface Chunk {
    * areas and tags, and still answered from all of it.
    */
   findBy?: string;
+  /** for a job, degree, course or role: what, where and when, in one line */
+  line?: string;
+  /** the dates on it, as she wrote them */
+  when?: string;
   href?: string;
 }
 
 function clean(s: string): string {
   return s.replace(/\*\*/g, "").trim();
 }
+
+/** what, where and when, for the complete list the bot always has (lib/rag.ts) */
+const entryLine = (e: Entry) => ({
+  line: clean(`${richToText(e.title)}${e.subtitle ? `, ${richToText(e.subtitle)}` : ""} at ${richToText(e.place)}`),
+  when: richToText(e.when),
+});
 
 function entryText(e: Entry): string {
   // fields may now hold ink-editor HTML; strip to plain text for the bot.
@@ -136,6 +146,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title,
       kind: "education",
       text: entryText(e),
+      ...entryLine(e),
       href: "/about",
     });
   }
@@ -150,6 +161,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title,
       kind: "teaching",
       text: entryText(e),
+      ...entryLine(e),
       href: "/about",
     });
   }
@@ -163,6 +175,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title,
       kind: "volunteering",
       text: entryText(e),
+      ...entryLine(e),
       href: "/about",
     });
   }
@@ -175,6 +188,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title,
       kind: isResearch ? "research" : "experience",
       text: entryText(e),
+      ...entryLine(e),
       href: "/about",
     });
   }
@@ -188,6 +202,9 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       p.categories?.length ? `Areas: ${p.categories.join(", ")}.` : "",
       p.domains?.length ? `Domains: ${p.domains.join(", ")}.` : "",
       p.tags?.length ? `Tech: ${p.tags.join(", ")}.` : "",
+      // said in the text, not only on the source chip under the answer: asked for
+      // a demo of Folio, the bot was not sure it had one
+      p.demo ? `Links: live demo at ${p.demo} and code at ${p.repo}` : `Links: code at ${p.repo}`,
       readmes[idx] ? `Details: ${readmes[idx]}` : "",
     ].filter(Boolean);
     chunks.push({
@@ -195,7 +212,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title: p.name,
       kind: "project",
       text: bits.join(" "),
-      findBy: `${p.name}. ${bits.filter((b) => !b.startsWith("Details: ")).join(" ")}`,
+      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links): /.test(b)).join(" ")}`,
       href: p.demo ?? p.repo,
     });
   });
