@@ -12,7 +12,7 @@
 .stream::before{top:9px;background:repeating-linear-gradient(90deg,transparent 0 46px,#ffffff3d 46px 74px,transparent 74px 120px);--drift:240px;animation:ripple 14s linear infinite;}
 .stream::after{top:34px;background:repeating-linear-gradient(90deg,transparent 0 30px,#ffffff2e 30px 52px,transparent 52px 96px);--drift:-288px;animation:ripple 14s linear infinite;}
 .fish{position:absolute;left:0;animation:swim linear infinite;will-change:transform;}
-.fish img{display:block;width:100%;height:auto;max-height:38px;object-fit:contain;}
+.fish img{display:block;width:100%;height:auto;max-height:29px;object-fit:contain;}
 /* a leaf drops from above the trees to the ground, swaying and turning */
 .leaf{position:absolute;top:-24px;animation:fall linear infinite;will-change:transform;}
 .leaf img{display:block;width:100%;height:auto;}

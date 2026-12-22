@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { heightOf } from "@/data/forestSizes";
 import { shuffled } from "@/lib/shuffled";
 import { Sticker, type Piece } from "./Sticker";
 import styles from "./ForestScene.module.css";
@@ -18,7 +19,8 @@ const BANK = 242; // where the ground meets the stream
 const kind = (name: string, from = 1, to = 20) => Array.from({ length: to - from + 1 }, (_, i) => `${name}-${from + i}`);
 const TREES = kind("trees");
 const BUSHES = [...kind("bushes"), ...kind("berries"), ...kind("roots", 16)]; // the last five are stumps
-const PLANTS = [...kind("wildflowers"), ...kind("mushrooms"), ...kind("magical")];
+const FLOWERS = [...kind("wildflowers"), ...kind("magical")];
+const MUSHROOMS = kind("mushrooms");
 const GRASS = kind("grass");
 const VINES = kind("vines");
 const LOGS = kind("roots", 1, 15);
@@ -44,15 +46,15 @@ const FISH = Object.entries({
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
 interface Forest { moon: Piece; far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; animals: Piece[]; birds: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
 
-/** a row of pieces about `every` units apart, none repeated until all have been used */
-function row(names: string[], width: number, every: number, y: number, low: number, high: number): Piece[] {
+/** a row of pieces about `every` units apart, none repeated until all have been used, each at its own size */
+function row(names: string[], width: number, every: number, y: number, scale = 1): Piece[] {
   const n = Math.max(2, Math.round(width / every));
   const order = shuffled(names);
   return Array.from({ length: n }, (_, i) => ({
     name: order[i % order.length],
     x: (i + 0.5 + (Math.random() - 0.5) * 0.5) / n,
     y: y + Math.random() * 4,
-    h: low + Math.random() * (high - low),
+    h: heightOf(order[i % order.length]) * scale * (0.94 + Math.random() * 0.12),
     flip: Math.random() < 0.5,
   }));
 }
@@ -70,44 +72,44 @@ function deal(deck: string, names: string[], n: number): string[] {
 
 function gather(width: number): Piece[] {
   const names = deal("animals", ANIMALS, Math.max(3, Math.round(width / 130)));
-  return row(names, width, width / names.length, 247, 56, 64).map(p => {
-    if (p.name === BUTTERFLY) return { ...p, y: 150, h: 40 };
-    return /^(dragons|birds)/.test(p.name) ? { ...p, h: 84 } : p;
-  });
+  return row(names, width, width / names.length, 239).map(p => p.name === BUTTERFLY ? { ...p, y: 150 } : p);
 }
 
 function plant(width: number): Forest {
   const trees = shuffled(TREES);
   const perches = width < 480 ? 1 : 2;
   const birds = deal("birds", BIRDS, perches);
-  const near = row(trees.slice(0, 5), width, 135, 230, 160, 190);
+  // no tree stands tall enough to hide the moon
+  const underMoon = (p: Piece) => Math.abs(p.x - MOON_X) * width < 85 ? { ...p, h: Math.min(p.h, 138) } : p;
+  const near = row(trees.slice(0, 5), width, 135, 230).map(underMoon);
   const swimmers = shuffled(FISH).slice(0, width < 480 ? 3 : 5);
   return {
     moon: { name: shuffled(MOONS)[0], x: MOON_X, y: 86, h: 70, flip: false },
-    far: row(trees.slice(5), width, 70, 214, 110, 140),
+    far: row(trees.slice(5), width, 70, 214, 0.72).map(underMoon),
     near,
     floor: [
-      ...row(BUSHES, width, 85, 234, 44, 58),
-      ...row(PLANTS, width, 48, 241, 46, 74),
-      ...row(GRASS, width, 52, 247, 22, 34),
+      ...row(BUSHES, width, 62, 234),
+      ...row(FLOWERS, width, 30, 241),
+      ...row(GRASS, width, 44, 247),
+      ...row(MUSHROOMS, width, 80, 238),
     ],
     front: [
       { name: LOGS[Math.floor(Math.random() * LOGS.length)], x: 0.2 + Math.random() * 0.6, y: 258, h: 34, flip: Math.random() < 0.5 },
-      ...row(GRASS, width, 260, HEIGHT + 6, 26, 36),
+      ...row(GRASS, width, 260, HEIGHT + 6, 1.4),
     ],
     animals: gather(width),
     // perched up in a couple of the nearer trees
     birds: shuffled(near).slice(0, perches).map((tree, i) => ({
-      name: birds[i], x: tree.x, y: tree.y - tree.h * 0.52, h: 34, flip: Math.random() < 0.5,
+      name: birds[i], x: tree.x, y: tree.y - tree.h * 0.52, h: heightOf(birds[i]), flip: Math.random() < 0.5,
     })),
     // hung from just above the top edge, clear of the moon
-    vines: row(VINES, width, 150, 0, 70, 112).filter(p => Math.abs(p.x - MOON_X) * width > 75).map(p => ({ ...p, y: p.h - 6 })),
+    vines: row(VINES, width, 150, 0).filter(p => Math.abs(p.x - MOON_X) * width > 75).map(p => ({ ...p, y: p.h - 6 })),
     fish: swimmers.map((fish, i) => {
       const seconds = 22 + Math.random() * 16;
       return {
         ...fish,
-        top: 3 + (i % 3) * 5 + Math.random() * 3,
-        size: 42 + Math.random() * 10,
+        top: 4 + (i % 3) * 8 + Math.random() * 4,
+        size: 30 + Math.random() * 9,
         going: Math.random() < 0.5 ? 1 : -1,
         seconds,
         // spread along the stream from the first moment
