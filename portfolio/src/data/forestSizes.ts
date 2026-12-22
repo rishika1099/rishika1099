@@ -23,7 +23,6 @@ const SIZES: Record<string, number | number[]> = {
   // 4 is a fennec, 10 has nine tails
   foxes: [42, 38, 42, 28, 42, 42, 42, 42, 42, 54],
   rabbits: [30, 28, 26, 28, 30, 28, 28, 28, 28, 30],
-  slimes: [30, 30, 30, 30, 32, 30, 30, 32, 32, 38],
   dragons: 92,
   // unicorn, fairy deer, moon owl, crystal butterfly, phoenix, star cat, cloud lamb, pegasus, spirit fox, griffin
   pets: [80, 62, 38, 26, 54, 40, 42, 90, 46, 82],

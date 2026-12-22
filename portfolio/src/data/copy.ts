@@ -772,12 +772,12 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "contact.garden.introWhimsy": {
     "page": "contact",
     "label": "guest garden intro, whimsy mode",
-    "text": "A little forest of hellos. Tap an animal holding an envelope to read its note."
+    "text": "A little forest of hellos. Tap an animal to read a note."
   },
   "contact.garden.emptyWhimsy": {
     "page": "contact",
     "label": "guest garden empty, whimsy mode",
-    "text": "The first animal is waiting to hold your hello. Leave a note above."
+    "text": "The first animal could carry your hello. Leave a note above."
   },
   "contact.garden.count": {
     "page": "contact",

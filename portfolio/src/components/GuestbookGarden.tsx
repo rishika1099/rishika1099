@@ -19,7 +19,8 @@ export interface GuestEntry {
 }
 
 const BED_SIZE = 8;
-const NARROW_BED_SIZE = 4; // in the forest on a phone, where eight animals would not fit
+const FOREST_BED_SIZE = 7; // one animal of each kind
+const NARROW_FOREST_BED_SIZE = 4; // as many as fit on a phone
 
 interface Perch { left: number; top: number; tilt: number; flip: boolean; delay: number }
 
@@ -67,7 +68,7 @@ export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<{ id: string; animal?: string } | null>(null);
   const [narrow, setNarrow] = useState(false);
-  const bedSize = whimsy && narrow ? NARROW_BED_SIZE : BED_SIZE;
+  const bedSize = !whimsy ? BED_SIZE : narrow ? NARROW_FOREST_BED_SIZE : FOREST_BED_SIZE;
   const pages = Math.max(1, Math.ceil(entries.length / bedSize));
   const current = Math.min(page, pages - 1);
   const visible = entries.slice(current * bedSize, (current + 1) * bedSize);

@@ -7,7 +7,7 @@ import { Sticker, type Piece } from "./Sticker";
 import styles from "./ForestScene.module.css";
 
 // The guestbook garden in whimsy mode: a forest at dusk with a stream running
-// along the front, leaves coming down, fish going by and animals about, who hold the notes.
+// along the front, leaves coming down, fish going by, and an animal for every note.
 // Built from her pixel forest, fish and pet packs (public/forest), and new on every visit.
 
 const MOON_X = 0.84; // a share of the width, matched by the glow in .forest
@@ -27,9 +27,8 @@ const LOGS = kind("roots", 1, 15);
 const LEAVES = kind("leaves");
 const MOONS = kind("moon", 1, 2); // a crescent and a full one, from her weather pack
 
-// All 80 animals, ten of each kind
-const ANIMALS = ["birds", "cats", "dogs", "foxes", "rabbits", "slimes", "dragons", "pets"];
-const FLAMINGO = "birds-6"; // too leggy to perch
+// All 70 animals, ten of each kind
+const ANIMALS = ["birds", "cats", "dogs", "foxes", "rabbits", "dragons", "pets"];
 const BUTTERFLY = "pets-4"; // the only one in the air
 
 // All 100 fish, 20 to a set. They are drawn facing different ways (1 is right),
@@ -43,7 +42,7 @@ const FISH = Object.entries({
 }).flatMap(([set, faces]) => Array.from({ length: 20 }, (_, i) => ({ name: `fish-${set}-${i + 1}`, faces: faces(i + 1) })));
 
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
-interface Forest { moon: Piece; far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; birds: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
+interface Forest { moon: Piece; far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
 
 /** a row of pieces about `every` units apart, none repeated until all have been used, each at its own size */
 function row(names: string[], width: number, every: number, y: number, scale = 1): Piece[] {
@@ -69,22 +68,24 @@ function deal(deck: string, names: string[], n: number): string[] {
   return dealt;
 }
 
-/** The animals on the ground, each of a different kind. The first `notes` of them hold a note. */
+/** an animal for each note, every one of a different kind, dotted along the ground */
 function gather(width: number, notes: number): Piece[] {
-  const kinds = deal("kinds", ANIMALS, Math.min(ANIMALS.length, Math.max(3, notes, Math.round(width / 130))));
-  const names = kinds.map(name => deal(name, kind(name, 1, 10), 1)[0]);
-  return shuffled(row(names, width, width / names.length, 239)).map((p, i) => ({
-    ...p,
-    x: Math.min(0.94, Math.max(0.06, p.x)),
-    y: p.name === BUTTERFLY ? 150 : p.y,
-    h: i < notes ? Math.max(34, p.h) : p.h, // a canary is too small to hold an envelope
-  }));
+  const spots = Math.max(notes, Math.round(width / 130));
+  const order = shuffled(Array.from({ length: spots }, (_, i) => i));
+  return deal("kinds", ANIMALS, notes).map((animal, i) => {
+    const [name] = deal(animal, kind(animal, 1, 10), 1);
+    return {
+      name,
+      x: Math.min(0.94, Math.max(0.06, (order[i] + 0.5 + (Math.random() - 0.5) * 0.5) / spots)),
+      y: name === BUTTERFLY ? 150 : 239 + Math.random() * 4,
+      h: Math.max(28, heightOf(name)), // a canary at its true size would be missed
+      flip: Math.random() < 0.5,
+    };
+  });
 }
 
 function plant(width: number): Forest {
   const trees = shuffled(TREES);
-  const perches = width < 480 ? 1 : 2;
-  const birds = shuffled(kind("birds", 1, 10).filter(name => name !== FLAMINGO));
   // no tree stands tall enough to hide the moon
   const underMoon = (p: Piece) => Math.abs(p.x - MOON_X) * width < 85 ? { ...p, h: Math.min(p.h, 138) } : p;
   const near = row(trees.slice(0, 5), width, 135, 230).map(underMoon);
@@ -103,10 +104,6 @@ function plant(width: number): Forest {
       { name: LOGS[Math.floor(Math.random() * LOGS.length)], x: 0.2 + Math.random() * 0.6, y: 258, h: 34, flip: Math.random() < 0.5 },
       ...row(GRASS, width, 260, HEIGHT + 6, 1.4),
     ],
-    // perched up in a couple of the nearer trees
-    birds: shuffled(near).slice(0, perches).map((tree, i) => ({
-      name: birds[i], x: tree.x, y: tree.y - tree.h * 0.52, h: heightOf(birds[i]), flip: Math.random() < 0.5,
-    })),
     // hung from just above the top edge, clear of the moon
     vines: row(VINES, width, 150, 0).filter(p => Math.abs(p.x - MOON_X) * width > 75).map(p => ({ ...p, y: p.h - 6 })),
     fish: swimmers.map((fish, i) => {
@@ -132,16 +129,6 @@ const src = (name: string) => `/forest/${name}.webp`;
 
 function Pieces({ list, width }: { list: Piece[]; width: number }) {
   return list.map((p, i) => <Sticker key={i} p={p} width={width} href={src(p.name)} />);
-}
-
-/** a little pixel envelope, sealed with a heart */
-function Envelope() {
-  return <svg className={styles.envelope} viewBox="0 0 15 11" shapeRendering="crispEdges" aria-hidden="true">
-    <path fill="#5a3a4e" d="M1 0h13v1h1v9h-1v1H1v-1H0V1h1z" />
-    <path fill="#fff6e6" d="M1 1h13v9H1z" />
-    <path fill="#e3c3a8" d="M1 1h1v1h1v1h1v1h1v1h1v1h3V5h1V4h1V3h1V2h1V1h1v1h-1v1h-1v1h-1v1h-1v1H9v1H6V6H5V5H4V4H3V3H2V2H1z" />
-    <path fill="#e2476f" d="M5 4h2v1h1V4h2v2H9v1H8v1H7V7H6V6H5z" />
-  </svg>;
 }
 
 interface Props { notes: { id: string; label: string; name: string }[]; label: string; onOpen: (id: string, animal: string) => void }
@@ -187,9 +174,7 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
         <rect width={width} height={HEIGHT} fill="url(#forestHaze)" />
         <rect y={GROUND} width={width} height={BANK - GROUND + 4} fill="url(#forestGround)" />
         <Pieces list={forest.near} width={width} />
-        <Pieces list={forest.birds} width={width} />
         <Pieces list={forest.floor} width={width} />
-        {crowd.slice(notes.length).map((p, i) => <g key={p.name} className={styles.animal} style={{ animationDelay: `${-i * 1.3}s` }}><Pieces list={[p]} width={width} /></g>)}
         <Pieces list={forest.vines} width={width} />
         {forest.fireflies.map((f, i) => <circle key={i} className={styles.firefly} cx={f.x * width} cy={f.y} r={1.8} style={{ animationDelay: `${f.delay}s` }} />)}
       </svg>
@@ -224,7 +209,6 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
           <span className={styles.holding} style={{ animationDelay: `${-i * 1.1}s` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={src(animal.name)} alt="" loading="lazy" style={{ height: animal.h, transform: animal.flip ? "scaleX(-1)" : undefined }} />
-            <Envelope />
           </span>
         </button>
       </li>;
