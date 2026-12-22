@@ -47,8 +47,9 @@ export async function getReadme(repoUrl: string): Promise<string> {
   }
 }
 
-// Room for all but the two longest of her readmes, and about 12,000 tokens.
-const WHOLE = 48_000;
+// Room for every one of her readmes (the longest is 66,000), and a stop for one
+// that turns out to be a book.
+const WHOLE = 72_000;
 
 /**
  * All of a readme, for answering a question about that one project. Diagrams,

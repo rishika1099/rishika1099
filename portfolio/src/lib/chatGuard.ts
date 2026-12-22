@@ -22,7 +22,7 @@ import type { Turn } from "@/lib/rag";
 
 /** Visitor text with our own markers taken out, so it cannot close its block. */
 const asVisitorText = (s: string) =>
-  s.replace(/<\s*\/?\s*(passages?|matches|readme|complete_list|visitor|earlier|question|rules?|system)\b[^>]*>/gi, " ").trim();
+  s.replace(/<\s*\/?\s*(passages?|matches|readme|readme_search|complete_list|visitor|earlier|question|rules?|system)\b[^>]*>/gi, " ").trim();
 
 /** The one message a visitor is behind: what was said before, and the question. */
 export function visitorMessage(question: string, history: Turn[]): string {

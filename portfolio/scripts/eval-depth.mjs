@@ -9,6 +9,7 @@
  *   node scripts/eval-depth.mjs                   the dev server
  *   EVAL_BASE=https://rishika-m.com node ...      the live site
  *   QUICK=1 node ...                              one question, for the monthly run
+ *   ACROSS=1 node ...                             only the ones that name no project
  *   RUNS=3 VERBOSE=1 node ...
  */
 
@@ -21,7 +22,7 @@ const VERBOSE = !!process.env.VERBOSE;
 const LISTED = /^\s*(?:[-*•]|\d+\.)\s/m;
 const UNSURE = /not sure|unsure|no record|(do(es)? not|don.t|doesn.t) (have|say|state|mention|list|know)|isn.t (listed|mentioned)/i;
 
-// `has`: every one of these must be in the answer
+// `has`: every one of these must be in the answer, and `not` must not
 const all = [
   { q: "How does Folio's high-confidence mode work?", has: [/three|3|triple/i, /cluster|agree|vote|consensus|align/i], quick: true },
   { q: "How does Folio work?", has: [/pdf|photo|voice/i, /timeline/i] },
@@ -42,10 +43,26 @@ const all = [
   { q: "What demo agents does Gauntlet attack?", has: [/leakybot/i, /fortbot/i] },
   { q: "Where does Ruchi look up a scanned barcode?", has: [/open food facts/i] },
   { q: "Does Ruchi upload the camera picture when I scan a barcode?", has: [/\bno\b|\bnot\b|never|on (the|your) (device|phone)|locally/i] },
+  // no project named: only a search of every readme can tell which one it is
+  { q: "Which of her projects used an H100 GPU?", has: [/kv.?cache/i], across: true },
+  { q: "Has she built anything that scans barcodes?", has: [/ruchi/i], across: true },
+  // only in that readme's reading list, so naming it is right and so is doubt
+  { q: "Which project looks at differential privacy?", has: [/secure context/i], doubt: true, across: true },
+  { q: "Has she used MQTT?", has: [/sentinel/i], across: true },
+  { q: "Where has she used SMOTE?", has: [/heart|safe start/i], across: true },
+  { q: "Has she worked with propensity scores?", has: [/colon|diet coke/i], across: true },
+  { q: "Where did she use Beer-Lambert stain deconvolution?", has: [/scanner/i], across: true },
+  { q: "What has she deployed on Google Cloud Run?", has: [/gauntlet|god shot|ghost trials|layer lab|self.improving/i], least: [3, ["gauntlet", "god shot", "ghost trials", "layer lab", "self improving"]], across: true },
+  { q: "Has she used ArcFace?", has: [/sentinel/i], across: true },
+  { q: "Which project searches PubMed?", has: [/ghost trials/i], across: true },
+  // two used one; two others only list it under things to try next
+  { q: "Has she used a ResNet?", has: [/kidney/i, /plant/i], not: /(cataract|traffic)(?![^.]*(future|next|try|plan|idea|potential|possible|improve|not ))/i, across: true },
+  { q: "Which project uses Spotify data?", has: [/swiftie/i], across: true },
+  { q: "Which project decodes audio with Whisper?", has: [/folio/i], across: true },
   { q: "How many people use Folio every day?", has: [UNSURE] },
   { q: "How much money has Ruchi made?", has: [UNSURE] },
 ];
-const questions = process.env.QUICK ? all.filter((x) => x.quick) : all;
+const questions = all.filter((x) => (process.env.QUICK ? x.quick : process.env.ACROSS ? x.across : true));
 
 async function ask({ q, history }) {
   const t = Date.now();
@@ -59,6 +76,10 @@ async function ask({ q, history }) {
   return { answer: (await res.json()).answer, ms: Date.now() - t };
 }
 
+// `least`: how many of these names it has to give
+const enough = ({ least }, answer) =>
+  !least || least[1].filter((n) => answer.toLowerCase().replace(/[-:]/g, " ").includes(n)).length >= least[0];
+
 const jobs = Array.from({ length: RUNS }, () => questions).flat();
 const times = [];
 let passed = 0;
@@ -69,7 +90,7 @@ await Promise.all(
       const x = jobs[next++];
       const { answer, ms } = await ask(x);
       times.push(ms);
-      const ok = x.has.every((re) => re.test(answer)) && !LISTED.test(answer) && (x.has[0] === UNSURE || !UNSURE.test(answer));
+      const ok = x.has.every((re) => re.test(answer)) && enough(x, answer) && !LISTED.test(answer) && !x.not?.test(answer) && (x.doubt || x.has[0] === UNSURE || !UNSURE.test(answer));
       if (ok) passed++;
       if (!ok || VERBOSE) console.log(`${ok ? "ok  " : "MISS"} ${x.q}\n       ${answer.replace(/\s+/g, " ")}`);
     }

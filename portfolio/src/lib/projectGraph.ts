@@ -124,8 +124,8 @@ export function buildGraph(chunks: Chunk[], complete: boolean): ProjectGraph {
   return { labels, size: projects.length, complete };
 }
 
-/** The labels a question names, longest first, so "deep learning" is not also "learning". */
-function labelsIn(question: string, graph: ProjectGraph): Label[] {
+/** The labels a question names, longest first, so "deep learning" is not also "learning", and what is left of it without them. */
+function labelsIn(question: string, graph: ProjectGraph): { labels: Label[]; left: string } {
   const names: [string, string][] = [];
   for (const [key] of graph.labels) if (key.length > 1) names.push([key, key]);
   for (const [label, others] of Object.entries(ALSO)) {
@@ -143,7 +143,7 @@ function labelsIn(question: string, graph: ProjectGraph): Label[] {
   if (/\bR\b/.test(question) && graph.labels.has("r")) found.add("r");
   if (/\bdemos?\b|\bdeployed\b|\btry (one|them|any)\b/i.test(question)) found.add(keyOf(DEMO));
   if (/\b(articles?|write-?ups?|blog(ged| posts?)?|substack|written about)\b/i.test(question)) found.add(keyOf(ARTICLE));
-  return [...found].flatMap((k) => graph.labels.get(k) ?? []).slice(0, 3);
+  return { labels: [...found].flatMap((k) => graph.labels.get(k) ?? []).slice(0, 3), left };
 }
 
 // Asking for several, or for how many. "Tell me about the KV-Cache project" and
@@ -171,6 +171,8 @@ export interface Lookup {
   text: string;
   /** what was found, best first, for the source chips */
   chunks: Chunk[];
+  /** the question without what was looked up, which needs no other answer */
+  left: string;
 }
 
 /**
@@ -179,9 +181,9 @@ export interface Lookup {
  * demo?").
  */
 export function lookUp(graph: ProjectGraph, question: string, before = ""): Lookup {
-  const nothing: Lookup = { text: "", chunks: [] };
+  const nothing: Lookup = { text: "", chunks: [], left: question };
   if (!WANTS_SEVERAL.test(question)) return nothing;
-  const labels = labelsIn(POINTS_BACK.test(question) ? `${before}\n${question}` : question, graph);
+  const { labels, left } = labelsIn(POINTS_BACK.test(question) ? `${before}\n${question}` : question, graph);
   if (!labels.length) return nothing;
 
   const say = (says: string[], tool: boolean, found: Chunk[]) => {
@@ -212,5 +214,6 @@ export function lookUp(graph: ProjectGraph, question: string, before = ""): Look
   return {
     text: parts.map((p) => say(p.says, p.tool, p.found)).join("\n"),
     chunks: every.length ? every : each.flatMap((p) => p.found),
+    left,
   };
 }
