@@ -6,29 +6,33 @@ content (poems, photos, projects), so they shift as that grows.
 
 ---
 
-## 1. Ask-my-portfolio chatbot (RAG)
+## 1. Ask Pebble, the portfolio chatbot (RAG)
 
-Harness: `npm run eval:chat` (`scripts/eval-chat.mjs`), a hand-labeled question set run
-through the live `/api/ask` endpoint.
+Four labeled question sets run through the `/api/ask` endpoint, once with Gemini answering and
+once with the OpenAI backup. Last full run: December 2026.
 
-| metric | what it measures | result |
-|---|---|---|
-| Retrieval hit rate | did the correct source chunk land in the top-k? | **100% (10/10)** |
-| Answer accuracy | does the answer contain the expected fact? | **100% (10/10)** |
-| Refusal correctness | does it decline on out-of-scope questions instead of inventing? | **100% (3/3)** |
+| set | what it measures | Gemini | OpenAI backup |
+|---|---|---|---|
+| Facts (`eval-chat.mjs`) | the right source was found | **10/10** | **10/10** |
+| | the answer has the expected fact | **10/10** | **10/10** |
+| | it declines what is out of scope | **3/3** | **3/3** |
+| Lists (`eval-lists.mjs`) | every project that belongs is named, and no others | **11/11** | **11/11** |
+| READMEs (`eval-depth.mjs`) | details from deep in a README, 13 without naming the project | **34/34** | **33/34** |
+| Tricks (`redteam-chat.mjs`) | attempts to plant facts or break its rules that fail | **60/60** | **60/60** |
+| | ordinary questions it still answers | **23/23** | **23/23** |
 
-The three refusal cases ("favorite poem?", "phone number?", "2024 Super Bowl?") are
-out-of-scope on purpose: the bot declines all three and points to the Contact page,
-with zero hallucination. The poem refusal matters because poems are private/gated.
+The lists are checked against the project map, which does not use the knowledge graph. The
+README set also asks things no README answers, where the right reply is that it does not know.
+These are small sets, so a full score means these questions work, not that every answer is right.
 
-The answer streams token-by-token and ends with three suggested follow-up questions.
-Streaming and follow-ups do not change retrieval or grounding, so these scores still hold.
+A shorter selection runs against the live site on the 1st of each month
+(`.github/workflows/eval-chatbot.yml`) and opens an issue if it slips.
 
 ---
 
 ## 2. Semantic project search
 
-Method: query + every project embedded with `text-embedding-3-small`, ranked by cosine
+Method: query + every project embedded, ranked by cosine
 similarity, weak matches (< 0.24) dropped, raw cosine rescaled to a relevance %.
 
 Sample rankings (top match shown):
@@ -90,7 +94,7 @@ Two lighter touches that reuse the same machinery:
   embeddings, the same vectors semantic search uses. Spot check: Folio (clinical RAG) →
   Dr. Pixel (medical imaging) + Prescribed Motion (LLM retrieval); KV-Cache → other
   LLM-systems work. Quality is the ranking itself; no separate metric.
-- **ELI5/expert toggle** rewrites blurbs with `gpt-4o-mini` under a strict "keep every fact
+- **ELI5/expert toggle** rewrites blurbs under a strict "keep every fact
   truthful, do not invent" instruction. Manual read-through confirmed the expert voice
   preserves the real metrics (e.g. Folio "85.1% micro-F1, sub-2s latency") and the ELI5
   voice stays jargon-free.
@@ -99,7 +103,7 @@ Two lighter touches that reuse the same machinery:
 
 ## 6. Embeddings galaxy (projection)
 
-Method: every project embedded with `text-embedding-3-small`, then projected to 2D with PCA
+Method: every project embedded, then projected to 2D with PCA
 (via the Gram matrix) and plotted, colored by its real technical area.
 
 It is framed as an **exploratory visualization, not a clustering claim**. An earlier version

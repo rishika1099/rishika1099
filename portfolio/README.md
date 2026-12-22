@@ -40,7 +40,7 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   repository an event, which needs only the right to commit files. (`scripts/cluster-photos.mjs`, `scripts/regroup-live.mjs`,
   `src/lib/photos.ts`, `photoGroups.ts`, `.github/workflows/regroup-photos.yml`)
 - **Semantic "search my projects".** A search box on the Work tab embeds your phrase and
-  every project with OpenAI embeddings and ranks by **cosine similarity**, so search works
+  every project and ranks by **cosine similarity**, so search works
   by meaning, not keywords. Weak matches are thresholded out, and the raw cosine is rescaled
   into an intuitive relevance %. *Eval:* each result shows its relevance score.
   (`src/lib/search.ts`, `src/app/api/search-projects/route.ts`)
@@ -57,8 +57,7 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   (`src/lib/search.ts` `projectMap`, `src/app/api/project-map/route.ts`,
   `src/components/ProjectGalaxy.tsx`)
 - **ELI5 / expert toggle.** A toggle on the Work tab rewrites every project blurb for the
-  chosen audience (a curious 10-year-old, or a senior ML engineer) in one batched, cached
-  `gpt-4o-mini` call. (`src/lib/explain.ts`, `src/app/api/explain/route.ts`)
+  chosen audience (a curious 10-year-old, or a senior ML engineer) and saves the result. (`src/lib/explain.ts`, `src/app/api/explain/route.ts`)
 - **Descriptions written to fit the card.** Cards in a row are all as tall as the wordiest
   one, so a short blurb leaves a visible hole. Every description is rewritten to a shared
   shape (two sentences, 16 to 20 words each) grounded in the project's own README, or, for
@@ -112,16 +111,35 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   identical, and one new repo rebuilds exactly one entry. Netlify Blobs in production, a
   gitignored file in dev, where without it every restart re-paid for the lot.
   (`src/lib/genCache.ts`)
-- **Ask Pebble (RAG).** The otter chatbot answers questions
-  grounded in a knowledge base built from the bio, education, experience, research,
-  **every project's GitHub README** (fetched and cleaned), and her **Substack posts** (pulled
-  from the RSS feed). It retrieves the top chunks by embedding similarity, then **streams**
-  the answer token-by-token from `gpt-4o-mini`, cites its sources, suggests follow-up
-  questions, and refuses to invent facts (poems and photos are deliberately excluded).
-  *Eval:* `npm run eval:chat` reports retrieval hit rate, answer accuracy, and refusal
-  correctness on a labeled question set (currently 100% on all three).
-  (`src/lib/rag.ts`, `src/lib/knowledge.ts`, `src/lib/github-readme.ts`,
-  `src/lib/substack.ts`, `src/app/api/ask/route.ts`, `src/components/AskMe.tsx`)
+- **Ask Pebble (RAG).** The otter chatbot answers questions about Rishika from the bio,
+  education, experience, research, projects and **Substack posts**, streams the answer, links
+  its sources and suggests follow-up questions. What it reads depends on the question:
+  - **Passages** for general questions. Each covers one project, job, degree or post. They are
+    ranked by meaning and by shared words, the two rankings are merged with **reciprocal rank
+    fusion**, and the best five are used. (`src/lib/rag.ts`, `ragRank.ts`, `knowledge.ts`)
+  - **A knowledge graph** for lists and counts, such as "which healthcare projects have a
+    demo?". Projects are connected to their areas, domains, tools, demos and articles, and code
+    follows the connections, so the list is complete. It is rebuilt from the live tags and
+    READMEs, so it stays current without a separate step. (`src/lib/projectGraph.ts`)
+  - **The whole README** when a question is about one project, or both when it compares two.
+    (`src/lib/github-readme.ts`)
+  - **A search of every README** when a question names no project, such as "has she built
+    anything that scans barcodes?". It is plain word matching over the original text, with no
+    model call and no summaries in between. (`src/lib/readmeSearch.ts`)
+- **Chatbot guardrails.** Poems and photos are never in its material. Whatever a visitor sends,
+  the earlier conversation included, is kept apart from the site's own text and never treated
+  as a source of facts. Each sentence is checked in code before it is shown, and one that
+  repeats a visitor's made-up name, number or link is stopped. It always holds a short list of
+  every job, degree and project, so it can tell "never happened" from "not in front of me".
+  Questions are capped at 500 characters, with daily limits. (`src/lib/chatGuard.ts`)
+- **Chatbot evaluations.** Four sets run against Gemini and the OpenAI backup, and a shorter
+  selection runs against the live site every month. Latest results are in
+  [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md). (`scripts/eval-chat.mjs`, `eval-lists.mjs`,
+  `eval-depth.mjs`, `redteam-chat.mjs`, `.github/workflows/eval-chatbot.yml`)
+- **Two providers.** Text features and embeddings run on **Gemini through Vertex AI**, and a
+  failed call goes to OpenAI. Vectors from the two are never mixed, and Google's similarity
+  scores are mapped onto OpenAI's scale, so one set of cutoffs works for both. Poem art always
+  uses OpenAI's image model. (`src/lib/ai.ts`, `src/lib/aiRoutes.ts`)
 - **GitHub project discovery.** The Work page checks public repositories hourly.
   To surface team projects, it includes forks with a description and a push more
   than a day after the fork was created. This timing rule is a heuristic.
@@ -220,7 +238,7 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   similarity and offers captions.
 - **Quick jump (⌘K):** a command palette to fuzzy-jump to any page or project.
 - **Ask Pebble.** Ask the floating otter about Rishika or start a conversation
-  from a specific project card. Answers include links to supporting sources.
+  from a specific project card. On a computer the chat window takes up just over half the page. Answers include links to supporting sources.
 - **Editable in place:** nearly everything on the site is edited from the site itself, not in
   code. A key-gated **atelier** (plus little `/edit` rooms on each page) covers page copy,
   project names/blurbs/tags/links, About and Education entries, photos and their captions,
@@ -276,7 +294,7 @@ A few of the projects showcased on the Work tab:
   analysis: semantic USC retrieval, precedent search, elements analysis, draft generation.
   ([code](https://github.com/rishika1099/Federal-Eagle-AI-Legal-Assistant) ·
   [demo](https://federal-eagle.streamlit.app/))
-- **This portfolio**. The site itself: RAG chatbot, semantic search, embeddings galaxy,
+- **This portfolio**. The site itself: RAG chatbot with a knowledge graph, semantic search, embeddings galaxy,
   CLIP photo clustering, and an LLM poem-mood classifier.
   ([code](https://github.com/rishika1099/rishika1099) ·
   [live](https://rishika-m.com))
@@ -289,8 +307,21 @@ curated entries and projects discovered through GitHub.
 ## 🛠️ Tech stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer Motion ·
-OpenAI API (text, image, vision, embeddings, `gpt-4o-mini`) · CLIP image embeddings
+Gemini on Vertex AI (text, vision, embeddings) · OpenAI API (images, and the backup for text) · CLIP image embeddings
 (`@huggingface/transformers`) · Netlify Blobs · deployed on Netlify.
+
+---
+
+## ⏱️ What runs on its own
+
+GitHub Actions, in [`.github/workflows`](../.github/workflows):
+
+| When | Job |
+|---|---|
+| Hourly | Regroup the photo gallery, only if the photos changed |
+| Daily | Update the profile README's projects, copy live edits into the repo, draw the contribution snake |
+| Weekly | Save an encrypted backup of the site's content; open an issue for projects the site cannot tag |
+| Monthly | Click through the public pages in a real browser; test the chatbot and open an issue if it slips |
 
 ---
 
@@ -304,6 +335,11 @@ npm run sync       # mirror the local poems/photos/art folders into Netlify Blob
 npm run publish    # media + sync in one go (same warning)
 npm run eval:chat  # evaluate the chatbot against a labeled question set (dev server running)
 npm run build      # production build
+
+# more chatbot tests, against a running server (EVAL_BASE, default localhost:3000)
+node scripts/eval-lists.mjs     # complete lists, from the knowledge graph
+node scripts/eval-depth.mjs     # answers found deep in the READMEs
+node scripts/redteam-chat.mjs   # attempts to talk it out of its rules
 ```
 
 **Careful with `sync` and `publish`.** They make the live site match the local folders, and
@@ -313,7 +349,11 @@ source of truth for photos, captions and groups; add photos from the atelier.
 
 Environment variables live in `.env.local` (never committed). See `.env.example`.
 
-- `OPENAI_API_KEY` is required for search, the chatbot, and media generation.
+- `OPENAI_API_KEY` is required for media generation, and is the backup for search, the
+  chatbot and the other text features.
+- `VERTEX_PROJECT` and `GOOGLE_VERTEX_CREDENTIALS`: the Google Cloud project and
+  service-account key for Gemini. On your own machine a `gcloud auth application-default
+  login` replaces the key. Without them, everything uses OpenAI.
 - `GITHUB_TOKEN` is optional. It raises the rate limit when the chatbot
   fetches project READMEs. A scopeless classic token is enough.
 - `RESEND_API_KEY`: sends the résumé from the recruiter page. A sending-only key for
