@@ -22,8 +22,7 @@
 .notes li:hover,.notes li:focus-within{z-index:1;}
 .holder{position:relative;display:grid;place-items:end center;min-width:44px;min-height:44px;background:none;cursor:pointer;pointer-events:auto;}
 .holding{position:relative;display:block;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite;}
-.holding img{display:block;width:auto;max-width:none;filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 6px #fff3c4);}
-.holder:hover .holding img,.holder:focus-visible .holding img{filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 12px #fff3c4) brightness(1.08);}
+.holding img{display:block;width:auto;max-width:none;}
 .name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:3px 7px;border-radius:8px;background:#fff8ed;color:#514d64;opacity:0;pointer-events:none;}
 .holder:hover .name,.holder:focus-visible .name{opacity:1;}
 .firefly{fill:#fff3a6;filter:drop-shadow(0 0 3px #ffe66b);animation:glow 5s ease-in-out infinite;}
