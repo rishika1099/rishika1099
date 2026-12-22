@@ -74,6 +74,10 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders },
       { source: "/photos/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       ...PUBLIC_PAGES.map((source) => ({ source, headers: pageCache })),
+      // Netlify leaves the query out of its cache key unless told, so every role
+      // link got whichever role was saved first. The one page the server renders
+      // differently by query; the others read theirs in the browser.
+      { source: "/recruiter", headers: [{ key: "Netlify-Vary", value: "query=role" }] },
     ];
   },
 };
