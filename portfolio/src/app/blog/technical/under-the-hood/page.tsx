@@ -6,7 +6,7 @@ import { copyToHtml } from "@/lib/copyRender";
 export const metadata: Metadata = {
   title: "The Data Science Hiding in My Portfolio",
   description:
-    "A tour of the ML and LLM pipelines behind this site: RAG chatbot, semantic search, the embeddings galaxy, zero-shot blog tagging, CLIP photo clustering, and their evaluations.",
+    "A tour of the ML and LLM pipelines behind this site: RAG chatbot with a knowledge graph, semantic search, the embeddings galaxy, zero-shot blog tagging, CLIP photo clustering, and their evaluations.",
 };
 
 // the article's passages are editable in the atelier, render fresh

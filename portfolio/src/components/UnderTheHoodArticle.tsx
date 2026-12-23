@@ -241,10 +241,10 @@ export default function UnderTheHoodArticle({
           className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
           {[
-            { n: <CountUp to={100} suffix="%" />, l: "chatbot accuracy" },
+            { n: <CountUp to={100} suffix="%" />, l: "chatbot fact check" },
             { n: <CountUp to={12} />, l: "ML/LLM features" },
             { n: <CountUp to={0.894} decimals={2} />, l: "mood confidence" },
-            { n: <CountUp to={0} suffix="" />, l: "hallucinations" },
+            { n: <CountUp to={60} />, l: "chatbot tricks blocked" },
           ].map((s, i) => (
             <div key={i} className="rounded-3xl p-4 text-center soft-card">
               <div className="font-display text-2xl font-bold text-ink sm:text-3xl">{s.n}</div>
@@ -265,11 +265,21 @@ export default function UnderTheHoodArticle({
         <Section id="rag" emoji="💬" title="Ask-my-portfolio chatbot (RAG)">
           <Concept>{slot("tour.rag.concept")}</Concept>
           {slot("tour.rag.grounded")}
+          <ul className="ml-5 list-disc space-y-2">
+            <li>{slot("tour.rag.passages")}</li>
+            <li>{slot("tour.rag.graph")}</li>
+            <li>{slot("tour.rag.readme")}</li>
+            <li>{slot("tour.rag.everyreadme")}</li>
+          </ul>
           {slot("tour.rag.memory")}
+          {slot("tour.rag.guard")}
           <div className="mt-4 rounded-2xl bg-[var(--paint-field,rgba(255,255,255,0.5))] p-5">
             <MetricBar label="Retrieval hit rate (right chunk in top-k)" value={1} display="100%" />
             <MetricBar label="Answer accuracy (contains the fact)" value={1} display="100%" />
             <MetricBar label="Refusal correctness (declines out-of-scope)" value={1} display="100%" />
+            <MetricBar label="Complete lists, from the knowledge graph" value={1} display="11 of 11" />
+            <MetricBar label="Details from deep in a README" value={33 / 34} display="33 of 34" />
+            <MetricBar label="Attempts to trick it that failed" value={1} display="60 of 60" />
           </div>
           {slot("tour.rag.refusals", "text-sm text-ink-soft")}
         </Section>
