@@ -5,7 +5,7 @@ import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import { PostTags } from "./ProjectChips";
 import { formatDate } from "@/lib/formatDate";
-import type { Series, SeriesPart } from "@/lib/series";
+import { partLabel, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
 
 const LINK = "font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4";
@@ -23,7 +23,7 @@ function Dot({ part }: { part: SeriesPart }) {
       data-soon={part.href ? undefined : ""}
       aria-hidden
     >
-      {part.number}
+      {partLabel(part)}
     </span>
   );
 }
@@ -36,7 +36,7 @@ function PartLink({ part, className, children }: { part: SeriesPart; className: 
       href={part.href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${part.number}. ${part.post?.title ?? part.name}`}
+      aria-label={`${partLabel(part)}. ${part.post?.title ?? part.name}`}
       className={className}
     >
       {children}
@@ -107,13 +107,16 @@ export default function SeriesShelf({ series }: { series: Series }) {
   const t = useFeatureCopy();
   const [chart, setChart] = useState(false);
   const { name, parts } = series;
+  // the two halves of a split part count as one, like in the list itself
+  const numbers = (of: SeriesPart[]) => new Set(of.map((p) => p.number)).size;
+  const total = numbers(parts);
   return (
     <section aria-label={name}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="font-body text-xl font-bold text-ink">
           {name}{" "}
           <span className="font-body text-sm font-normal text-ink-soft">
-            {t("blog.series.progress", { count: parts.filter((p) => p.href).length, total: parts.length })}
+            {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
           </span>
         </h2>
         <button
@@ -121,7 +124,7 @@ export default function SeriesShelf({ series }: { series: Series }) {
           onClick={() => setChart(!chart)}
           className="rounded-full bg-white/70 px-3.5 py-1 font-body text-sm font-semibold text-ink-soft transition hover:bg-white hover:text-ink"
         >
-          {t(chart ? "blog.series.shelf" : "blog.series.map", { total: parts.length })}
+          {t(chart ? "blog.series.shelf" : "blog.series.map", { total })}
         </button>
       </div>
 
@@ -130,14 +133,14 @@ export default function SeriesShelf({ series }: { series: Series }) {
           <div className="rounded-3xl p-6 soft-card sm:p-7">
             <ol className={styles.path}>
               {parts.map((part) => (
-                <ChartPart key={part.number} part={part} />
+                <ChartPart key={partLabel(part)} part={part} />
               ))}
             </ol>
           </div>
         ) : (
           <Carousel label="part">
             {parts.map((part) => (
-              <ShelfPart key={part.number} part={part} />
+              <ShelfPart key={partLabel(part)} part={part} />
             ))}
           </Carousel>
         )}

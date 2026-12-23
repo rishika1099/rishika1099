@@ -8,7 +8,7 @@ import { categoryStyle, type Category } from "@/data/projects";
 import { useFeatureCopy } from "./FeatureCopy";
 import SeriesShelf from "./SeriesShelf";
 import type { Doc } from "@/lib/content";
-import { groupSeries } from "@/lib/series";
+import { groupSeries, partLabel } from "@/lib/series";
 import { formatDate } from "@/lib/formatDate";
 
 // the tech areas a post is tagged with (domains stay as chips, not filters)
@@ -87,7 +87,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                 </p>
                 {p.series && (
                   <p className="font-body text-sm font-semibold text-ink-soft">
-                    {t("blog.series.part", { series: p.series.name, number: p.series.number })}
+                    {t("blog.series.part", { series: p.series.name, number: partLabel(p.series) })}
                   </p>
                 )}
                 <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
