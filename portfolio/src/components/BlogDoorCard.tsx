@@ -224,11 +224,11 @@ function SkylineScene({ count }: { count: number }) {
   </svg>;
 }
 
-export default function BlogDoorCard({ scene, href, title, blurb, locked, count }: { count?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
+export default function BlogDoorCard({ scene, href, title, blurb, locked, count, marks = count }: { count?: number; /** how many koi, stars or windows to draw, when that isn't one per item */ marks?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
   const t = useFeatureCopy();
   const limit = scene === "technical" ? 24 : scene === "poems" ? 90 : buildings.reduce((sum,b)=>sum+Math.floor((b.h-10)/12)*2,0);
-  const unit = Math.max(1, Math.ceil((count ?? 0) / limit));
-  const markers = count === undefined ? (scene === "technical" ? 6 : 35) : Math.ceil(count / unit);
+  const unit = Math.max(1, Math.ceil((marks ?? 0) / limit));
+  const markers = marks === undefined ? (scene === "technical" ? 6 : 35) : Math.ceil(marks / unit);
   return <Link href={href} className={`${styles.card} ${styles[scene]}`} onPointerMove={event => {
     if (event.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rect = event.currentTarget.getBoundingClientRect();

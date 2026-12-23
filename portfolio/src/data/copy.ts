@@ -164,7 +164,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.series.shelf": { page: "technical", label: "series: back from the flow chart", text: "back to a shelf" },
   "blog.series.soon": { page: "technical", label: "series: part not out yet", text: "coming soon" },
   "blog.series.part": { page: "technical", label: "series label on a single post", text: "{series} · part {number}" },
-  "blog.art.technical.count": {"page": "blog", "label": "technical scene count", "text": "{count} articles · one koi for each"},
+  "blog.art.technical.count": {"page": "blog", "label": "technical scene count", "text": "{count} articles · one koi each, one per series"},
   "blog.art.technical.grouped": {"page": "blog", "label": "technical grouped scene count", "text": "{count} articles · each koi holds up to {unit}"},
   "blog.art.poems.count": {"page": "blog", "label": "poems scene count", "text": "{count} poems · one star for each"},
   "blog.art.poems.grouped": {"page": "blog", "label": "poems grouped scene count", "text": "{count} poems · each star holds up to {unit}"},

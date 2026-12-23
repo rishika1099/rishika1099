@@ -19,11 +19,14 @@ export default function BlogHubClient({
   intro,
   doorBlurbs,
   counts,
+  koi,
 }: {
   title: React.ReactNode;
   intro: React.ReactNode;
   doorBlurbs: Record<string, React.ReactNode>;
   counts?: Record<"technical" | "poems" | "photography", number>;
+  // a series shares one koi, however many parts it has
+  koi?: number;
 }) {
   const t = useFeatureCopy();
   return (
@@ -32,7 +35,7 @@ export default function BlogHubClient({
       <div className="mt-3 max-w-4xl font-body text-lg text-ink-soft">{intro}</div>
 
       <div className="mt-9 grid gap-5 sm:grid-cols-3">
-        {doors.map(door => <BlogDoorCard key={door.key} scene={door.key} count={counts?.[door.key]} href={door.href} title={door.title} blurb={doorBlurbs[door.key]} locked={door.key === "poems"} />)}
+        {doors.map(door => <BlogDoorCard key={door.key} scene={door.key} count={counts?.[door.key]} marks={door.key === "technical" ? koi : undefined} href={door.href} title={door.title} blurb={doorBlurbs[door.key]} locked={door.key === "poems"} />)}
       </div>
 
       {/* featured: the meta post about how this site is built */}
