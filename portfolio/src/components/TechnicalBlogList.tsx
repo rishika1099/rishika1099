@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { DomainChips, TechChips } from "./ProjectChips";
+import { PostTags } from "./ProjectChips";
 import { categoryStyle, type Category } from "@/data/projects";
 import { useFeatureCopy } from "./FeatureCopy";
-import SeriesCard from "./SeriesCard";
+import SeriesShelf from "./SeriesShelf";
 import type { Doc } from "@/lib/content";
 import { groupSeries } from "@/lib/series";
 import { formatDate } from "@/lib/formatDate";
@@ -55,14 +55,14 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
       )}
 
       {active === "All" && series.length > 0 && (
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 space-y-8">
           {series.map((s) => (
-            <SeriesCard key={s.name} series={s} />
+            <SeriesShelf key={s.name} series={s} />
           ))}
         </div>
       )}
 
-      <div className={`${active === "All" && series.length > 0 ? "mt-4" : "mt-8"} space-y-4`}>
+      <div className={`${active === "All" && series.length > 0 ? "mt-10" : "mt-8"} space-y-4`}>
         {posts.length === 0 && (
           <p className="font-hand text-xl text-ink-soft">
             no posts yet, they&apos;re still brewing ☕
@@ -93,8 +93,7 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                 <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
                 <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <DomainChips domains={p.domains} inline />
-                  <TechChips categories={[...new Set(p.tech)].filter(t => !p.domains?.some(d => d === t))} inline />
+                  <PostTags domains={p.domains} tech={p.tech} />
                   <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
                     {p.external ? "read on Substack ↗" : "read on →"}
                   </span>

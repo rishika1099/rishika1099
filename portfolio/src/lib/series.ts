@@ -22,7 +22,7 @@ export interface SeriesPlace {
 
 export interface SeriesPart extends PlannedPart {
   number: number;
-  post?: Pick<Doc, "slug" | "title" | "excerpt">;
+  post?: Pick<Doc, "title" | "excerpt" | "date" | "domains" | "tech">;
 }
 
 export interface Series {
@@ -98,7 +98,7 @@ export function groupSeries(posts: Doc[]): { series: Series[]; rest: Doc[] } {
         ...plan,
         number: i + 1,
         href: post.external,
-        post: { slug: post.slug, title: post.title, excerpt: post.excerpt },
+        post,
       };
     });
     return { name, parts };

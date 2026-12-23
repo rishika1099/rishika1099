@@ -36,3 +36,13 @@ export function TechChips({ categories, inline }: { categories: Category[]; inli
     </div>
   );
 }
+
+/** A post's tags: its domains, then the technical areas that don't repeat one. */
+export function PostTags({ domains, tech }: { domains?: Domain[]; tech?: Category[] }) {
+  return (
+    <>
+      <DomainChips domains={domains} inline />
+      <TechChips categories={[...new Set(tech)].filter((t) => !domains?.some((d) => d === t))} inline />
+    </>
+  );
+}
