@@ -1,38 +1,58 @@
-/* everything is mixed from the text colour, so it follows the card into whimsy mode */
-.pick{display:block;border-radius:1.25rem;padding:.9rem 1.1rem;background:color-mix(in srgb,currentColor 4%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);transition:transform .2s ease,background .2s ease;}
-.pick:hover{transform:translateY(-2px);background:color-mix(in srgb,currentColor 8%,transparent);}
-
-/* the parts, as lily pads joined by a dotted line: down the side on a phone,
-   across the pond on anything wider */
-.path{list-style:none;margin:1.75rem 0 0;padding:0;display:grid;gap:1.1rem;}
-.step{position:relative;}
-.step::before{content:"";position:absolute;left:27px;top:56px;bottom:-1.1rem;border-left:2px dotted color-mix(in srgb,currentColor 35%,transparent);}
-.step:last-child::before{display:none;}
-.stone{position:relative;display:flex;align-items:flex-start;gap:.9rem;border-radius:1rem;}
+/* A flow chart of the parts: numbered circles, each with an arrow to the next.
+   It runs down the side on a phone. On anything wider the rows snake (left to
+   right, then right to left), so the last circle of a row always sits right
+   above the first of the next one and a short arrow down can join them.
+   Lines and empty circles are mixed from the text colour, so they follow the
+   card into whimsy mode. */
+.path{--x:.75rem;--y:1.75rem;--line:color-mix(in srgb,currentColor 50%,transparent);list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:var(--y) var(--x);}
+.step{position:relative;display:flex;flex-direction:column;}
+.link{display:flex;align-items:flex-start;gap:.9rem;border-radius:1rem;}
 .words{min-width:0;padding-top:.3rem;text-wrap:balance;}
 
-.pad{position:relative;flex:none;display:block;width:56px;height:56px;transition:transform .25s ease;}
-.pad svg{display:block;width:100%;height:100%;}
-.number{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display,inherit);font-size:1.1rem;font-weight:700;color:#2f4a3a;}
-.open .leaf{fill:#a9dcb4;stroke:#6fae83;stroke-width:1.5;}
-.veins{fill:none;stroke:#6fae83;stroke-width:1;stroke-linecap:round;opacity:.45;}
-.closed .leaf{fill:color-mix(in srgb,currentColor 4%,transparent);stroke:color-mix(in srgb,currentColor 50%,transparent);stroke-width:1.5;stroke-dasharray:3 3;}
-.closed .number{color:inherit;}
-a.stone:hover .pad{transform:translateY(-3px) rotate(-6deg);}
+.circle{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-family:var(--font-display,inherit);font-size:1.1rem;font-weight:700;transition:transform .25s ease;}
+.open{background:#a9dcb4;border:1.5px solid #6fae83;color:#2f4a3a;}
+.closed{background:color-mix(in srgb,currentColor 4%,transparent);border:1.5px dashed color-mix(in srgb,currentColor 45%,transparent);}
+a.link:hover .circle{transform:translateY(-3px);}
+
+/* the arrow: ::before is the line, ::after its head */
+.step::before,.step::after{content:"";position:absolute;background:var(--line);}
+.step:last-child::before,.step:last-child::after{display:none;}
+.step::before{left:27px;width:2px;top:61px;bottom:calc(12px - var(--y));}
+.step::after{left:23px;width:10px;height:9px;bottom:calc(4px - var(--y));clip-path:polygon(0 0,100% 0,50% 100%);}
 
 @media (min-width:640px){
-  .path{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem .75rem;}
-  .step::before{left:calc(50% + 34px);right:calc(-50% + 34px - .75rem);top:27px;bottom:auto;border-left:0;border-top:2px dotted color-mix(in srgb,currentColor 35%,transparent);}
-  .step:nth-child(3n)::before{display:none;}
-  .stone{flex-direction:column;align-items:center;gap:.35rem;text-align:center;}
+  .path{--y:3.25rem;grid-auto-flow:row dense;}
+  .link{flex-direction:column;align-items:center;gap:.35rem;text-align:center;}
   .words{padding-top:0;}
+  /* to the right */
+  .step::before{left:calc(50% + 34px);right:auto;width:calc(100% + var(--x) - 77px);top:27px;bottom:auto;height:2px;}
+  .step::after{left:calc(150% + var(--x) - 43px);right:auto;width:9px;height:10px;top:23px;bottom:auto;clip-path:polygon(0 0,100% 50%,0 100%);}
+}
+@media (min-width:640px) and (max-width:899.98px){
+  .path{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .step:nth-child(6n+4){grid-column:3;}
+  .step:nth-child(6n+5){grid-column:2;}
+  .step:nth-child(6n){grid-column:1;}
+  /* to the left */
+  .step:nth-child(6n+4)::before,.step:nth-child(6n+5)::before{left:auto;right:calc(50% + 34px);}
+  .step:nth-child(6n+4)::after,.step:nth-child(6n+5)::after{left:auto;right:calc(150% + var(--x) - 43px);clip-path:polygon(100% 0,100% 100%,0 50%);}
+  /* down to the next row, from under the words */
+  .step:nth-child(3n)::before{position:static;order:2;flex:1 0 auto;align-self:center;width:2px;height:auto;margin:.5rem 0 calc(12px - var(--y));}
+  .step:nth-child(3n)::after{left:calc(50% - 5px);right:auto;top:auto;bottom:calc(4px - var(--y));width:10px;height:9px;clip-path:polygon(0 0,100% 0,50% 100%);}
 }
 @media (min-width:900px){
   .path{grid-template-columns:repeat(5,minmax(0,1fr));}
-  .step:nth-child(3n)::before{display:block;}
-  .step:nth-child(5n)::before,.step:last-child::before{display:none;}
+  .step:nth-child(10n+6){grid-column:5;}
+  .step:nth-child(10n+7){grid-column:4;}
+  .step:nth-child(10n+8){grid-column:3;}
+  .step:nth-child(10n+9){grid-column:2;}
+  .step:nth-child(10n){grid-column:1;}
+  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::before{left:auto;right:calc(50% + 34px);}
+  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::after{left:auto;right:calc(150% + var(--x) - 43px);clip-path:polygon(100% 0,100% 100%,0 50%);}
+  .step:nth-child(5n)::before{position:static;order:2;flex:1 0 auto;align-self:center;width:2px;height:auto;margin:.5rem 0 calc(12px - var(--y));}
+  .step:nth-child(5n)::after{left:calc(50% - 5px);right:auto;top:auto;bottom:calc(4px - var(--y));width:10px;height:9px;clip-path:polygon(0 0,100% 0,50% 100%);}
 }
 @media (prefers-reduced-motion:reduce){
-  .pick,.pad{transition:none;}
-  .pick:hover,a.stone:hover .pad{transform:none;}
+  .circle{transition:none;}
+  a.link:hover .circle{transform:none;}
 }

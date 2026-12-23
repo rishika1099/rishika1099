@@ -158,10 +158,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "painting.credit.monet-contact": {"page": "contact", "label": "Whimsy painting credit", "text": "Water Lilies (1916-1919) · Claude Monet"},
 
   "home.whimsy.nameLabel": {"page": "home", "label": "Name button label", "text": "Rishika, toggle secret painting mode"},
-  "blog.series.label": { page: "technical", label: "series card: small line above the name", text: "a series, one lily pad at a time" },
   "blog.series.progress": { page: "technical", label: "series card: parts published", text: "{count} of {total} parts out" },
-  "blog.series.start": { page: "technical", label: "series card: first part", text: "new here? start with part {number}" },
-  "blog.series.newest": { page: "technical", label: "series card: newest part", text: "newest: part {number}" },
   "blog.series.read": { page: "technical", label: "series card: link on a published part", text: "read on Substack ↗" },
   "blog.series.soon": { page: "technical", label: "series card: part not out yet", text: "coming soon" },
   "blog.series.part": { page: "technical", label: "series label on a single post", text: "{series} · part {number}" },
