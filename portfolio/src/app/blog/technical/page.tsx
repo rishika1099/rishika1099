@@ -3,8 +3,9 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import TechnicalBlogList from "@/components/TechnicalBlogList";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
-import { getCopy } from "@/lib/siteCopy";
+import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
+import { FeatureCopy } from "@/components/FeatureCopy";
 import RichText from "@/components/RichText";
 
 export const metadata = { title: "Technical Blogs" };
@@ -12,7 +13,7 @@ export const metadata = { title: "Technical Blogs" };
 export const dynamic = "force-dynamic";
 
 export default async function TechnicalIndex() {
-  const [copy, posts] = await Promise.all([getCopy(), getTechnicalPosts()]);
+  const [copy, posts] = await Promise.all([getPageCopy("blog."), getTechnicalPosts()]);
   return (
     <PageShell vibe="azure">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -25,7 +26,9 @@ export default async function TechnicalIndex() {
         <span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["blog.technical.intro"]) }} />
       </p>
 
-      <TechnicalBlogList posts={posts} />
+      <FeatureCopy copy={copy}>
+        <TechnicalBlogList posts={posts} />
+      </FeatureCopy>
     </PageShell>
   );
 }

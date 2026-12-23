@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import type { Category, Domain } from "@/data/projects";
+import type { SeriesPlace } from "@/lib/series";
 
 const root = process.cwd();
 
@@ -20,6 +21,8 @@ export interface Doc {
   // same tag taxonomy as projects: a domain + technical-area tags
   domains?: Domain[];
   tech?: Category[];
+  // set when the post is a numbered part of a Substack series
+  series?: SeriesPlace;
 }
 
 function readDir(dir: string): Doc[] {

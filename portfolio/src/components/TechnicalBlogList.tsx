@@ -5,13 +5,17 @@ import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import { DomainChips, TechChips } from "./ProjectChips";
 import { categoryStyle, type Category } from "@/data/projects";
+import { useFeatureCopy } from "./FeatureCopy";
+import SeriesCard from "./SeriesCard";
 import type { Doc } from "@/lib/content";
+import { groupSeries } from "@/lib/series";
 import { formatDate } from "@/lib/formatDate";
 
 // the tech areas a post is tagged with (domains stay as chips, not filters)
 const techOf = (p: Doc): string[] => [...new Set(p.tech ?? [])];
 
 export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
+  const t = useFeatureCopy();
   const [active, setActive] = useState<string>("All");
 
   // filter only by technical area, sorted by how often each appears (popular first)
@@ -19,8 +23,11 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
   for (const p of posts) for (const t of techOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
   const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
 
+  // a numbered series gets one card for all its parts. Filtering by topic goes
+  // back to single posts, so a part can still be found by what it's about.
+  const { series, rest } = groupSeries(posts);
   const shown =
-    active === "All" ? posts : posts.filter((p) => techOf(p).includes(active));
+    active === "All" ? rest : posts.filter((p) => techOf(p).includes(active));
 
   return (
     <>
@@ -30,24 +37,32 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
             🔖 filter by topic
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {["All", ...tags].map((t) => (
+            {["All", ...tags].map((tag) => (
               <button
-                key={t}
+                key={tag}
                 type="button"
-                onClick={() => setActive(t)}
-                aria-pressed={active === t}
+                onClick={() => setActive(tag)}
+                aria-pressed={active === tag}
                 data-pastel-label
-                style={{ backgroundColor: categoryStyle[t as Category]?.color }}
+                style={{ backgroundColor: categoryStyle[tag as Category]?.color }}
                 className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
               >
-                {categoryStyle[t as Category]?.emoji} {t}
+                {categoryStyle[tag as Category]?.emoji} {tag}
               </button>
             ))}
           </div>
         </div>
       )}
 
-      <div className="mt-8 space-y-4">
+      {active === "All" && series.length > 0 && (
+        <div className="mt-8 space-y-4">
+          {series.map((s) => (
+            <SeriesCard key={s.name} series={s} />
+          ))}
+        </div>
+      )}
+
+      <div className={`${active === "All" && series.length > 0 ? "mt-4" : "mt-8"} space-y-4`}>
         {posts.length === 0 && (
           <p className="font-hand text-xl text-ink-soft">
             no posts yet, they&apos;re still brewing ☕
@@ -70,6 +85,11 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
                     </span>
                   )}
                 </p>
+                {p.series && (
+                  <p className="font-body text-sm font-semibold text-ink-soft">
+                    {t("blog.series.part", { series: p.series.name, number: p.series.number })}
+                  </p>
+                )}
                 <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
                 <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">

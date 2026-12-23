@@ -4,8 +4,11 @@
 import type { Doc } from "@/lib/content";
 import { categorize, detectDomains } from "@/lib/tagRules";
 import { classifyTexts } from "@/lib/classify";
+import { readSeries } from "@/lib/series";
 
 const FEED = "https://rishika1099.substack.com/feed";
+// the feed carries only the latest posts, up to this many
+const FEED_LIMIT = 20;
 
 export interface WritingChunk {
   id: string;
@@ -70,6 +73,11 @@ export async function getSubstackPosts(): Promise<Doc[]> {
     const xml = await res.text();
     const items = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
 
+    // While the feed still holds every post, one that's missing was deleted, so
+    // links to it in a series list are dropped. Once it's full, a missing part
+    // may just be old, and the link in the list is how it stays reachable.
+    const hasEveryPost = items.length < FEED_LIMIT;
+
     const parsed = items
       .map((item, i) => {
         const title = stripTag(item, "title");
@@ -89,7 +97,7 @@ export async function getSubstackPosts(): Promise<Doc[]> {
         // signal) plus a short body snippet. A longer body sample drifts toward
         // generic or incidental topics.
         const sample = `${title}. ${title}. ${bodyExcerpt}`;
-        return { slug: `substack-${i}`, title, date, excerpt, link, sample };
+        return { slug: `substack-${i}`, title, date, excerpt, link, sample, series: readSeries(body, !hasEveryPost) };
       })
       .filter((p): p is NonNullable<typeof p> => p !== null);
 
@@ -106,6 +114,7 @@ export async function getSubstackPosts(): Promise<Doc[]> {
         excerpt: p.excerpt,
         content: "",
         external: p.link,
+        series: p.series,
         domains,
         // skip the tech chip when it just repeats a domain (e.g. Cybersecurity)
         tech: domains.some((dm) => dm === (category as string)) ? [] : [category],
