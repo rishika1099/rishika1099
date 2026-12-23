@@ -173,8 +173,9 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
 - **Per-tab "vibes":** each page has its own pastel gradient scenery, drifting clouds,
   twinkling sparkles, and a synced card-hover tint. The active nav tab tints to match the
   page it leads to.
-- **Home.** Each visit picks eight distinct pixel flowers from a set of 16 and
-  shuffles them around the portrait. Switching to Whimsy replaces them with stars.
+- **Home.** Eight flowers ring the portrait, picked at random with similar colors
+  kept apart. Visits take turns between the 16 pixel flowers with stems and the 180
+  painted blooms. Switching to Whimsy replaces them with stars.
 - **Now.** A snapshot of current work, learning, experiments and life away from the
   keyboard, maintained in `/now/edit`.
 - **About:** expandable education/teaching/work/research/certification cards, plus

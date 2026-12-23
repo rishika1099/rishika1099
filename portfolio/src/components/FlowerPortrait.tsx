@@ -6,8 +6,8 @@ import { m } from "framer-motion";
 import { frameStyle, type Frame } from "@/lib/frame";
 import { shuffled } from "@/lib/shuffled";
 
-// Three sets of flowers, each grouped by colour, so a ring can mix all three and
-// still never use a colour twice.
+// Three sets of flowers, each grouped by colour. The two pixel sets, which have
+// stems, share a ring. The painted ones, which are only blooms, get their own.
 
 // the painted ones, all 180: each sheet and the numbers on it of that colour
 const painted = Object.fromEntries(Object.entries({
@@ -46,35 +46,46 @@ type Bloom = { file: string; crisp: boolean; colour: string };
 
 // colours that blur together when they sit side by side
 const ALIKE = ["red pink", "red orange", "orange yellow", "blue purple", "pink purple", "blue green"];
-const alike = (a: Bloom, b: Bloom) => ALIKE.includes(`${a.colour} ${b.colour}`) || ALIKE.includes(`${b.colour} ${a.colour}`);
+const alike = (a: Bloom, b: Bloom) =>
+  a.colour === b.colour || ALIKE.includes(`${a.colour} ${b.colour}`) || ALIKE.includes(`${b.colour} ${a.colour}`);
 
-/** Four painted, two big blooms and two potted, every one a different colour.
- * They go round as painted, big, painted, potted, twice over, so the sets
- * alternate and each flower faces one from its own set. */
-function gather(): Bloom[] {
-  const used = new Set<string>();
-  const take = (from: Record<string, string[]>, n: number, type: "png" | "webp"): Bloom[] =>
-    shuffled(Object.keys(from).filter(colour => !used.has(colour))).slice(0, n).map(colour => {
-      used.add(colour);
-      return { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png", colour };
-    });
-  // the sets with the fewest colours choose first
-  const big = take(blossoms, 2, "png");
-  const small = take(potted, 2, "png");
-  const large = take(painted, 4, "webp");
+/** one flower each of `n` different colours */
+const pick = (from: Record<string, string[]>, n: number, type: "png" | "webp"): Bloom[] =>
+  shuffled(Object.keys(from)).slice(0, n).map(colour => (
+    { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png", colour }
+  ));
 
-  // try a few orders and keep the one with the fewest similar neighbours
+type Ring = "pixel" | "painted";
+
+/** Eight flowers for the ring: all painted, or big and potted ones in turn. */
+function gather(ring: Ring): Bloom[] {
+  // Try a few and keep the one with the fewest similar neighbours and repeated
+  // colours. The pixel sets have seven colours between them, so one comes twice.
   let best: Bloom[] = [];
   let fewest = Infinity;
-  for (let tries = 0; tries < 40 && fewest > 0; tries++) {
-    const [p, b, s] = [shuffled(large), shuffled(big), shuffled(small)];
-    const ring = [p[0], b[0], p[1], s[0], p[2], b[1], p[3], s[1]];
-    const clashes = ring.filter((bloom, i) => alike(bloom, ring[(i + 1) % ring.length])).length;
-    if (clashes < fewest) [best, fewest] = [ring, clashes];
+  for (let tries = 0; tries < 60; tries++) {
+    const [big, small] = [pick(blossoms, 4, "png"), pick(potted, 4, "png")];
+    const ringed = ring === "painted" ? pick(painted, 8, "webp") : big.flatMap((bloom, i) => [bloom, small[i]]);
+    const repeats = ringed.length - new Set(ringed.map(bloom => bloom.colour)).size;
+    const clashes = ringed.filter((bloom, i) => alike(bloom, ringed[(i + 1) % ringed.length])).length;
+    if (repeats + clashes < fewest) [best, fewest] = [ringed, repeats + clashes];
   }
-  // start the pattern anywhere on the circle
+  // start anywhere on the circle
   const turn = Math.floor(Math.random() * best.length);
   return [...best.slice(turn), ...best.slice(0, turn)];
+}
+
+const LAST = "portrait-flowers";
+
+/** The two rings take turns, one a visit. */
+function nextRing(): Ring {
+  try {
+    const next = localStorage.getItem(LAST) === "pixel" ? "painted" : "pixel";
+    localStorage.setItem(LAST, next);
+    return next;
+  } catch {
+    return Math.random() < 0.5 ? "pixel" : "painted"; // storage is switched off
+  }
 }
 
 const count = 8;
@@ -94,7 +105,7 @@ export default function FlowerPortrait({ frame, celestial = false }: { frame?: F
   const [bouquet, setBouquet] = useState<Bloom[]>([]);
   useEffect(() => {
     // Pick once after hydration so rerenders and theme changes keep the same flowers.
-    const id = requestAnimationFrame(() => setBouquet(gather()));
+    const id = requestAnimationFrame(() => setBouquet(gather(nextRing())));
     return () => cancelAnimationFrame(id);
   }, []);
 
