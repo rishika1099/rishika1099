@@ -5,14 +5,14 @@
 .open{background:#a9dcb4;border:1.5px solid #6fae83;color:#2f4a3a;}
 .closed{background:color-mix(in srgb,currentColor 4%,transparent);border:1.5px dashed color-mix(in srgb,currentColor 45%,transparent);}
 
-/* On the shelf: the number sits over its card, and the arrow runs across the
-   16px gap to the next number. */
-.item{display:flex;flex-direction:column;gap:.75rem;}
-.rail{position:relative;padding:4px 0 0 1.25rem;}
-.rail::before,.rail::after{content:"";position:absolute;background:var(--line);}
-.rail::before{left:calc(1.25rem + 62px);right:calc(-1.25rem - 8px);top:31px;height:2px;}
-.rail::after{right:calc(-1.25rem - 10px);top:27px;width:9px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);}
-.end::before,.end::after{display:none;}
+/* On the shelf: the card leaves room at its right for the arrow, which also
+   crosses the shelf's own 16px gap. */
+.item{position:relative;display:flex;padding-right:1.25rem;}
+.item .circle{width:46px;height:46px;}
+.item::before,.item::after{content:"";position:absolute;background:var(--line);}
+.item::before{right:-3px;width:17px;top:calc(50% - 1px);height:2px;}
+.item::after{right:-12px;top:calc(50% - 5px);width:9px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);}
+.item:last-child::before,.item:last-child::after{display:none;}
 
 /* The flow chart: every number at once, each with an arrow to the next. It
    runs down the side on a phone. On anything wider the rows snake (left to
