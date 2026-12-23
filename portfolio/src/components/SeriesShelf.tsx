@@ -10,11 +10,19 @@ import styles from "./SeriesShelf.module.css";
 
 const LINK = "font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4";
 
+// the site's pastels, taking turns: pink, lavender, mint, peach, blue
+const TINTS = ["#ffd0dd", "#e0d3fb", "#c3ebd6", "#ffdcbd", "#c9e0fc"];
+
 // Small captions below are <div>s: in whimsy mode a small <p> gets a backing of
 // its own, meant for text on the bare page, and these already sit on a card.
-function Circle({ part }: { part: SeriesPart }) {
+function Dot({ part }: { part: SeriesPart }) {
   return (
-    <span className={`${styles.circle} ${part.href ? styles.open : styles.closed}`} aria-hidden>
+    <span
+      className={styles.dot}
+      style={{ "--tint": TINTS[(part.number - 1) % TINTS.length] } as React.CSSProperties}
+      data-soon={part.href ? undefined : ""}
+      aria-hidden
+    >
       {part.number}
     </span>
   );
@@ -46,13 +54,13 @@ function ShelfPart({ part }: { part: SeriesPart }) {
         part={part}
         className={`flex min-w-0 flex-1 flex-col rounded-3xl p-5 soft-card ${part.href ? "transition hover:-translate-y-0.5" : ""}`}
       >
-        <div className="flex items-center gap-3">
-          <Circle part={part} />
+        <div className="flex items-start gap-2.5">
+          <Dot part={part} />
           <div className="min-w-0">
             <div className="font-body text-xs italic text-ink-soft">
               {post ? formatDate(post.date) : !part.href && t("blog.series.soon")}
             </div>
-            <h3 className="font-display text-base font-semibold leading-snug text-ink">{post?.title ?? part.name}</h3>
+            <h3 className="text-balance font-display text-base font-semibold leading-snug text-ink">{post?.title ?? part.name}</h3>
           </div>
         </div>
         <p className="mt-3 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
@@ -73,7 +81,7 @@ function ChartPart({ part }: { part: SeriesPart }) {
   return (
     <li className={`${styles.step} text-ink`}>
       <PartLink part={part} className={styles.link}>
-        <Circle part={part} />
+        <Dot part={part} />
         <div className={styles.words}>
           <p className="font-body text-sm font-semibold leading-snug text-ink">{part.name}</p>
           <div className="mt-0.5 font-body text-xs leading-snug text-ink-soft">{part.topics}</div>

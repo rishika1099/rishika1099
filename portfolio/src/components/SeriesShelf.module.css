@@ -1,14 +1,14 @@
-/* Lines and empty circles are mixed from the text colour, so they follow the
-   cards into whimsy mode. */
-.item,.path{--line:color-mix(in srgb,currentColor 50%,transparent);}
-.circle{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-family:var(--font-display,inherit);font-size:1.1rem;font-weight:700;transition:transform .25s ease;}
-.open{background:#a9dcb4;border:1.5px solid #6fae83;color:#2f4a3a;}
-.closed{background:color-mix(in srgb,currentColor 4%,transparent);border:1.5px dashed color-mix(in srgb,currentColor 45%,transparent);}
+/* Arrows are mixed from the text colour, so they follow the cards into whimsy
+   mode. */
+.item,.path{--line:color-mix(in srgb,currentColor 38%,transparent);}
+.dot{flex:none;display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;background:var(--tint);color:#4a4a5e;font-family:var(--font-body,inherit);font-size:.8rem;font-weight:600;line-height:1;transition:transform .25s ease;}
+/* not out yet: the same colour, a little further away */
+.dot[data-soon]{background:color-mix(in srgb,var(--tint) 62%,white);}
 
 /* On the shelf: the card leaves room at its right for the arrow, which also
    crosses the shelf's own 16px gap. */
-.item{position:relative;display:flex;padding-right:1.25rem;}
-.item .circle{width:46px;height:46px;}
+.item{--d:28px;position:relative;display:flex;padding-right:1.25rem;}
+.item .dot{margin-top:.1rem;}
 .item::before,.item::after{content:"";position:absolute;background:var(--line);}
 .item::before{right:-3px;width:17px;top:calc(50% - 1px);height:2px;}
 .item::after{right:-12px;top:calc(50% - 5px);width:9px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);}
@@ -16,21 +16,21 @@
 
 /* The flow chart: every number at once, each with an arrow to the next. It
    runs down the side on a phone. On anything wider the rows snake (left to
-   right, then right to left), so the last circle of a row always sits right
+   right, then right to left), so the last dot of a row always sits right
    above the first of the next one and a short arrow down can join them. */
-.path{--x:.75rem;--y:1.75rem;list-style:none;margin:0;padding:0;display:grid;gap:var(--y) var(--x);}
+.path{--d:34px;--r:calc(var(--d) / 2);--x:.75rem;--y:1.75rem;list-style:none;margin:0;padding:0;display:grid;gap:var(--y) var(--x);}
 .step{position:relative;display:flex;flex-direction:column;}
 .link{display:flex;align-items:flex-start;gap:.9rem;border-radius:1rem;}
-.words{min-width:0;padding-top:.3rem;text-wrap:balance;}
+.words{min-width:0;padding-top:.4rem;text-wrap:balance;}
 
 .tags{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem;}
-a.link:hover .circle{transform:translateY(-3px);}
+a.link:hover .dot{transform:translateY(-3px);}
 
 /* the arrow: ::before is the line, ::after its head */
 .step::before,.step::after{content:"";position:absolute;background:var(--line);}
 .step:last-child::before,.step:last-child::after{display:none;}
-.step::before{left:27px;width:2px;top:61px;bottom:calc(12px - var(--y));}
-.step::after{left:23px;width:10px;height:9px;bottom:calc(4px - var(--y));clip-path:polygon(0 0,100% 0,50% 100%);}
+.step::before{left:calc(var(--r) - 1px);width:2px;top:calc(var(--d) + 5px);bottom:calc(12px - var(--y));}
+.step::after{left:calc(var(--r) - 5px);width:10px;height:9px;bottom:calc(4px - var(--y));clip-path:polygon(0 0,100% 0,50% 100%);}
 
 @media (min-width:640px){
   .path{--y:3.25rem;grid-auto-flow:row dense;}
@@ -38,8 +38,8 @@ a.link:hover .circle{transform:translateY(-3px);}
   .words{padding-top:0;}
   .tags{justify-content:center;}
   /* to the right */
-  .step::before{left:calc(50% + 34px);right:auto;width:calc(100% + var(--x) - 77px);top:27px;bottom:auto;height:2px;}
-  .step::after{left:calc(150% + var(--x) - 43px);right:auto;width:9px;height:10px;top:23px;bottom:auto;clip-path:polygon(0 0,100% 50%,0 100%);}
+  .step::before{left:calc(50% + var(--r) + 6px);right:auto;width:calc(100% + var(--x) - var(--d) - 21px);top:calc(var(--r) - 1px);bottom:auto;height:2px;}
+  .step::after{left:calc(150% + var(--x) - var(--r) - 15px);right:auto;width:9px;height:10px;top:calc(var(--r) - 5px);bottom:auto;clip-path:polygon(0 0,100% 50%,0 100%);}
 }
 @media (min-width:640px) and (max-width:899.98px){
   .path{grid-template-columns:repeat(3,minmax(0,1fr));}
@@ -47,8 +47,8 @@ a.link:hover .circle{transform:translateY(-3px);}
   .step:nth-child(6n+5){grid-column:2;}
   .step:nth-child(6n){grid-column:1;}
   /* to the left */
-  .step:nth-child(6n+4)::before,.step:nth-child(6n+5)::before{left:auto;right:calc(50% + 34px);}
-  .step:nth-child(6n+4)::after,.step:nth-child(6n+5)::after{left:auto;right:calc(150% + var(--x) - 43px);clip-path:polygon(100% 0,100% 100%,0 50%);}
+  .step:nth-child(6n+4)::before,.step:nth-child(6n+5)::before{left:auto;right:calc(50% + var(--r) + 6px);}
+  .step:nth-child(6n+4)::after,.step:nth-child(6n+5)::after{left:auto;right:calc(150% + var(--x) - var(--r) - 15px);clip-path:polygon(100% 0,100% 100%,0 50%);}
   /* down to the next row, from under the words */
   .step:nth-child(3n)::before{position:static;order:2;flex:1 0 auto;align-self:center;width:2px;height:auto;margin:.5rem 0 calc(12px - var(--y));}
   .step:nth-child(3n)::after{left:calc(50% - 5px);right:auto;top:auto;bottom:calc(4px - var(--y));width:10px;height:9px;clip-path:polygon(0 0,100% 0,50% 100%);}
@@ -60,12 +60,12 @@ a.link:hover .circle{transform:translateY(-3px);}
   .step:nth-child(10n+8){grid-column:3;}
   .step:nth-child(10n+9){grid-column:2;}
   .step:nth-child(10n){grid-column:1;}
-  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::before{left:auto;right:calc(50% + 34px);}
-  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::after{left:auto;right:calc(150% + var(--x) - 43px);clip-path:polygon(100% 0,100% 100%,0 50%);}
+  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::before{left:auto;right:calc(50% + var(--r) + 6px);}
+  .step:is(:nth-child(10n+6),:nth-child(10n+7),:nth-child(10n+8),:nth-child(10n+9))::after{left:auto;right:calc(150% + var(--x) - var(--r) - 15px);clip-path:polygon(100% 0,100% 100%,0 50%);}
   .step:nth-child(5n)::before{position:static;order:2;flex:1 0 auto;align-self:center;width:2px;height:auto;margin:.5rem 0 calc(12px - var(--y));}
   .step:nth-child(5n)::after{left:calc(50% - 5px);right:auto;top:auto;bottom:calc(4px - var(--y));width:10px;height:9px;clip-path:polygon(0 0,100% 0,50% 100%);}
 }
 @media (prefers-reduced-motion:reduce){
-  .circle{transition:none;}
-  a.link:hover .circle{transform:none;}
+  .dot{transition:none;}
+  a.link:hover .dot{transform:none;}
 }
