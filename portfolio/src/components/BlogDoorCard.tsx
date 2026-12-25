@@ -3,11 +3,21 @@
 import { useFeatureCopy } from "./FeatureCopy";
 import Link from "next/link";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import skylineWindows from "@/data/skylineWindows.json";
 import styles from "./BlogDoorCard.module.css";
 
+const windows = skylineWindows as [number, number][];
 type Scene = "technical" | "poems" | "photography";
 const round = (value: number) => Math.round(value * 1000) / 1000;
-const fishColors = ["#fff7e8", "#f0b77d", "#faf0da", "#eed7ad", "#fff5ec", "#eab16f"];
+
+// The pieces are cut from one sheet of realistic art, in public/blog-cards.
+const art = (name: string) => `/blog-cards/${name}.webp`;
+
+/** a piece placed by its middle; height follows from the picture's own shape */
+function Piece({ name, width, shape = 1, x = 0, y = 0, turn = 0 }: { name: string; width: number; shape?: number; x?: number; y?: number; turn?: number }) {
+  const height = width * shape;
+  return <image href={art(name)} x={-width / 2} y={-height / 2} width={width} height={height} transform={`translate(${x} ${y}) rotate(${turn})`} />;
+}
 
 type MotionState = { time: number; follow: number; x: number; y: number };
 type AnimateScene = (nodes: Element[], state: MotionState) => void;
@@ -50,71 +60,79 @@ function useSceneMotion(animate: AnimateScene) {
   return ref;
 }
 
-function fishPosition(index: number, time: number) {
-  const angle = time * (.19 + index * .035) + index * 2.399;
-  const rx = 62 + (index % 3) * 22;
-  const ry = 36 + (index % 3) * 17;
-  return { x: round(160 + Math.cos(angle) * rx), y: round(125 + Math.sin(angle) * ry),
-    angle: round(Math.atan2(Math.cos(angle) * ry, -Math.sin(angle) * rx) * 180 / Math.PI) };
+// Koi keep their own place in the ring, so none ever hides another. A big school
+// swims in two rings.
+const ONE_RING = 9;
+function koiPlace(index: number, count: number, time: number) {
+  const outer = count <= ONE_RING ? count : Math.ceil(count * .62);
+  const inside = index >= outer;
+  const inRing = inside ? count - outer : outer;
+  const slot = inside ? index - outer : index;
+  const at = (t: number) => {
+    const angle = t * .13 + (slot / inRing) * Math.PI * 2 + Math.sin(t * .3 + index * 1.7) * .1;
+    const reach = (inside ? .48 : 1) * (1 + Math.sin(t * .23 + index * 2.4) * .08);
+    return { x: 160 + Math.cos(angle) * 104 * reach, y: 122 + Math.sin(angle) * 70 * reach };
+  };
+  const here = at(time), next = at(time + .1);
+  return { x: round(here.x), y: round(here.y), turn: round(Math.atan2(next.y - here.y, next.x - here.x) * 180 / Math.PI) };
 }
-const animateFish: AnimateScene = (nodes, state) => {
+const koiLength = (count: number) => round(count <= ONE_RING ? Math.min(66, 440 / count) : Math.min(46, 440 / Math.ceil(count * .62)));
+
+const animateKoi: AnimateScene = (nodes, state) => {
   nodes.forEach((node, index) => {
-    const point = fishPosition(index, state.time);
-    const gather = state.follow * .6;
-    const x = point.x * (1 - gather) + state.x * gather;
-    const y = point.y * (1 - gather) + state.y * gather;
-    node.setAttribute("transform", `translate(${x} ${y}) rotate(${point.angle}) scale(${index % 2 ? .65 : .8})`);
+    const place = koiPlace(index, nodes.length, state.time);
+    // the whole school drifts toward the pointer, keeping its spacing
+    const x = place.x + (state.x - 160) * .28 * state.follow;
+    const y = place.y + (state.y - 125) * .28 * state.follow;
+    node.setAttribute("transform", `translate(${x} ${y})`);
+    node.firstElementChild?.setAttribute("transform", `translate(5 9) rotate(${place.turn})`);
+    node.lastElementChild?.setAttribute("transform", `rotate(${place.turn})`);
   });
 };
 
+const pads = [
+  { x: 40, y: 44, width: 76, name: "pad-1", turn: 35, flower: "lily" },
+  { x: 90, y: 20, width: 44, name: "pad-2", turn: -20 },
+  { x: 289, y: 188, width: 64, name: "pad-1", turn: 200, flower: "lily" },
+  { x: 288, y: 38, width: 54, name: "pad-1", turn: 110, flower: "bud" },
+  { x: 30, y: 192, width: 54, name: "pad-1", turn: -70, flower: "lily" },
+  { x: 246, y: 207, width: 34, name: "pad-2", turn: 65 },
+];
+
 function PondScene({ count }: { count: number }) {
-  const id = useId().replace(/:/g, "");
-  const ref = useSceneMotion(animateFish);
+  const ref = useSceneMotion(animateKoi);
+  const length = koiLength(count);
   return <svg ref={ref} preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
-    <defs>
-      <radialGradient id={`${id}-depth`} cx="65%" cy="65%" r="80%"><stop stopColor="#153c61"/><stop offset=".55" stopColor="#376f94"/><stop offset="1" stopColor="#95c5d8"/></radialGradient>
-      <linearGradient id={`${id}-pad`} x2=".8" y2="1"><stop stopColor="#a3c7a7"/><stop offset=".5" stopColor="#558f88"/><stop offset="1" stopColor="#34696d"/></linearGradient>
-      <linearGradient id={`${id}-petal`} x2="0" y2="1"><stop stopColor="#fff6ee"/><stop offset=".55" stopColor="#efbfd4"/><stop offset="1" stopColor="#ba7198"/></linearGradient>
-      <linearGradient id={`${id}-fade`} x2="0" y2="1"><stop offset="0" stopColor="#397a9c" stopOpacity="0"/><stop offset="1" stopColor="#397a9c"/></linearGradient>
-    </defs>
-    <rect width="320" height="250" fill={`url(#${id}-depth)`}/>
-    <g fill="#b4e2ec" opacity=".09"><path d="M30 0L170 250H205L88 0Z"/><path d="M96 0L252 250H278L135 0Z"/></g>
-    <g fill="none" stroke="#c9f0fa" strokeWidth=".7" opacity=".25">
-      {[0,1,2].map(i => <ellipse key={i} className={styles.ripple} cx={65+i*95} cy={65+i*49} rx="32" ry="13" style={{animationDelay:`${i*-3}s`}}/>)}
-      <path className={styles.caustic} d="M-10 115Q65 71 136 112T330 85M-20 185Q75 137 167 179T340 153"/>
+    <image href={art("water")} width="320" height="250" preserveAspectRatio="xMidYMid slice" />
+    <g fill="none" stroke="#c9f0fa" strokeWidth=".7" opacity=".3">
+      {[0, 1, 2].map(i => <ellipse key={i} className={styles.ripple} cx={65 + i * 95} cy={65 + i * 49} rx="32" ry="13" style={{ animationDelay: `${i * -3}s` }} />)}
     </g>
-    <g>
-      {Array.from({length:count},(_,index)=>index).map(index => { const {x,y,angle} = fishPosition(index,0); return <g key={index} data-mover transform={`translate(${x} ${y}) rotate(${angle}) scale(${index % 2 ? .65 : .8})`}><g className={styles.fish} style={{animationDelay:`${index * -.8}s`}}>
-        <ellipse cx="-2" cy="7" rx="30" ry="10" fill="#3c776e" opacity=".12"/>
-        <path className={styles.tail} d="M-20 0Q-35 -21 -43 -13Q-32 0 -43 13Q-34 20 -20 0" fill={fishColors[index % fishColors.length]}/>
-        <path d="M-4 -8Q-8 -26 -20 -19L-14 -3M-4 8Q-8 26 -20 19L-14 3" fill={fishColors[index % fishColors.length]} opacity=".75"/>
-        <path d="M30 0C22 -15 -8 -16 -25 0C-8 16 22 15 30 0" fill={fishColors[index % fishColors.length]}/>
-        <path d="M-13 -9Q-1 -15 5 -7L0 10Q-10 9 -13 -9M17 -9Q26 -6 23 5L15 9Q11 0 17 -9" fill={index === 2 ? "#626b5b" : "#de845c"}/>
-        <circle cx="24" cy="-4" r="1.3" fill="#3c5549"/><circle cx="24" cy="4" r="1.3" fill="#3c5549"/>
-      </g></g>; })}
-    </g>
-    {[{x:48,y:52,r:1},{x:83,y:27,r:.72},{x:269,y:194,r:1.05},{x:275,y:52,r:.68},{x:44,y:188,r:.75},{x:226,y:215,r:.6}].map((pad,i)=><g key={i} transform={`translate(${pad.x} ${pad.y}) scale(${pad.r})`}>
-      <ellipse cx="4" cy="9" rx="32" ry="23" fill="#092e4b" opacity=".3"/>
-      <path d="M0 0L22 -15C8 -29 -23 -25 -30 -6C-40 20 -5 31 20 16C30 10 33 1 29 -7Z" fill={`url(#${id}-pad)`} stroke="#b0d5ba" strokeWidth=".7"/>
-      <g fill="none" stroke="#d2e5bd" strokeWidth=".5" opacity=".55"><path d="M0 0L-24 -13M0 0L-31 2M0 0L-20 18M0 0L1 23M0 0L21 13M0 0L5 -22"/><path d="M-13 -7L-13 -17M-17 1L-25 9M-10 9L-22 8M2 12L12 17"/></g>
-      {i!==1 && <g transform="translate(-6 -5)">
-        <ellipse cy="7" rx="19" ry="7" fill="#173e56" opacity=".3"/>
-        {[0,45,90,135,180,225,270,315].map(angle=><path key={angle} d="M0 3Q-11 -7 0 -19Q11 -7 0 3" fill={`url(#${id}-petal)`} stroke="#fff2f1" strokeWidth=".4" transform={`rotate(${angle}) scale(1 .75)`}/>)}
-        {[0,60,120,180,240,300].map(angle=><path key={angle} d="M0 2Q-5 -4 0 -11Q5 -4 0 2" fill="#fff0e6" transform={`rotate(${angle})`}/>)}
-        <circle r="3.5" fill="#e6bd68"/><circle r="1.5" fill="#fff0ac"/>
-      </g>}
+    {Array.from({ length: count }, (_, index) => {
+      const { x, y, turn } = koiPlace(index, count, 0);
+      return <g key={index} data-mover transform={`translate(${x} ${y})`}>
+        <ellipse transform={`translate(5 9) rotate(${turn})`} rx={length * .42} ry={length * .11} fill="#062638" opacity=".28" />
+        <g transform={`rotate(${turn})`}>
+          <g className={styles.koi} style={{ animationDelay: `${index * -.37}s` }}><Piece name={`koi-${index % 4 + 1}`} width={length} shape={.447} /></g>
+        </g>
+      </g>;
+    })}
+    {pads.map(pad => <g key={`${pad.x}-${pad.y}`}>
+      <ellipse cx={pad.x + 4} cy={pad.y + 7} rx={pad.width * .48} ry={pad.width * .46} fill="#062638" opacity=".3" />
+      <Piece name={pad.name} width={pad.width} shape={.97} x={pad.x} y={pad.y} turn={pad.turn} />
+      {pad.flower === "lily" && <Piece name="lily" width={pad.width * .56} shape={.94} x={pad.x - 3} y={pad.y - 3} />}
+      {pad.flower === "bud" && <Piece name="bud" width={pad.width * .3} shape={1.34} x={pad.x - 4} y={pad.y - 4} turn={-18} />}
     </g>)}
-    <rect y="210" width="320" height="40" fill={`url(#${id}-fade)`}/>
   </svg>;
 }
 
+// size is the planet's width; Saturn's picture is wider, for its rings
 const planets = [
-  { name: "Mercury", r:32, size:3, color:"#c9b9ad", duration:10, angle:210 },
-  { name: "Venus", r:49, size:5, color:"#efc88b", duration:15, angle:30 },
-  { name: "Earth", r:68, size:6.5, color:"#80c5d9", duration:21, angle:150 },
-  { name: "Mars", r:88, size:4.5, color:"#df947c", duration:28, angle:310 },
-  { name: "Jupiter", r:111, size:10, color:"#d7b592", duration:39, angle:230 },
-  { name: "Saturn", r:137, size:8, color:"#e3cda0", duration:50, angle:55 },
+  { name: "Mercury", r: 32, size: 8, duration: 10, angle: 210 },
+  { name: "Venus", r: 49, size: 13, duration: 15, angle: 30 },
+  { name: "Earth", r: 68, size: 15, duration: 21, angle: 150 },
+  { name: "Mars", r: 88, size: 11, duration: 28, angle: 310 },
+  { name: "Jupiter", r: 111, size: 25, duration: 39, angle: 230 },
+  { name: "Saturn", r: 137, size: 40, shape: .56, duration: 50, angle: 55 },
 ];
 function planetPosition(index: number, time: number) {
   const planet = planets[index];
@@ -134,99 +152,70 @@ function SolarScene({ count }: { count: number }) {
   const id = useId().replace(/:/g, "");
   return <svg ref={ref} viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
     <defs>
-      <radialGradient id={`${id}-glow`}>
-        <stop stopColor="#fff5d9" stopOpacity=".75" />
-        <stop offset="1" stopColor="#e3baff" stopOpacity="0" />
-      </radialGradient>
-      <radialGradient id={`${id}-sun`} cx="35%" cy="30%"><stop stopColor="#fff1bc"/><stop offset=".65" stopColor="#f4c474"/><stop offset="1" stopColor="#dc9454"/></radialGradient>
-      {planets.map((planet,index)=><radialGradient key={planet.name} id={`${id}-planet-${index}`} cx="30%" cy="25%" r="80%"><stop stopColor="#fff6dc"/><stop offset=".35" stopColor={planet.color}/><stop offset="1" stopColor="#514254"/></radialGradient>)}
+      <radialGradient id={`${id}-glow`}><stop stopColor="#ffd88a" stopOpacity=".75" /><stop offset=".35" stopColor="#ffb257" stopOpacity=".3" /><stop offset="1" stopColor="#ff9c4a" stopOpacity="0" /></radialGradient>
+      <radialGradient id={`${id}-star`}><stop stopColor="#fff5d9" stopOpacity=".7" /><stop offset="1" stopColor="#e3baff" stopOpacity="0" /></radialGradient>
     </defs>
-    {Array.from({ length: count }, (_, i) => (
-      <g key={i} transform={`translate(${12 + (i * 79 + 17) % 296} ${12 + (i * 47 + 13) % 208})`}>
+    {Array.from({ length: count }, (_, i) => {
+      const width = i % 3 === 0 ? 15 : 10;
+      return <g key={i} transform={`translate(${12 + (i * 79 + 17) % 296} ${12 + (i * 47 + 13) % 208})`}>
         <g className={styles.star} style={{
           animationDelay: `-${(i * 137) % 3800}ms`,
           animationDuration: `${2800 + (i * 431) % 1700}ms`,
         }}>
-          <circle r={i % 3 === 0 ? 10 : 6} fill={`url(#${id}-glow)`} />
-          {i % 3 === 0
-            ? <path d="M0 -6 Q.7 -.7 4.8 0 Q.7 .7 0 6 Q-.7 .7 -4.8 0 Q-.7 -.7 0 -6" fill="#fff3c9" />
-            : <circle r="1.5" fill="#fffaff" />}
+          <circle r={width * .6} fill={`url(#${id}-star)`} />
+          <Piece name="star" width={width} shape={1.08} />
         </g>
-      </g>
-    ))}
-    {planets.map(planet=><ellipse key={planet.r} cx="160" cy="120" rx={planet.r} ry={planet.r*.68} fill="none" stroke="#d6c4e6" strokeWidth=".65" opacity=".23"/>)}
-    <circle className={styles.sunHalo} cx="160" cy="120" r="29" fill="#efc177" opacity=".12"/>
-    <circle className={styles.sun} cx="160" cy="120" r="16" fill={`url(#${id}-sun)`}/>
-    {planets.map((planet,index) => { const {x,y} = planetPosition(index,0); return <g key={planet.name} data-mover transform={`translate(${x} ${y})`}>
-      <title>{planet.name}</title>
-      {index===5 && <g transform="rotate(-25)" fill="none"><ellipse rx="15" ry="5" stroke="#c3aa80" strokeWidth="3"/><ellipse rx="15" ry="5" stroke="#eee0bb" strokeWidth=".7"/></g>}
-      <circle r={planet.size} fill={`url(#${id}-planet-${index})`}/>
-      {index===2 && <path d="M-4 -3L0 -4L3 -1L0 2L-3 2Z" fill="#7eab91"/>}
-      {index===4 && <path d="M-7 -4Q0 -2 7 -3M-8 1Q0 3 8 2M-6 5Q0 6 6 5" fill="none" stroke="#ab8066" strokeWidth="1.3" opacity=".55"/>}
-      {index===5 && <g transform="rotate(-25)" fill="none"><path d="M-15 0 A15 5 0 0 0 15 0" stroke="#d9c296" strokeWidth="3"/><path d="M-15 0 A15 5 0 0 0 15 0" stroke="#f5e7c5" strokeWidth=".7"/></g>}
-    </g>; })}
+      </g>;
+    })}
+    {planets.map(planet => <ellipse key={planet.r} cx="160" cy="120" rx={planet.r} ry={planet.r * .68} fill="none" stroke="#d6c4e6" strokeWidth=".5" opacity=".2" />)}
+    <circle className={styles.sunHalo} cx="160" cy="120" r="46" fill={`url(#${id}-glow)`} />
+    <Piece name="sun" width={35} x={160} y={120} />
+    {planets.map((planet, index) => {
+      const { x, y } = planetPosition(index, 0);
+      return <g key={planet.name} data-mover transform={`translate(${x} ${y})`}>
+        <title>{planet.name}</title>
+        <Piece name={planet.name.toLowerCase()} width={planet.size} shape={planet.shape} />
+      </g>;
+    })}
     <text x="160" y="237" fill="#c8b5d7" fontSize="8" textAnchor="middle" letterSpacing="2">{t("blog.art.solar")}</text>
   </svg>;
 }
 
-const buildings = [
-  {x:0,w:28,h:61},{x:32,w:24,h:94},{x:62,w:27,h:75},{x:96,w:29,h:126},
-  {x:132,w:24,h:64},{x:162,w:33,h:103},{x:202,w:22,h:81},{x:231,w:32,h:143},{x:270,w:25,h:92},{x:300,w:26,h:67},
+// Each sails left to right in its own lane. `rest` is where it waits when
+// motion is turned off.
+const boats = [
+  { name: "ferry", width: 50, shape: .323, y: 202, seconds: 64, start: 26, rest: 60 },
+  { name: "sailboat", width: 21, shape: 1.285, y: 200, seconds: 88, start: 60, rest: 205 },
+  { name: "taxi", width: 27, shape: .378, y: 210, seconds: 41, start: 4, rest: 130 },
+  { name: "tug", width: 29, shape: .503, y: 206, seconds: 73, start: 62, rest: 265 },
 ];
-// Seeded shuffle keeps the scattered lights stable across server and client renders.
-const windowOrder = (() => {
-  const windows = buildings.flatMap((building, index) =>
-    Array.from({ length: Math.floor((building.h - 10) / 12) * 2 }, (_, slot) => `${index}-${Math.floor(slot / 2)}-${slot % 2}`),
-  );
-  let seed = 7319;
-  for (let i = windows.length - 1; i > 0; i--) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const j = Math.floor((seed / 4294967296) * (i + 1));
-    [windows[i], windows[j]] = [windows[j], windows[i]];
-  }
-  return windows;
-})();
 
+// lamplight, no two neighbours quite the same
+const lamps = ["#f0c48a", "#e2ab74", "#f6d9a8", "#d9a070"];
+
+// `windows` are spots on the front buildings, in a shuffled order that never
+// changes, so the same photo count always lights the same ones
 function SkylineScene({ count }: { count: number }) {
-  const litWindows = new Set(windowOrder.slice(0, count));
-  const id = useId().replace(/:/g, "");
-  return <svg viewBox="0 -55 320 410" preserveAspectRatio="xMidYMid slice" className={styles.art} aria-hidden="true">
-    <defs>
-      <linearGradient id={`${id}-sky`} x2="0" y2="1"><stop stopColor="#8b789d"/><stop offset=".55" stopColor="#e7a995"/><stop offset="1" stopColor="#f7d6a6"/></linearGradient>
-      <linearGradient id={`${id}-river`} x2="0" y2="1"><stop stopColor="#a28fa8"/><stop offset="1" stopColor="#5f6e88"/></linearGradient>
-      <radialGradient id={`${id}-glow`}><stop stopColor="#ffdfad" stopOpacity=".7"/><stop offset="1" stopColor="#ffdfad" stopOpacity="0"/></radialGradient>
-      <linearGradient id={`${id}-tower`} x2="1" y2="0"><stop stopColor="#655b7b"/><stop offset="1" stopColor="#8d7187"/></linearGradient>
-    </defs>
-    <rect y="-55" width="320" height="410" fill={`url(#${id}-sky)`}/>
-    <circle cx="224" cy="94" r="70" fill={`url(#${id}-glow)`}/><circle cx="224" cy="94" r="28" fill="#ffdcab"/>
-    <g className={styles.cloud} fill="none" stroke="#f3d0c1" strokeLinecap="round" opacity=".55"><path d="M-15 49H67M10 54H45M160 33H241M200 38H269" strokeWidth="3"/><path d="M30 77H92M265 67H333" strokeWidth="2"/></g>
-    <g className={styles.distantCity} fill="#a58a9c" opacity=".7"><path d="M0 189V117H18V131H35V99H49V118H71V88H87V112H104V101H122V129H139V106H154V122H174V81H189V100H208V128H232V110H253V93H269V117H292V104H320V192Z"/></g>
+  return <svg viewBox="0 -27 320 410" preserveAspectRatio="xMidYMid slice" className={styles.art} aria-hidden="true">
+    <image href={art("dusk")} y="-55" width="320" height="410" />
+    <g className={styles.distantCity}><image href={art("skyline-far")} x="-8" y="91.3" width="243.7" height="99.7" /></g>
     <g className={styles.nearCity}>
-      {buildings.map((building,i)=><g key={building.x}>
-        <rect x={building.x} y={193-building.h} width={building.w} height={building.h} rx="1" fill={`url(#${id}-tower)`}/>
-        <rect x={building.x+building.w-5} y={193-building.h} width="5" height={building.h} fill="#554f70" opacity=".65"/>
-        {i===3 && <><path d="M101 67V56H105V47H116V56H121V67" fill="#74617d"/><path d="M110 47V28" stroke="#74617d" strokeWidth="1.6"/><circle cx="110" cy="28" r="1.5" fill="#ffe6be"/></>}
-        {i===7 && <><path d="M235 50L247 22L259 50Z" fill="#6c5a78"/><path d="M247 22V12" stroke="#6c5a78" strokeWidth="1.5"/></>}
-        {i===1 && <g fill="#675776"><path d="M37 99V87Q44 81 51 87V99Z"/><path d="M38 99V103M50 99V103" stroke="#675776"/></g>}
-        {Array.from({length:Math.floor((building.h-10)/12)},(_,row)=>[0,1].map(col=><rect data-lit={litWindows.has(`${i}-${row}-${col}`)} className={styles.window} key={`${row}-${col}`} x={building.x+5+col*10} y={200-building.h+row*12} width="3" height="5" rx=".4" fill={litWindows.has(`${i}-${row}-${col}`)?"#ffe1a0":"#514d6b"} style={{transitionDelay:`${(i+row+col)%5*65}ms`,animationDelay:`${(i+row+col)%7*-1.1}s`}}/>))}
-      </g>)}
+      <image href={art("skyline")} x="-8" y="89.0" width="394.7" height="105.0" />
+      {windows.slice(0, count).map(([x, y], i) => <rect
+        key={`${x}-${y}`} className={styles.window} style={{ animationDelay: `${i % 7 * -1.1}s` }}
+        x={x - .6} y={y - .9} width="1.2" height="1.8" fill={lamps[i % lamps.length]}
+      />)}
     </g>
-    <rect y="193" width="320" height="162" fill={`url(#${id}-river)`}/>
-    <g className={styles.reflection} fill="none" strokeLinecap="round"><path d="M197 200H246M207 205H238M213 211H253M204 220H240M217 232H247" stroke="#f1c395" strokeWidth="2.4" opacity=".6"/><path d="M9 208H39M68 221H102M141 203H171M263 218H305M102 241H137M282 241H320" stroke="#d6bbc1" strokeWidth="1.3" opacity=".6"/></g>
-    <g fill="none" stroke="#514d6b">
-      <path d="M-10 220Q48 212 108 219T330 213" strokeWidth="4"/>
-      <path d="M-10 203Q31 210 66 175Q112 214 165 182Q218 218 330 191" strokeWidth="1.8"/>
-      <path d="M61 226V174H71V226M160 222V180H170V222" strokeWidth="3"/>
-      <path d="M10 207V217M26 204V216M42 194V216M85 193V217M103 204V218M122 207V218M140 199V218M188 199V219M207 205V219M230 207V217M251 205V216M278 200V215M301 195V214" strokeWidth=".7"/>
-    </g>
-    <g className={styles.boat}><path d="M43 234H64L60 239H48Z" fill="#f4dfc3"/><path d="M49 234V230H58V234" fill="#eee3d1"/><path d="M33 241H58" stroke="#d1c4cf" opacity=".5"/></g>
-    <path className={styles.birds} d="M15 82Q19 78 23 82Q27 78 31 82M147 62Q151 58 155 62Q159 58 163 62" fill="none" stroke="#79627f" strokeWidth="1.2"/>
+    {boats.map(boat => <g key={boat.name} className={styles.boat} style={{ ["--rest" as string]: `${boat.rest}px`, animationDuration: `${boat.seconds}s`, animationDelay: `-${boat.start}s` }}>
+      <ellipse cy={boat.y + 1.5} rx={boat.width * .5} ry="1.8" fill="#1d1c34" opacity=".45" />
+      <Piece name={boat.name} width={boat.width} shape={boat.shape} y={boat.y - boat.width * boat.shape / 2 + 1} />
+    </g>)}
   </svg>;
 }
 
 export default function BlogDoorCard({ scene, href, title, blurb, locked, count, marks = count }: { count?: number; /** how many koi, stars or windows to draw, when that isn't one per item */ marks?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
   const t = useFeatureCopy();
-  const limit = scene === "technical" ? 24 : scene === "poems" ? 90 : buildings.reduce((sum,b)=>sum+Math.floor((b.h-10)/12)*2,0);
+  const limit = scene === "technical" ? 24 : scene === "poems" ? 90 : windows.length;
   const unit = Math.max(1, Math.ceil((marks ?? 0) / limit));
   const markers = marks === undefined ? (scene === "technical" ? 6 : 35) : Math.ceil(marks / unit);
   return <Link href={href} className={`${styles.card} ${styles[scene]}`} onPointerMove={event => {
