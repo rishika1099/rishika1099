@@ -2,8 +2,9 @@
 
 import { useFeatureCopy } from "./FeatureCopy";
 import Link from "next/link";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, type ReactNode } from "react";
 import skylineWindows from "@/data/skylineWindows.json";
+import { koiLength, koiSchool, swim } from "@/lib/koiSchool";
 import styles from "./BlogDoorCard.module.css";
 
 const windows = skylineWindows as [number, number][];
@@ -60,35 +61,26 @@ function useSceneMotion(animate: AnimateScene) {
   return ref;
 }
 
-// Koi keep their own place in the ring, so none ever hides another. A big school
-// swims in two rings.
-const ONE_RING = 9;
-function koiPlace(index: number, count: number, time: number) {
-  const outer = count <= ONE_RING ? count : Math.ceil(count * .62);
-  const inside = index >= outer;
-  const inRing = inside ? count - outer : outer;
-  const slot = inside ? index - outer : index;
-  const at = (t: number) => {
-    const angle = t * .13 + (slot / inRing) * Math.PI * 2 + Math.sin(t * .3 + index * 1.7) * .1;
-    const reach = (inside ? .48 : 1) * (1 + Math.sin(t * .23 + index * 2.4) * .08);
-    return { x: 160 + Math.cos(angle) * 104 * reach, y: 122 + Math.sin(angle) * 70 * reach };
-  };
-  const here = at(time), next = at(time + .1);
-  return { x: round(here.x), y: round(here.y), turn: round(Math.atan2(next.y - here.y, next.x - here.x) * 180 / Math.PI) };
-}
-const koiLength = (count: number) => round(count <= ONE_RING ? Math.min(66, 440 / count) : Math.min(46, 440 / Math.ceil(count * .62)));
+const degrees = (radians: number) => round(radians * 180 / Math.PI);
 
-const animateKoi: AnimateScene = (nodes, state) => {
-  nodes.forEach((node, index) => {
-    const place = koiPlace(index, nodes.length, state.time);
-    // the whole school drifts toward the pointer, keeping its spacing
-    const x = place.x + (state.x - 160) * .28 * state.follow;
-    const y = place.y + (state.y - 125) * .28 * state.follow;
-    node.setAttribute("transform", `translate(${x} ${y})`);
-    node.firstElementChild?.setAttribute("transform", `translate(5 9) rotate(${place.turn})`);
-    node.lastElementChild?.setAttribute("transform", `rotate(${place.turn})`);
-  });
-};
+/** the school remembers where everyone is from one frame to the next */
+function koiAnimation(count: number): AnimateScene {
+  const school = koiSchool(count, pads);
+  const length = koiLength(count);
+  let last = 0;
+  return (nodes, state) => {
+    // time runs faster while the card is explored, but koi stay unhurried
+    swim(school, length, (state.time - last) / (1 + state.follow * .6), pads, { x: state.x, y: state.y, pull: state.follow });
+    last = state.time;
+    nodes.forEach((node, index) => {
+      const koi = school[index];
+      const turn = `rotate(${degrees(koi.heading)})`;
+      node.setAttribute("transform", `translate(${round(koi.x)} ${round(koi.y)})`);
+      node.firstElementChild?.setAttribute("transform", `translate(5 9) ${turn}`);
+      node.lastElementChild?.setAttribute("transform", turn);
+    });
+  };
+}
 
 const pads = [
   { x: 40, y: 44, width: 76, name: "pad-1", turn: 35, flower: "lily" },
@@ -100,15 +92,16 @@ const pads = [
 ];
 
 function PondScene({ count }: { count: number }) {
-  const ref = useSceneMotion(animateKoi);
+  const animate = useMemo(() => koiAnimation(count), [count]);
+  const ref = useSceneMotion(animate);
   const length = koiLength(count);
   return <svg ref={ref} preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
     <image href={art("water")} width="320" height="250" preserveAspectRatio="xMidYMid slice" />
     <g fill="none" stroke="#c9f0fa" strokeWidth=".7" opacity=".3">
       {[0, 1, 2].map(i => <ellipse key={i} className={styles.ripple} cx={65 + i * 95} cy={65 + i * 49} rx="32" ry="13" style={{ animationDelay: `${i * -3}s` }} />)}
     </g>
-    {Array.from({ length: count }, (_, index) => {
-      const { x, y, turn } = koiPlace(index, count, 0);
+    {koiSchool(count, pads).map(({ x, y, heading }, index) => {
+      const turn = degrees(heading);
       return <g key={index} data-mover transform={`translate(${x} ${y})`}>
         <ellipse transform={`translate(5 9) rotate(${turn})`} rx={length * .42} ry={length * .11} fill="#062638" opacity=".28" />
         <g transform={`rotate(${turn})`}>
@@ -125,18 +118,22 @@ function PondScene({ count }: { count: number }) {
   </svg>;
 }
 
-// size is the planet's width; Saturn's picture is wider, for its rings
+// `years` is how long a lap of the sun really takes, in Earth years, so the
+// speeds are in true proportion (the distances and sizes are not, or most of
+// them wouldn't fit). size is the planet's width; Saturn's includes its rings.
 const planets = [
-  { name: "Mercury", r: 32, size: 8, duration: 10, angle: 210 },
-  { name: "Venus", r: 49, size: 13, duration: 15, angle: 30 },
-  { name: "Earth", r: 68, size: 15, duration: 21, angle: 150 },
-  { name: "Mars", r: 88, size: 11, duration: 28, angle: 310 },
-  { name: "Jupiter", r: 111, size: 25, duration: 39, angle: 230 },
-  { name: "Saturn", r: 137, size: 40, shape: .56, duration: 50, angle: 55 },
+  { name: "Mercury", r: 32, size: 8, years: .2408, angle: 210 },
+  { name: "Venus", r: 49, size: 13, years: .6152, angle: 30 },
+  { name: "Earth", r: 68, size: 15, years: 1, angle: 150 },
+  { name: "Mars", r: 88, size: 11, years: 1.8808, angle: 310 },
+  { name: "Jupiter", r: 111, size: 25, years: 11.862, angle: 230 },
+  { name: "Saturn", r: 137, size: 40, shape: .56, years: 29.457, angle: 55 },
 ];
+const EARTH_YEAR = 30; // seconds
 function planetPosition(index: number, time: number) {
   const planet = planets[index];
-  const angle = planet.angle * Math.PI / 180 + time * Math.PI * 2 / planet.duration;
+  // anticlockwise, as seen from above the sun's north pole
+  const angle = planet.angle * Math.PI / 180 - time * Math.PI * 2 / (EARTH_YEAR * planet.years);
   return { x: round(160 + planet.r * Math.cos(angle)), y: round(120 + planet.r * .68 * Math.sin(angle)) };
 }
 const animatePlanets: AnimateScene = (nodes, state) => {
