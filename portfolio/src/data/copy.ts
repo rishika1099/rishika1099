@@ -46,6 +46,8 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "work.study.data": { page: "work", label: "Case study data", text: "View data table" },
   "work.study.reading": { page: "work", label: "Case study reading", text: "Reading the results" },
   "work.study.method": { page: "work", label: "Case study method", text: "Evaluation design" },
+  "work.study.explain": { page: "work", label: "Study key ideas", text: "Key ideas explained" },
+  "work.study.stack": { page: "work", label: "Study tools", text: "Built with" },
   "work.study.close": { page: "work", label: "Close expanded project", text: "Close case study" },
   "work.diagram.alt": { page: "work", label: "README diagram description", text: "{name} architecture from the project README" },
   "work.diagram.trial.title": { page: "work", label: "Trial diagram title", text: "Randomized trial" },

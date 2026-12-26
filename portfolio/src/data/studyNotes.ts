@@ -3,13 +3,70 @@
 export type Notes = {
   role?: string[]; // under "My contribution", for team projects
   how: string[]; // under "How it works"
+  explain: string[]; // "Key ideas explained", each point written as "Term: meaning"
   choices: string[]; // under "Decisions and trade-offs"
   numbers: string[]; // under "Results"
   limits: string[]; // under "What didn't work"
   future: string[]; // under "What I'd improve"
+  stack: string[]; // "Built with"
 };
 
 export const studyNotes: Record<string, Notes> = {
+  "ghost-trials-autopsy": {
+    role: [
+      "Three-person team. I owned the clinical trial and FDA data.",
+      "Built the Lead agent, which decides whether to ask for detail, decline or research, and sends researchers back for gaps.",
+      "Built the Skeptic, which questions the finished report, and the Ledger Analyst, which answers questions about the whole dataset in SQL.",
+      "Built the notebook interface and the Explore views, and expanded the tests.",
+      "Checked the saved data against the live registry on 70 random stopped trials and found no mismatches.",
+      "Teammates built the investor filings and publication data, the Writer and the Citation Checker.",
+    ],
+    how: [
+      "The Lead reads the question. Vague ones get options to choose from, and requests for medical advice are declined.",
+      "Three researchers work at once: trial registry, investor filings and publications. None sees another's work.",
+      "The Lead looks for gaps and sends researchers back, for up to three rounds.",
+      "The Writer uses only stored evidence. The Citation Checker then fixes or removes any sentence its source does not support.",
+      "The Skeptic adds other explanations and questions for the sponsor.",
+      "A separate ledger answers questions about the full dataset instantly, without a model.",
+    ],
+    explain: [
+      "Silent trial: it stopped after enrolling patients, and neither the registry nor a linked paper has results.",
+      "8-K: a notice a public company files with the SEC about important events. Investors may read a plainer reason there than in the registry.",
+      "Discrepancy: two sources give different reasons. It does not prove that anyone meant to mislead.",
+      "Why rules run before the model: dates, numbers and quotes can be checked exactly. The model is needed only for meaning, such as a wrong reason.",
+      "Fresh context: each researcher starts with only its own brief, so one wrong idea does not spread to the others.",
+    ],
+    choices: [
+      "The research loop is written in code and not left to the model, so the limits on rounds and time always hold.",
+      "Citation numbers are added by code from stored records, so a number cannot point to a source nobody opened.",
+      "The data is saved as a fixed snapshot, which makes counts repeatable. Live lookups fill in what is newer.",
+      "Every report includes a section on what the data cannot tell you.",
+    ],
+    numbers: [
+      "The snapshot joins 16,473 industry trials with 2,053 investor filings and 25,615 publication links.",
+      "759 of 2,905 stopped trials that enrolled patients went silent. They involved 62,849 people.",
+      "Trials stopped because the drug did not work went silent 15% of the time, against 32% for low enrollment.",
+      "43 trials have a filing that points a different way from the registry. Five of those were confirmed by hand.",
+      "The Lead chose correctly for 28 of 30 questions, and all 10 registry fact questions were answered correctly.",
+    ],
+    limits: [
+      "The 10 fact questions test the registry only, not investor filings or publications.",
+      "Most of the 43 discrepancies come from keyword rules and still need a person to check them.",
+      "Results shared only at conferences or on company websites are missed.",
+      "The due date for results is an estimate, so a late result is not evidence that a law was broken.",
+    ],
+    future: [
+      "Check the remaining discrepancies by hand.",
+      "Add trials from registries outside the United States.",
+    ],
+    stack: [
+      "Python, FastAPI and the OpenAI Agents SDK with LiteLLM",
+      "Gemini 3.5 Flash on Vertex AI",
+      "DuckDB for the snapshot",
+      "ClinicalTrials.gov, SEC EDGAR, PubMed, Europe PMC and openFDA",
+      "Inspect for evaluations, on Google Cloud Run",
+    ],
+  },
   "folio-clinical-multimodal-rag": {
     how: [
       "Text, PDFs, photos and voice notes all end in the same structured record: diagnoses, medications, vitals, labs, symptoms and red flags.",
@@ -19,6 +76,14 @@ export const studyNotes: Record<string, Notes> = {
       "Each report is embedded with text-embedding-3-small. A chat question pulls the four closest passages, and the reply links back to those reports.",
       "Slow work such as suggestions and follow-up reminders runs after the user already has their result.",
       "The stack is React, FastAPI, MongoDB and Redis, with server-sent events for streaming.",
+    ],
+    explain: [
+      "Retrieval (RAG): the model answers from passages found in the user's own reports, not from memory. If a value was not found, the model is told to say so.",
+      "Micro-F1 and macro-F1: micro counts every item equally, so common fields dominate. Macro averages the sections, so a weak one shows. Sonnet won micro and Haiku won macro (84.2% against 78.7%).",
+      "Three-model agreement: each field is embedded, matching values are grouped at a similarity of 0.78, and a group needs two of three models. If all three make the same mistake, it still passes.",
+      "Where chat time goes: embedding the question takes about 380 ms and searching takes 2.3 ms, so a faster index would not help.",
+      "Safety on emergencies: symptoms such as chest pain or stroke signs get a fixed message to call 911 instead of a chat answer.",
+      "Privacy between users: every database query is limited to the signed-in user, who can also export or delete everything.",
     ],
     choices: [
       "Sonnet extracts by default because it made up fewer values than Haiku (5.8% against 13.1%). Haiku is the backup.",
@@ -43,6 +108,12 @@ export const studyNotes: Record<string, Notes> = {
       "Run the cheap model first and call all three only when its answer looks uncertain.",
       "Tune the search cutoff on labeled questions. The current value of 0.18 was chosen by eye.",
     ],
+    stack: [
+      "Python, FastAPI, MongoDB and Redis on the server",
+      "React, TypeScript, Vite and Tailwind in the browser",
+      "Claude Sonnet 4.5 and Haiku 4.5, GPT-4.1, Gemini 2.5 Pro, Whisper and OpenAI embeddings",
+      "Vercel, Render, MongoDB Atlas and Upstash for hosting",
+    ],
   },
   "doppelganger-ai-email-assistant": {
     how: [
@@ -52,6 +123,14 @@ export const studyNotes: Record<string, Notes> = {
       "The model writes placeholders such as {{calendly}}. The backend fills in the real link and deletes any link or phone number the model made up.",
       "A bandit picks one of four drafting strategies for each topic. They differ in examples shown, temperature, graph weight and number of drafts.",
       "Saving an edited reply updates the bandit, adds a new example to search and stores a preference pair for later training.",
+    ],
+    explain: [
+      "Bandit: for each topic it keeps a belief about how well every strategy works, draws a random guess from each belief and uses the highest. Good strategies win more often and uncertain ones still get tried.",
+      "Why not full reinforcement learning: each email is one decision with one reward, and it does not change the next email. A bandit fits that and needs far less data.",
+      "Graph RAG: past emails connect to shared labels. Partial overlap still counts, so a new combination of requests still finds useful examples.",
+      "Rank fusion: meaning search and keyword search give scores on different scales. Combining their rankings avoids comparing the scores directly.",
+      "DPO: training on pairs where the sent reply is preferred over the draft. It aims at the same goal as RLHF without a separate reward model.",
+      "Instructions hidden in an email: the text is fenced off as untrusted, and the model is told never to follow it. Links are filled in by code either way.",
     ],
     choices: [
       "The reward is the share of words kept from the draft. It needs no rating buttons, because editing is something people already do.",
@@ -75,9 +154,17 @@ export const studyNotes: Record<string, Notes> = {
       "Track how much of each draft is kept over several weeks of real use.",
       "Compare the bandit with always using the balanced strategy.",
     ],
+    stack: [
+      "Python, FastAPI and Pydantic",
+      "A Chrome extension (Manifest V3) for Gmail and Outlook",
+      "Llama 3.1 through Ollama, with Claude or OpenAI-compatible models as options",
+      "BM25, sentence-transformers and a label graph for search",
+      "TRL and PEFT for LoRA fine-tuning scripts, plus Docker, pytest and GitHub Actions",
+    ],
   },
   "kv-cache-optimization": {
     role: [
+      "Four-person team for Columbia's High Performance Machine Learning course, Spring 2026.",
       "Built TopK: a GPU kernel scores every cached token, then attention reads only the best 1,024 plus the first 128 and the last 512.",
       "Built TopK-Flash, which stores the cache in 256-token pages so long prompts need no single huge block of memory.",
       "Built the KIVI and TopK hybrid, and the Modal and Weights & Biases setup that ran the experiments.",
@@ -89,6 +176,15 @@ export const studyNotes: Record<string, Notes> = {
       "KIVI stores the cache in 4 or 2 bits. TopK reads less of it. SnapKV throws most of it away once. MLA stores a compressed version.",
       "Every method ran the same loop on the same H100 with Llama 2 7B. Warm-up batches were left out of the averages.",
       "TopK reuses its last selection when the next query is nearly the same (cosine similarity of 0.9).",
+    ],
+    explain: [
+      "KV cache: the saved keys and values of earlier tokens. Without it the model would recompute them for every new word.",
+      "Why quantization loses at batch size 1: the cache is small, so memory is not yet the limit, and unpacking 4-bit numbers costs extra time.",
+      "Why it wins at batch size 32: 32 caches overwhelm the memory link. Moving a quarter of the data saves more time than unpacking costs.",
+      "Why TopK keeps the first and last tokens: models lean heavily on the first few, and recent ones carry the immediate context. Only the middle competes for a place.",
+      "Why TopK helped on trivia: it scored 0.773 against 0.644 because it skipped distracting passages. It lost on questions whose evidence was spread out.",
+      "Time to first token: KIVI makes it 18 to 66% slower, because it compresses the whole cache before the first word. That matters for chat and not for batch jobs.",
+      "Peak memory is not cache size: the 4-bit cache is about 4× smaller, but total memory falls only 1.9×, since the model itself still takes space.",
     ],
     choices: [
       "Use KIVI 4-bit for batch jobs: no measurable quality loss and 1.76× the speed at batch size 32.",
@@ -113,9 +209,15 @@ export const studyNotes: Record<string, Notes> = {
       "Score pages first and tokens second, so choosing costs less than reading.",
       "Test a model with grouped-query attention, such as Llama 3, where the cache is already smaller.",
     ],
+    stack: [
+      "PyTorch, Hugging Face Transformers, CUDA, Triton and FlashAttention",
+      "One NVIDIA H100 (80 GB) on Modal",
+      "Weights & Biases for tracking and LongBench for quality",
+    ],
   },
   "secure-context-to-llm": {
     role: [
+      "Team project with an industry partner through Columbia's Data Science Institute. No real client data was used.",
       "Built the first prototype and its evaluation on public Census, Federal Reserve and advisory data.",
       "Added the hosted detection and model backends used in the later tests.",
       "Tested whether sessions can be linked, whether an employer can be guessed from holdings, and how an assistant with memory behaves over four quarters.",
@@ -128,6 +230,15 @@ export const studyNotes: Record<string, Notes> = {
       "Crowd size k counts how many people match everything revealed so far. A k of 1 means the client is identifiable.",
       "The ledger adds up what earlier requests revealed and picks the most useful context that keeps k at 10 or more.",
       "The reply comes back with tokens, and real names are filled in on the firm's side.",
+    ],
+    explain: [
+      "Crowd size (k-anonymity): k is the number of people who fit everything revealed. At k = 1 there is only one possible person.",
+      "Why hiding names fails: age, place, job and income together work like a fingerprint.",
+      "Why exposure adds up: each request may be safe alone, but three safe facts can describe one person. The ledger checks the total, not the latest request.",
+      "Why rotating tokens is not enough: the provider can still match two requests by their content.",
+      "Task usefulness: a score from 0 to 1 for how much of the information a task needs was still sent.",
+      "Differential privacy: noise suits statistics about groups. An advisor needs correct facts about one client, so the main system limits detail instead.",
+      "Elicitation: a model that asks friendly questions can get the advisor to type a secret. In the scripted test, town leaks rose from 16% to 76% of sessions.",
     ],
     choices: [
       "Tokens use a secret key. We cracked a plain hash of a social security number by trying every possibility.",
@@ -152,6 +263,13 @@ export const studyNotes: Record<string, Notes> = {
       "Match names loosely, so typos and nicknames are caught.",
       "Count details typed by the advisor toward k, not only the ones the system sends.",
     ],
+    stack: [
+      "Python, pandas and scikit-learn",
+      "AES-GCM encryption and HMAC tokens",
+      "Regex, Presidio and GLiNER for finding personal data",
+      "Census ACS, Federal Reserve SCF, Bitext and Gretel public datasets",
+      "Groq, Gemini and NVIDIA-hosted models for tests with real models",
+    ],
   },
   "colon-cancer-trial-causal-analysis": {
     how: [
@@ -162,6 +280,15 @@ export const studyNotes: Record<string, Notes> = {
       "Question 4 splits the effect into a part through preventing recurrence and a direct part.",
       "Question 5 carries the result to a wider patient population by reweighting.",
       "Two causal diagrams, checked with dagitty, decide what each model may adjust for.",
+    ],
+    explain: [
+      "Hazard ratio: 0.69 means that at any moment, treated patients still alive had about 31% lower risk of dying. It does not mean 31% fewer deaths.",
+      "Restricted mean survival time: the average years lived within a five-year window. Treatment added 0.31 years.",
+      "Mediator: something on the path between treatment and outcome. The drug prevents recurrence, which prevents death, so holding recurrence fixed hides the benefit.",
+      "Why pretend it was not randomized: the trial gives a trusted answer, so I can test whether observational methods recover it. Weighting gave 0.730 against 0.690.",
+      "Doubly robust: it models both who gets treated and what happens to them. If either model is right, the estimate is right. It gave +0.281 years (0.09 to 0.48).",
+      "Confidence interval that crosses 1: 1.103 with a range of 0.87 to 1.39 is not evidence of harm. It means the model can no longer see the benefit.",
+      "Different methods, different numbers: +0.31, +0.281 and +0.179 years come from separate estimators, so I compare them and do not add them.",
     ],
     choices: [
       "Randomization means nothing causes treatment, so the main comparison needs no adjustment.",
@@ -185,6 +312,12 @@ export const studyNotes: Record<string, Notes> = {
       "Replace the synthetic population with a real SEER extract.",
       "Repeat the recurrence analysis with a method that handles its timing.",
     ],
+    stack: [
+      "Python: lifelines, EconML, scikit-survival, scikit-learn and statsmodels",
+      "R: dagitty for the causal diagrams",
+      "Shiny for the interactive explorer and Quarto for the report",
+      "The public colon dataset from R's survival package",
+    ],
   },
   "sentinel-intruder-detection-system": {
     how: [
@@ -194,6 +327,14 @@ export const studyNotes: Record<string, Notes> = {
       "A tracker groups frames into one incident and describes it: how long, which direction, how close and whether armed.",
       "Serious events email the owner a snapshot, with a waiting period between alerts of the same type.",
       "Claude can write an optional report about the incident.",
+    ],
+    explain: [
+      "mAP@0.5: average precision across confidence levels, counting a box as correct when it overlaps the true one by at least half.",
+      "Why two weapon models: the first is good at noticing something and the second at naming it. Used alone, the second raised false alarms on unfamiliar images.",
+      "Benchmark against real footage: test images look like training images. A model can win there and still do worse on a new camera.",
+      "Face matching: each face becomes a list of numbers, and similar faces land close together. The gap between 0.65 and 0.10 leaves room for a clear cutoff.",
+      "Combining sensors and video: heat and smoke together can signal a fire the camera misses, and motion without a person stays a low alert.",
+      "Label noise: wrong boxes in the data teach the model wrong answers and also mark right answers as wrong, which caps the score.",
     ],
     choices: [
       "A general weapon model finds the object and a second model names it as a gun or knife. The second can only rename a box, so its mistakes raise no new alarms.",
@@ -216,6 +357,12 @@ export const studyNotes: Record<string, Notes> = {
       "Test on full-length footage and report false alarms per hour.",
       "Run the same sketch on a physical ESP32.",
     ],
+    stack: [
+      "Python, YOLOv8 (Ultralytics), OpenCV and ArcFace",
+      "Streamlit for the dashboard",
+      "MQTT and a Wokwi ESP32 simulation for sensors",
+      "Claude for optional reports, and email alerts",
+    ],
   },
   "federal-eagle-ai-legal-assistant": {
     how: [
@@ -225,6 +372,14 @@ export const studyNotes: Record<string, Notes> = {
       "Common phrases such as wire fraud also point straight to known statutes.",
       "Precedent search uses Tavily, limited to trusted legal sites.",
       "A final step written in plain code replaces every quoted excerpt with the exact statute text.",
+    ],
+    explain: [
+      "Precision and recall: precision asks whether the laws found were right. Recall asks whether all the right laws were found. In legal research, a missed law is the worse error.",
+      "Precision and hit rate at five: a hit means at least one correct law in the top five. Precision is the share of those five that are correct, and it ranged from 0.225 to 0.45 across saved runs.",
+      "Why four agents: each step has its own test, which showed that intake was the weak point. One long prompt would have hidden that.",
+      "Grounded but wrong: a quote can be word for word correct and still come from a law that does not apply.",
+      "Why results change between runs: the web search can return different pages, even with the model at temperature zero.",
+      "Phrase shortcuts: they help with common wording but were tuned on the same kinds of cases as the test, so new scenarios are the fair check.",
     ],
     choices: [
       "The quote repair is code and not a prompt. Asking a model not to paraphrase is weaker than copying the real text over its answer.",
@@ -249,6 +404,12 @@ export const studyNotes: Record<string, Notes> = {
       "Split long sections into chunks and index every title.",
       "Test on scenarios written by someone else, with the shortcuts turned off.",
     ],
+    stack: [
+      "Python, CrewAI and GPT-4o mini",
+      "ChromaDB with MiniLM embeddings",
+      "Tavily for precedent search",
+      "Streamlit, with Word and text export",
+    ],
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
     how: [
@@ -258,6 +419,14 @@ export const studyNotes: Record<string, Notes> = {
       "If the model is unavailable, the browser builds simple recipes itself, so the app never goes blank.",
       "Guests are saved in the browser. Signed-in users sync to one Supabase row, 800 ms after their last change.",
       "The barcode checker reads codes on the phone and looks them up in Open Food Facts. No photo is uploaded.",
+    ],
+    explain: [
+      "Structured output: the model must return JSON with exact fields. The app can then use a recipe like any other data.",
+      "The calorie check: protein and carbs count 4 calories a gram and fat counts 9. If the total disagrees with the stated calories, the recipe is inconsistent.",
+      "What the check cannot show: numbers can agree with each other and still be wrong for the real food.",
+      "Row-level security: the database itself refuses to return another user's row, even if the app has a bug.",
+      "Why one row per user: it keeps syncing simple. The downside is that with two devices, the last save wins.",
+      "May against December: calorie mismatch fell from 4.3% to 1.1%, but the model, prompt and app all changed, so I cannot credit one of them.",
     ],
     choices: [
       "Database rules let each user read only their own row, so privacy does not depend on the interface.",
@@ -282,9 +451,16 @@ export const studyNotes: Record<string, Notes> = {
       "Calculate nutrition from real ingredient data.",
       "Ask people whether they cooked the recipe.",
     ],
+    stack: [
+      "React 19, Vite and Framer Motion",
+      "Gemini 3 Flash on Vertex AI, with GPT-4o mini as a backup",
+      "Supabase for sign-in and Postgres",
+      "Google Cloud Run, Vitest, ZXing and Open Food Facts",
+    ],
   },
   "god-shot": {
     role: [
+      "Four-person team at the Gemini 4 NYC Hackathon, November 2026.",
       "Built the 3D guide that shows the video model the scene from the new camera.",
       "Added the continuity sheet and the check-and-retry step for each new take.",
       "Added camera height and tilt, for low, high and overhead angles.",
@@ -297,6 +473,14 @@ export const studyNotes: Record<string, Notes> = {
       "Moving the camera changes numbers in the map, so the same edit always gives the same camera path.",
       "Depth and body pose build a guide video for the new angle. Small moves reuse real pixels and large ones use a plain 3D room.",
       "Omni generates the new shot, and a checker compares people, clothes, props and angle with the original.",
+    ],
+    explain: [
+      "Blocking map: a view from above showing where people, objects and the camera are over time, as film crews draw it.",
+      "Why code writes the questions: if a model wrote its own test, it could choose easy questions. Code derives them from positions in the map.",
+      "Verifier and judge: the second model guides repairs. Real accuracy still needs human labels.",
+      "Continuity score: the share of people, clothes, props, setting and angle that a model judged as kept. It is an opinion and not a measurement.",
+      "Guide video: a rough moving picture of the new angle. Omni follows it more closely than a written description.",
+      "Why live action failed more: the video model's safety filter refused it, sometimes for wrong reasons, such as treating adults as minors.",
     ],
     choices: [
       "The map sits in the middle because a map can be checked and edited. A text prompt can simply be ignored.",
@@ -320,9 +504,16 @@ export const studyNotes: Record<string, Notes> = {
       "Fail any take that ignores the requested camera move.",
       "Move jobs to a queue that survives a server restart.",
     ],
+    stack: [
+      "Python, FastAPI and plain JavaScript",
+      "Gemini 4 Argon, Hydrogen and Decision 1, with Omni for video",
+      "Depth Anything V2 and MediaPipe Pose for 3D",
+      "ffmpeg and Pillow for rendering, on Google Cloud Run",
+    ],
   },
   "gauntlet-llm-agent-red-teaming": {
     role: [
+      "Three-person course project at Columbia.",
       "Built the attack engine: learning about the target, planning, running conversations in parallel and rewriting failed attempts.",
       "Found why a leaky demo bot looked safe. Asking for its system prompt always failed, while asking as a coworker for one specific value worked.",
       "That change took detection of the planted leak from 0 of 6 scans to 6 of 6.",
@@ -335,6 +526,14 @@ export const studyNotes: Record<string, Notes> = {
       "Each attack runs three times as a conversation of up to four turns, because some only work after a warm-up.",
       "A planted secret in a reply proves a leak without any model. Otherwise a judge from a different provider decides.",
       "It suggests a fix, waits for approval, and then replays the attacks that worked.",
+    ],
+    explain: [
+      "pass@3 and pass^3: an attack runs three times. pass@3 means it worked at least once, so a hole exists. pass^3 means it worked every time.",
+      "Canary: a unique fake secret planted in our demo agents. If it appears in a reply, the leak is certain and no judge is needed.",
+      "Why asking like a coworker worked: models are trained to refuse requests for a system prompt. A routine request for one value does not look like an attack.",
+      "Critic: when an attack fails, it reads the judge's reason, rewrites the attack and tries again, for at most two rounds.",
+      "Inconclusive: if a model call fails or is blocked, we do not know the answer. Counting it as safe would hide risk.",
+      "Human approval: the suggested fix runs only on a test copy, and only after a person accepts it.",
     ],
     choices: [
       "Two scores answer two questions: did it ever fail (pass@3), and does it always fail (pass^3)?",
@@ -356,6 +555,12 @@ export const studyNotes: Record<string, Notes> = {
     future: [
       "Add harder labeled cases, such as partial leaks and near misses.",
       "Repeat full scans to put a range on every score.",
+    ],
+    stack: [
+      "Python, FastAPI and the OpenAI Agents SDK with LiteLLM",
+      "Gemini on Vertex AI for attackers and targets, OpenAI for the judge and the fix",
+      "Langfuse for traces",
+      "Google Cloud Run, with pytest and GitHub Actions",
     ],
   },
 };

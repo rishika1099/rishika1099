@@ -29,7 +29,11 @@ export default function BloomStudy({ project, slug }: {
   // One point per line, the way the editor's text box stores them.
   const points = (key: string) => {
     const lines = field(key).split("\n").map(line => line.trim()).filter(Boolean);
-    return lines.length > 0 && <ul>{lines.map((line, i) => <li key={i}>{line}</li>)}</ul>;
+    return lines.length > 0 && <ul>{lines.map((line, i) => {
+      // "Term: meaning" points lead with the term in bold.
+      const colon = key === "explain" ? line.indexOf(": ") : -1;
+      return <li key={i}>{colon > 0 && <strong>{line.slice(0, colon + 1)}</strong>}{line.slice(colon + 1)}</li>;
+    })}</ul>;
   };
   const passage = (key: string, list = "") => field(key) && <section>{title(key)}<p>{field(key)}</p>{points(list)}</section>;
   const article = project.article || (project.demo?.includes("substack.com/") ? project.demo : undefined);
@@ -59,6 +63,7 @@ export default function BloomStudy({ project, slug }: {
         </ReadmeDiagram>
         {points("how")}
       </section>}
+      {field("explain") && <section>{title("explain")}{points("explain")}</section>}
       {passage("decision", "choices")}
       {passage("method")}
       <section>
@@ -70,6 +75,7 @@ export default function BloomStudy({ project, slug }: {
       </section>
       {passage("reading")}
       <div className={styles.columns}>{passage("lesson", "limits")}{passage("next", "future")}</div>
+      {field("stack") && <section>{title("stack")}{points("stack")}</section>}
       <section>
         {title("try")}
         <div className="flex flex-wrap gap-5">
