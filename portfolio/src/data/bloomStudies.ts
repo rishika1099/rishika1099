@@ -114,9 +114,9 @@ const studies: Record<string, Study> = {
       ["Draft", "Pass the structured research to a drafting agent for an educational summary."],
     ],
     decision: "Separate agents make each stage easier to evaluate, at the cost of more calls and handoffs.",
-    results: "On 50 held-out cases, the right statute came first 92% of the time and was always in the top five. Every cited statute exists in the U.S. Code.",
-    lesson: "Finding the right law is not the same as explaining it. Only 56% of the explanations were fully supported by the facts.",
-    next: "I’d have a lawyer review the test cases, then work on the explanations.",
+    results: "On 50 held-out cases, search put the right statute first 92% of the time and always in the top five. Every cited statute exists in the U.S. Code, and 89% of explanations were fully supported.",
+    lesson: "Finding the right law is not the same as explaining it. At first only 55% of explanations were supported, because the drafter saw just the start of each law.",
+    next: "I’d have a lawyer review the test cases, then make the explanations more specific.",
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
     problem: "Picking a recipe is easy until the pantry, dietary goals and the rest of the week all need to line up.",

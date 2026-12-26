@@ -371,6 +371,7 @@ export const studyNotes: Record<string, Notes> = {
       "Every query searches the full U.S. Code three ways: by meaning, by keywords (BM25) and by exact citation.",
       "The rankings are merged into 40 candidates. A model then re-ranks them and keeps the best eight, and the agent picks three to five.",
       "Precedent search uses Tavily, limited to trusted legal sites, and returns up to three opinions or none.",
+      "The drafter gets the official text of each statute and the user's own words, and explains why each law may apply.",
       "A final step in plain code looks up every cited statute, replaces the quote with the official text and flags any citation that does not exist.",
     ],
     explain: [
@@ -380,6 +381,7 @@ export const studyNotes: Record<string, Notes> = {
       "Chunks: the embedding model reads only about 200 words, and about half of the sections are longer. Splitting them into 150-word pieces makes the whole law searchable.",
       "Rank fusion: meaning scores and keyword scores use different scales, so I combine positions and not scores.",
       "Held-out cases: 50 scenarios written before the search was changed and never used for tuning, so the score is not a memory test.",
+      "Why explanations were weak at first: the drafter saw only the first 600 characters of each law and filled in the rest from memory. With the official text, the user's own words and better instructions, supported explanations rose from 55% to 89%.",
       "Real but not relevant: the citation check proves that a statute exists and is quoted correctly. It does not prove that it applies.",
     ],
     choices: [
@@ -390,21 +392,23 @@ export const studyNotes: Record<string, Notes> = {
       "The input is checked for unsafe requests and for text that tries to give the model orders.",
     ],
     numbers: [
-      "The right statute came first in 92% of 50 held-out cases (95% interval: 81% to 97%) and in the top five in all of them.",
+      "Search put the right statute first in 92% of 50 held-out cases (95% interval: 81% to 97%) and in the top five in all of them. The full pipeline listed it first in 94%.",
       "Meaning search alone put it first 38% of the time and keyword search alone 50%. Together with reranking they reach 92%.",
       "The index holds 50,819 sections, split into 221,355 chunks.",
       "Every cited statute exists in the U.S. Code, and all 50 drafts were usable.",
-      "A case costs about $0.045 in model calls and typically takes 62 seconds.",
+      "89% of explanations were fully supported by the facts and the law, up from 55%. Needless doubts fell from 22% to 2%.",
+      "A case costs about $0.047 in model calls and typically takes about a minute.",
     ],
     limits: [
-      "Only 56% of the \"why relevant\" explanations were fully supported by the facts. Often the facts leave one requirement open.",
+      "The explanations became less specific: 82% tie a stated fact to a specific rule, down from 91%.",
+      "Explanations are graded by the same model that writes them, which tends to be lenient.",
       "An AI assistant wrote the test cases and labels. No lawyer has reviewed them.",
-      "About 71% of precedent links look like court opinions, and nobody has checked how the holdings are described.",
+      "About 68% of precedent links look like court opinions, and nobody has checked how the holdings are described.",
       "Search relies on the model to write good queries. The raw scenario alone found the right law first in only 8% of cases.",
     ],
     future: [
       "Have a lawyer review the test cases and the choice of main statute.",
-      "Make the drafter say which requirement the facts leave open.",
+      "Find out why the explanations became less specific, using new cases.",
     ],
     stack: [
       "Python and CrewAI",

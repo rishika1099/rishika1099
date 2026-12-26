@@ -80,8 +80,8 @@ export const evidence: Record<string, Evidence> = {
     headline: "Searching all of federal law works when the results are ranked twice.",
     facts: [["50", "Held-out cases"], ["92%", "Right statute first"], ["50,819", "Sections searched"]],
     method: "The main test uses 50 scenarios that were written before the search was changed and never used for tuning. A case counts only when a main statute is found. The same cases were then run with parts of the search switched off, to see what each part adds.",
-    reading: "Meaning and keyword search each miss many cases on their own, but the right law is almost always among the 40 candidates. Reranking moves it to the top. Finding the law is now the strong part. Explaining why it applies is weaker, with 56% of explanations fully supported by the facts.",
-    plots: [{ title: "Right statute ranked first (% of 50 cases)", ceiling: 100, rows: [["Full system", 92], ["Without reranking", 64], ["Keyword search only", 50], ["Meaning search only", 38], ["No LLM", 8]] }],
+    reading: "Meaning and keyword search each miss many cases on their own, but the right law is almost always among the 40 candidates. Reranking moves it to the top. The explanations took a second fix: giving the drafter the official text raised the supported share from 55% to 89%.",
+    plots: [{ title: "Right statute ranked first (% of 50 cases)", ceiling: 100, rows: [["Full system", 92], ["Without reranking", 64], ["Keyword search only", 50], ["Meaning search only", 38], ["No LLM", 8]] }, { title: "Explanations fully supported by the facts and law (%)", ceiling: 100, rows: [["With the official text", 89], ["Before", 55]] }],
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
     source: "results/README.md",
