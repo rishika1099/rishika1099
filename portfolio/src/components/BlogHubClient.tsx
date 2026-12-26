@@ -8,6 +8,9 @@ import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import BlogDoorCard from "@/components/BlogDoorCard";
 
+// the written version of the tour
+const PORTFOLIO_ARTICLE = "https://rishika1099.substack.com/p/data-science-hiding-behind-my-portfolio";
+
 const doors = [
   { href: "/blog/technical", key: "technical", title: "Technical Blogs" },
   { href: "/blog/poems", key: "poems", title: "Poems", locked: true },
@@ -45,14 +48,16 @@ export default function BlogHubClient({
         transition={{ delay: 0.45 }}
         className="mt-8"
       >
-        <Link
-          href="/blog/technical/under-the-hood"
-          className={`${styles.card} overflow-hidden rounded-[2rem] border border-lavender/40 p-7 soft-card`}
+        <div
+          className={`${styles.card} relative overflow-hidden rounded-[2rem] border border-lavender/40 p-7 soft-card`}
         >
           <div className={styles.copy}>
           <p className="font-body text-sm italic text-ink-soft">{t("blog.featured.label")}</p>
           <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
-            {t("blog.featured.title")}
+            {/* the title's link covers the whole card; the Substack one sits above it */}
+            <Link href="/blog/technical/under-the-hood" className="after:absolute after:inset-0 after:content-['']">
+              {t("blog.featured.title")}
+            </Link>
           </h2>
           <p className="mt-2 font-body text-base text-ink-soft">
             {t("blog.featured.description")}
@@ -77,9 +82,17 @@ export default function BlogHubClient({
             <span className="ml-1 inline-block font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
               {t("blog.featured.link")}
             </span>
+            <a
+              href={PORTFOLIO_ARTICLE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-10 inline-block sm:ml-2 font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4"
+            >
+              {t("blog.featured.substack")}
+            </a>
           </div>
           </div>
-        </Link>
+        </div>
       </m.div>
     </PageShell>
   );

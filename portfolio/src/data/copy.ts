@@ -955,6 +955,11 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
     "label": "Featured article link",
     "text": "read the tour →"
   },
+  "blog.featured.substack": {
+    "page": "blog",
+    "label": "Featured article Substack link",
+    "text": "read the article on Substack ↗"
+  },
   "blog.featured.tag.rag": {
     "page": "blog",
     "label": "Featured article tag.rag",
