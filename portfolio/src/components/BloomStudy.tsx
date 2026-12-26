@@ -26,7 +26,12 @@ export default function BloomStudy({ project, slug }: {
   const steps = [1, 2, 3, 4, 5, 6].filter(i => field("step" + i));
   const [stage, setStage] = useState(1);
   const title = (key: string) => <h3>{t("work.study." + key)}</h3>;
-  const passage = (key: string) => field(key) && <section>{title(key)}<p>{field(key)}</p></section>;
+  // One point per line, the way the editor's text box stores them.
+  const points = (key: string) => {
+    const lines = field(key).split("\n").map(line => line.trim()).filter(Boolean);
+    return lines.length > 0 && <ul>{lines.map((line, i) => <li key={i}>{line}</li>)}</ul>;
+  };
+  const passage = (key: string, list = "") => field(key) && <section>{title(key)}<p>{field(key)}</p>{points(list)}</section>;
   const article = project.article || (project.demo?.includes("substack.com/") ? project.demo : undefined);
   const demo = project.demo === article ? undefined : project.demo;
   return (
@@ -38,7 +43,7 @@ export default function BloomStudy({ project, slug }: {
           <div key={i}><dt>{field("caption" + i)}</dt><dd>{field("metric" + i)}</dd></div>
         ))}
       </dl>}
-      <div className={styles.columns}>{passage("problem")}{passage("contribution")}</div>
+      <div className={styles.columns}>{passage("problem")}{passage("contribution", "role")}</div>
       {passage("approach")}
       {steps.length > 0 && <section>
         {title("stages")}
@@ -52,17 +57,19 @@ export default function BloomStudy({ project, slug }: {
           </div>
           <p aria-live="polite" className={styles.detail}>{field("detail" + stage)}</p>
         </ReadmeDiagram>
+        {points("how")}
       </section>}
-      {passage("decision")}
+      {passage("decision", "choices")}
       {passage("method")}
       <section>
         {(field("results") || plots.length > 0) && title("results")}
         {field("results") && <p>{field("results")}</p>}
+        {points("numbers")}
         {plots.map((plot, index) => <StudyPlot key={index} plot={plot} index={index} field={field} />)}
         <a href={project.repo + (authored ? "/blob/HEAD/" + (authored.source ?? "README.md") : "#readme")} target="_blank" rel="noreferrer">{t("work.study.evidence")} ↗</a>
       </section>
       {passage("reading")}
-      <div className={styles.columns}>{passage("lesson")}{passage("next")}</div>
+      <div className={styles.columns}>{passage("lesson", "limits")}{passage("next", "future")}</div>
       <section>
         {title("try")}
         <div className="flex flex-wrap gap-5">

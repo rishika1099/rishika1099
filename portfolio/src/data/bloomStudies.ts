@@ -1,4 +1,5 @@
 import { evidence } from "./studyEvidence";
+import { studyNotes } from "./studyNotes";
 import type { CopyBlock } from "./copy";
 
 // Each stage has a short button label and the explanation revealed on selection.
@@ -165,6 +166,7 @@ for (const [slug, study] of Object.entries(studies)) {
   };
   const { stages, ...sections } = study;
   for (const [field, text] of Object.entries(sections)) add(field, text);
+  for (const [field, points] of Object.entries(studyNotes[slug] ?? {})) add(field, points.join("\n"));
   stages.forEach(([title, detail], index) => {
     add(`step${index + 1}`, title);
     add(`detail${index + 1}`, detail);
