@@ -47,7 +47,7 @@ export const evidence: Record<string, Evidence> = {
     method: "Team KV compared Llama 2 7B variants with an FP16 baseline. Decode speed measures one sequence at a time. The batch comparison holds the batch size at 32 and includes only methods with reported throughput at that size. LongBench provides a separate check on answer quality.",
     reading: "At batch size one, FP16 led the measured quantized variants. At 32, KIVI 2-bit delivered the highest throughput but dropped from 0.291 to 0.273 on LongBench. The 4-bit run retained a score of 0.292. A latency-sensitive chat service and a batch queue would have different reasons to choose a method.",
     plots: [
-      { title: "Decode speed at batch size 1 (tokens/s)", rows: [["FP16", 70], ["KIVI 4-bit", 30], ["KIVI 2-bit", 27], ["TopK", 43]] },
+      { title: "Decode speed at batch size 1 (tokens/s)", rows: [["FP16", 70], ["KIVI 4-bit", 29], ["KIVI 2-bit", 30], ["TopK", 43]] },
       { title: "Throughput at batch size 32 (tokens/s)", rows: [["FP16", 497], ["KIVI 4-bit", 873], ["KIVI 2-bit", 957]] },
       { title: "LongBench overall score", rows: [["FP16", 0.291], ["KIVI 4-bit", 0.292], ["KIVI 2-bit", 0.273], ["TopK", 0.292], ["SnapKV 0.4", 0.295]] },
     ],
