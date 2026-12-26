@@ -35,6 +35,8 @@ export interface Project {
   syncBlurb?: boolean;
   repo: string;
   demo?: string;
+  /** its demo no longer runs, whatever its GitHub page and readme say */
+  demoOff?: true;
   results?: string; // link to an HTML results dashboard, if there is one
   article?: string; // link to a Substack write-up, if there is one
   tags: string[];
@@ -182,7 +184,7 @@ export const projects: Project[] = [
     categories: ["Generative AI", "NLP", "Databases", "Data Visualization"],
     domains: ["Sports"],
     repo: gh("Just-Ask-Coach-Query-SQL-Translation"),
-    demo: "https://just-ask-coach.netlify.app/",
+    demoOff: true,
     tags: ["Text-to-SQL", "ChromaDB", "Claude", "React"],
   },
   {
@@ -228,7 +230,7 @@ export const projects: Project[] = [
     categories: ["Generative AI", "Databases"],
     domains: ["Healthcare", "Sports"],
     repo: gh("Prescribed-Motion-Exercise-Recommendation-LLM"),
-    demo: "https://prescribed-motion.netlify.app",
+    demoOff: true,
     tags: ["Retrieval", "FastAPI", "Claude"],
   },
   {

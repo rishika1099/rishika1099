@@ -250,7 +250,7 @@ export async function getAllProjects(): Promise<Project[]> {
       // hand-written blurbs with metrics aren't clobbered by a terse repo line.
       blurb: p.syncBlurb && r.description?.trim() ? r.description.trim() : p.blurb,
       // Demo link fills a gap from the GitHub homepage; a curated demo wins.
-      demo: p.demo ?? demoAt(r.homepage),
+      demo: p.demoOff ? undefined : p.demo ?? demoAt(r.homepage),
     };
   });
 

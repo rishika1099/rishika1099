@@ -222,6 +222,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       p.tags?.length ? `Tech: ${p.tags.join(", ")}.` : "",
       whole ? `Merged into: ${whole.name}, a bigger project of hers where it is now developed further (${whole.repo}). Its own repository is archived.` : "",
       parts.length ? `Brings together: ${parts.length} of her earlier projects, now archived on their own: ${parts.map((q) => q.name).join("; ")}.` : "",
+      p.demoOff ? "Demo: none any more. It used to have one, which its readme may still link to, but it no longer runs." : "",
       // said in the text, not only on the source chip under the answer: asked for
       // a demo of Folio, the bot was not sure it had one
       `Links: ${[
@@ -241,7 +242,7 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title: p.name,
       kind: "project",
       text: bits.join(" "),
-      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Merged into|Brings together|Tools named in its readme): /.test(b)).join(" ")}`,
+      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Merged into|Brings together|Demo|Tools named in its readme): /.test(b)).join(" ")}`,
       href: p.demo ?? p.repo,
       project: { ...p, blurb: richToText(p.blurb), tools, readme: wholeReadme(readmes[idx]), partOf: whole?.name },
     });
