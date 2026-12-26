@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 364" width="960" height="364" role="img" aria-labelledby="secure-context-to-llm-title secure-context-to-llm-desc">
+<title id="secure-context-to-llm-title">Secure Context architecture</title>
+<desc id="secure-context-to-llm-desc">A client record is split in two: identity goes to an encrypted vault and financial details to a context store. For each task the context is re-keyed with session tokens and cut to what the task needs, keeping at least 10 people who match everything revealed so far. The model sees only that. Real names are restored on the firm&#x27;s side before the advisor reads the reply.</desc>
+<defs>
+<marker id="secure-context-to-llm-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="secure-context-to-llm-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="secure-context-to-llm-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="364" rx="10" fill="#f4f0e8"/>
+<rect x="8" y="32" width="752" height="280" rx="8" fill="rgba(30,28,25,0.025)" stroke="rgba(30,28,25,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="20" y="26" width="88" height="12" rx="2" fill="#f4f0e8"/>
+<text x="24" y="35" fill="#8c857b" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">INSIDE THE FIRM</text>
+<path d="M168,84 L216,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M360,84 L408,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M552,84 L600,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M744,84 L792,84" fill="none" stroke="#3f6c8c" stroke-width="1.2" marker-end="url(#secure-context-to-llm-link)"/>
+<path d="M288,116 L288,234 L408,234" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M504,202 L504,159 L672,159 L672,116" fill="none" stroke="#6f6a62" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M552,234 L600,234" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M864,116 L864,234 L744,234" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<path d="M672,266 L672,294 L96,294 L96,266" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#secure-context-to-llm-arrow)"/>
+<rect x="753" y="66" width="30" height="12" rx="2" fill="#f4f0e8"/>
+<text x="768" y="75" fill="#3f6c8c" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">SEND</text>
+<rect x="238" y="153" width="35" height="12" rx="2" fill="#f4f0e8"/>
+<text x="256" y="162" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">NAMES</text>
+<rect x="522" y="153" width="133" height="12" rx="2" fill="#f4f0e8"/>
+<text x="588" y="162" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">NEW TOKENS EACH SESSION</text>
+<rect x="564" y="216" width="24" height="12" rx="2" fill="#f4f0e8"/>
+<text x="576" y="225" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">MAP</text>
+<rect x="870" y="159" width="35" height="12" rx="2" fill="#f4f0e8"/>
+<text x="888" y="168" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">REPLY</text>
+<rect x="364" y="276" width="41" height="12" rx="2" fill="#f4f0e8"/>
+<text x="384" y="285" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">ANSWER</text>
+<rect x="24" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="62" width="24" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="71" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">CRM</text>
+<text x="36" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Client record</text>
+<text x="36" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">fields + notes</text>
+<rect x="216" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="228" y="62" width="40" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="232" y="71" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">DETECT</text>
+<text x="228" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Find identities</text>
+<text x="228" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">names · accounts</text>
+<rect x="408" y="52" width="144" height="64" rx="6" fill="#ebe4d6" stroke="#6f6a62" stroke-width="1"/>
+<rect x="420" y="62" width="77" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="424" y="71" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">CONTEXT STORE</text>
+<text x="420" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Financial details</text>
+<text x="420" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">tokens, no names</text>
+<rect x="600" y="52" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="612" y="62" width="51" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="616" y="71" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">MINIMIZE</text>
+<text x="612" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Share the least</text>
+<text x="612" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">k ≥ 10 · ledger</text>
+<rect x="792" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<rect x="804" y="62" width="72" height="12" rx="2" fill="none" stroke="#3f6c8c" stroke-width="0.8"/>
+<text x="808" y="71" fill="#3f6c8c" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">LLM PROVIDER</text>
+<text x="804" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Do the task</text>
+<text x="804" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">sees no names</text>
+<rect x="408" y="202" width="144" height="64" rx="6" fill="#ebe4d6" stroke="#6f6a62" stroke-width="1"/>
+<rect x="420" y="212" width="82" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="424" y="221" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">IDENTITY VAULT</text>
+<text x="420" y="240" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Encrypted names</text>
+<text x="420" y="254" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">AES-GCM · audited</text>
+<rect x="600" y="202" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="212" width="45" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="221" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">RESTORE</text>
+<text x="612" y="240" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Put names back</text>
+<text x="612" y="254" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">check the reply</text>
+<rect x="24" y="202" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="212" width="45" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="221" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">ADVISOR</text>
+<text x="36" y="240" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Reads the reply</text>
+<text x="36" y="254" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">with real names</text>
+<line x1="24" y1="324" x2="936" y2="324" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="340" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE MINIMIZER</text>
+<rect x="184" y="340" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="208" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="254" y="340" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="278" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+<rect x="380" y="340" width="16" height="10" rx="2" fill="#ebe4d6" stroke="#6f6a62" stroke-width="1"/>
+<text x="404" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">DATA STORE</text>
+<rect x="484" y="340" width="16" height="10" rx="2" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<text x="508" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">OUTSIDE SERVICE</text>
+<line x1="616" y1="345" x2="632" y2="345" stroke="#6f6a62" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="640" y="348" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">SIDE PATH</text>
+</svg>

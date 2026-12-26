@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="colon-cancer-trial-causal-analysis-title colon-cancer-trial-causal-analysis-desc">
+<title id="colon-cancer-trial-causal-analysis-title">Colon cancer trial analysis</title>
+<desc id="colon-cancer-trial-causal-analysis-desc">Public trial data on 929 patients feeds causal diagrams that decide what each model may adjust for. Five questions follow: the randomized effect, the same effect as if the trial were observational, who benefits more, how much works through preventing recurrence, and whether the result carries to a wider population. Sensitivity checks lead to a report and an interactive explorer.</desc>
+<defs>
+<marker id="colon-cancer-trial-causal-analysis-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="colon-cancer-trial-causal-analysis-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="colon-cancer-trial-causal-analysis-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="540" rx="10" fill="#f4f0e8"/>
+<rect x="392" y="32" width="176" height="452" rx="8" fill="rgba(30,28,25,0.025)" stroke="rgba(30,28,25,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="404" y="26" width="82" height="12" rx="2" fill="#f4f0e8"/>
+<text x="408" y="35" fill="#8c857b" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">FIVE QUESTIONS</text>
+<path d="M360,260 L384,260 L384,84 L408,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M360,260 L384,260 L384,172 L408,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M360,260 L408,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M360,260 L384,260 L384,348 L408,348" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M360,260 L384,260 L384,436 L408,436" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M552,84 L576,84 L576,260 L600,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M552,172 L576,172 L576,260 L600,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M552,260 L600,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M552,348 L576,348 L576,260 L600,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M552,436 L576,436 L576,260 L600,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M168,260 L216,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<path d="M744,260 L792,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#colon-cancer-trial-causal-analysis-arrow)"/>
+<rect x="24" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="238" width="61" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="247" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">TRIAL DATA</text>
+<text x="36" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">929 patients</text>
+<text x="36" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">death + recurrence</text>
+<rect x="216" y="228" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="228" y="238" width="45" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="232" y="247" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">DAGITTY</text>
+<text x="228" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Causal diagrams</text>
+<text x="228" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">what to adjust for</text>
+<rect x="408" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="62" width="88" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="71" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">Q1 · RANDOMIZED</text>
+<text x="420" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Does it work?</text>
+<text x="420" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">Cox · 5-year RMST</text>
+<rect x="408" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="150" width="104" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="159" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">Q2 · OBSERVATIONAL</text>
+<text x="420" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Same answer?</text>
+<text x="420" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">IPW · AIPW · DML</text>
+<rect x="408" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="238" width="98" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="247" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">Q3 · WHO BENEFITS</text>
+<text x="420" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Effect by patient</text>
+<text x="420" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">causal forest</text>
+<rect x="408" y="316" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="326" width="82" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="335" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">Q4 · MEDIATION</text>
+<text x="420" y="354" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">How does it work?</text>
+<text x="420" y="368" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">through recurrence</text>
+<rect x="408" y="404" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="414" width="82" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="423" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">Q5 · TRANSPORT</text>
+<text x="420" y="442" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Does it carry over?</text>
+<text x="420" y="456" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">synthetic SEER</text>
+<rect x="600" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="238" width="67" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="247" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">SENSITIVITY</text>
+<text x="612" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Stress the answers</text>
+<text x="612" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">E-values · bounds</text>
+<rect x="792" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="238" width="40" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="247" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">OUTPUT</text>
+<text x="804" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Report + explorer</text>
+<text x="804" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">Quarto · Shiny</text>
+<line x1="24" y1="500" x2="936" y2="500" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="516" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="524" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE CAUSAL DIAGRAMS</text>
+<rect x="218" y="516" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="242" y="524" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="288" y="516" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="312" y="524" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+</svg>

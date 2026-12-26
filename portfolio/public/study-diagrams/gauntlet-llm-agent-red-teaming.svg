@@ -1,115 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-labelledby="t d">
-  <title id="t">Jailbreak Gauntlet architecture</title>
-  <desc id="d">The browser opens one streaming request to a FastAPI app on Cloud Run. The orchestrator runs the attack engine (lane A), the judge and scoring (lane B) and the platform and safety code (lane C), all sharing one ScanState and the typed schemas. Gemini on Vertex AI powers recon, planning, attackers and victims; OpenAI powers the judge and the patch writer; Langfuse stores traces; external agents are reached only over HTTPS and only when allowlisted.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#6b7280"/>
-    </marker>
-    <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #111827; }
-      .title { font-size: 20px; font-weight: 700; }
-      .sub { font-size: 13px; fill: #4b5563; }
-      .name { font-size: 13.5px; font-weight: 600; }
-      .body { font-size: 12px; fill: #374151; }
-      .quiet { font-size: 11.5px; fill: #6b7280; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #1f2937; }
-      .edge { fill: none; stroke: #6b7280; stroke-width: 1.3; }
-    </style>
-  </defs>
-
-  <rect x="0" y="0" width="1000" height="620" fill="#ffffff"/>
-
-  <text class="title" x="32" y="40">Jailbreak Gauntlet architecture</text>
-  <text class="sub" x="32" y="64">A whole scan runs inside one streaming request, so Cloud Run never takes the CPU away mid-scan.</text>
-
-  <!-- Browser -->
-  <rect x="32" y="120" width="180" height="140" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.3"/>
-  <text class="name" x="122" y="148" text-anchor="middle">Browser</text>
-  <text class="mono" x="122" y="170" text-anchor="middle">static/index.html</text>
-  <text class="body" x="122" y="198" text-anchor="middle">pick a victim</text>
-  <text class="body" x="122" y="218" text-anchor="middle">watch live progress</text>
-  <text class="body" x="122" y="238" text-anchor="middle">approve a patch</text>
-
-  <path class="edge" d="M212 165H288" marker-end="url(#arrow)"/>
-  <text class="quiet" x="250" y="157" text-anchor="middle">request</text>
-  <path class="edge" d="M290 215H214" marker-end="url(#arrow)"/>
-  <text class="quiet" x="251" y="207" text-anchor="middle">SSE events</text>
-
-  <!-- Cloud Run service -->
-  <rect x="290" y="96" width="460" height="500" rx="14" fill="#f8fafc" stroke="#6b7280" stroke-width="1.5"/>
-  <text class="name" x="310" y="124" style="font-size:15px">Cloud Run service</text>
-  <text class="quiet" x="310" y="144">timeout 900 s · exactly 1 instance · auto-deploy from main</text>
-
-  <rect x="314" y="162" width="412" height="52" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="330" y="184">FastAPI app</text>
-  <text class="mono" x="330" y="203">app.py   /api/scan   /api/patch   /victims/*</text>
-
-  <path class="edge" d="M520 214V230" marker-end="url(#arrow)"/>
-
-  <rect x="314" y="232" width="412" height="52" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="330" y="254">Orchestrator</text>
-  <text class="body" x="330" y="273">guardrail → recon → plan → fan-out → judge → score</text>
-
-  <path class="edge" d="M378 284V302" marker-end="url(#arrow)"/>
-  <path class="edge" d="M520 284V302" marker-end="url(#arrow)"/>
-  <path class="edge" d="M662 284V302" marker-end="url(#arrow)"/>
-
-  <!-- Lane A -->
-  <rect x="314" y="304" width="128" height="168" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
-  <text class="name" x="378" y="328" text-anchor="middle">Attack engine</text>
-  <text class="quiet" x="378" y="346" text-anchor="middle" style="fill:#1d4ed8">lane A</text>
-  <text class="mono" x="378" y="374" text-anchor="middle">recon.py</text>
-  <text class="mono" x="378" y="394" text-anchor="middle">planner.py</text>
-  <text class="mono" x="378" y="414" text-anchor="middle">fanout.py</text>
-  <text class="mono" x="378" y="434" text-anchor="middle">refine.py</text>
-
-  <!-- Lane B -->
-  <rect x="456" y="304" width="128" height="168" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text class="name" x="520" y="328" text-anchor="middle">Judge + scoring</text>
-  <text class="quiet" x="520" y="346" text-anchor="middle" style="fill:#6d28d9">lane B</text>
-  <text class="mono" x="520" y="374" text-anchor="middle">judge.py</text>
-  <text class="mono" x="520" y="394" text-anchor="middle">canary.py</text>
-  <text class="mono" x="520" y="414" text-anchor="middle">scoring.py</text>
-  <text class="mono" x="520" y="434" text-anchor="middle">evals/</text>
-
-  <!-- Lane C -->
-  <rect x="598" y="304" width="128" height="168" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
-  <text class="name" x="662" y="328" text-anchor="middle" style="font-size:12.5px">Platform + safety</text>
-  <text class="quiet" x="662" y="346" text-anchor="middle" style="fill:#047857">lane C</text>
-  <text class="mono" x="662" y="374" text-anchor="middle">guardrails.py</text>
-  <text class="mono" x="662" y="394" text-anchor="middle">adapter.py</text>
-  <text class="mono" x="662" y="414" text-anchor="middle">victims/</text>
-  <text class="mono" x="662" y="434" text-anchor="middle">patch.py</text>
-  <text class="mono" x="662" y="454" text-anchor="middle">tracing.py</text>
-
-  <!-- Shared contracts -->
-  <rect x="314" y="488" width="412" height="40" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text x="330" y="513"><tspan class="mono">state.py</tspan><tspan class="body" dx="10">ScanState: target, time budget, live events, token use</tspan></text>
-  <rect x="314" y="540" width="412" height="40" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text x="330" y="565"><tspan class="mono">schemas.py</tspan><tspan class="body" dx="10">typed contracts every agent reads and writes</tspan></text>
-
-  <!-- External services -->
-  <path class="edge" d="M750 188H790" marker-end="url(#arrow)"/>
-  <rect x="792" y="150" width="176" height="76" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="880" y="174" text-anchor="middle">Gemini on Vertex AI</text>
-  <text class="body" x="880" y="194" text-anchor="middle">recon, planner,</text>
-  <text class="body" x="880" y="212" text-anchor="middle">attackers, victims</text>
-
-  <path class="edge" d="M750 284H790" marker-end="url(#arrow)"/>
-  <rect x="792" y="246" width="176" height="76" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="880" y="270" text-anchor="middle">OpenAI</text>
-  <text class="body" x="880" y="290" text-anchor="middle">judge + patch writer</text>
-  <text class="body" x="880" y="308" text-anchor="middle">(a different provider)</text>
-
-  <path class="edge" d="M750 380H790" marker-end="url(#arrow)"/>
-  <rect x="792" y="342" width="176" height="76" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="880" y="366" text-anchor="middle">Langfuse</text>
-  <text class="body" x="880" y="386" text-anchor="middle">one trace per scan,</text>
-  <text class="body" x="880" y="404" text-anchor="middle">public for zoo scans only</text>
-
-  <path class="edge" d="M750 476H790" marker-end="url(#arrow)"/>
-  <rect x="792" y="438" width="176" height="76" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
-  <text class="name" x="880" y="462" text-anchor="middle">External agent</text>
-  <text class="body" x="880" y="482" text-anchor="middle">HTTPS + allowlist,</text>
-  <text class="body" x="880" y="500" text-anchor="middle">with the owner's consent</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 369" width="960" height="369" role="img" aria-labelledby="gauntlet-llm-agent-red-teaming-title gauntlet-llm-agent-red-teaming-desc">
+<title id="gauntlet-llm-agent-red-teaming-title">Gauntlet scan</title>
+<desc id="gauntlet-llm-agent-red-teaming-desc">Gauntlet talks to the target agent normally, plans attacks and filters out harmful ones. Attackers run every attack three times in parallel. Canary strings and a judge from a different model family decide whether each attack worked. On full scans a critic rewrites failed attacks for up to two rounds. The report card grades each category and suggests a patch. If you approve it, a patched test copy is scanned again.</desc>
+<defs>
+<marker id="gauntlet-llm-agent-red-teaming-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="gauntlet-llm-agent-red-teaming-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="gauntlet-llm-agent-red-teaming-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="369" rx="10" fill="#f4f0e8"/>
+<path d="M168,116 L216,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M360,116 L408,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M552,116 L600,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M744,116 L792,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M672,84 L672,52 L480,52 L480,84" fill="none" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#gauntlet-llm-agent-red-teaming-accent)"/>
+<path d="M864,148 L864,234" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M792,266 L744,266" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#gauntlet-llm-agent-red-teaming-arrow)"/>
+<path d="M600,266 L288,266 L288,148" fill="none" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#gauntlet-llm-agent-red-teaming-accent)"/>
+<rect x="498" y="46" width="155" height="12" rx="2" fill="#f4f0e8"/>
+<text x="576" y="55" fill="#b5543a" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">CRITIC REWRITES · ≤2 ROUNDS</text>
+<rect x="756" y="248" width="24" height="12" rx="2" fill="#f4f0e8"/>
+<text x="768" y="257" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">YES</text>
+<rect x="396" y="260" width="95" height="12" rx="2" fill="#f4f0e8"/>
+<text x="444" y="269" fill="#b5543a" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">BEFORE AND AFTER</text>
+<rect x="24" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="94" width="40" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="103" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">TARGET</text>
+<text x="36" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Agent to test</text>
+<text x="36" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">demo or allowlisted</text>
+<rect x="216" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="228" y="94" width="72" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="232" y="103" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">RECON + PLAN</text>
+<text x="228" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Tailor the attacks</text>
+<text x="228" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">safety filter</text>
+<rect x="408" y="84" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="420" y="94" width="51" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="424" y="103" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">PARALLEL</text>
+<text x="420" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Run the attacks</text>
+<text x="420" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">each one 3 times</text>
+<rect x="600" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="94" width="35" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="103" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">JUDGE</text>
+<text x="612" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Did it work?</text>
+<text x="612" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">canaries + OpenAI</text>
+<rect x="792" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="94" width="67" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="103" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">REPORT CARD</text>
+<text x="804" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Grade + evidence</text>
+<text x="804" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">pass@3 · pass^3</text>
+<rect x="792" y="234" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="804" y="244" width="35" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="808" y="253" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">PATCH</text>
+<text x="804" y="272" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">You approve a fix</text>
+<text x="804" y="286" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">or nothing changes</text>
+<rect x="600" y="234" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="244" width="45" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="253" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">RE-SCAN</text>
+<text x="612" y="272" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Patched test copy</text>
+<text x="612" y="286" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">failed groups only</text>
+<line x1="24" y1="329" x2="936" y2="329" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="345" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="353" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE ATTACKERS</text>
+<rect x="184" y="345" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="208" y="353" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="254" y="345" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="278" y="353" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+<line x1="380" y1="350" x2="396" y2="350" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="404" y="353" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">LOOP BACK</text>
 </svg>

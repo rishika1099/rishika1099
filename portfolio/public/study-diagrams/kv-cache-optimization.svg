@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 482" width="960" height="482" role="img" aria-labelledby="kv-cache-optimization-title kv-cache-optimization-desc">
+<title id="kv-cache-optimization-title">KV cache experiment</title>
+<desc id="kv-cache-optimization-desc">Long prompts run through Llama 2 7B, which builds a key and value cache. The cache is handled in one of four ways: KIVI stores it in 4 or 2 bits, TopK reads only the most useful tokens, SnapKV drops most tokens once, and MLA stores a compressed version using its own checkpoint. Every method decodes in the same loop on one H100, then speed, memory and quality are compared with the full-precision baseline.</desc>
+<defs>
+<marker id="kv-cache-optimization-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="kv-cache-optimization-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="kv-cache-optimization-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="482" rx="10" fill="#f4f0e8"/>
+<rect x="392" y="32" width="176" height="364" rx="8" fill="rgba(30,28,25,0.025)" stroke="rgba(30,28,25,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="404" y="26" width="104" height="12" rx="2" fill="#f4f0e8"/>
+<text x="408" y="35" fill="#8c857b" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">ONE METHOD PER RUN</text>
+<path d="M168,216 L216,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M360,216 L384,216 L384,84 L408,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M552,84 L576,84 L576,216 L600,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M360,216 L384,216 L384,172 L408,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M552,172 L576,172 L576,216 L600,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M360,216 L384,216 L384,260 L408,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M552,260 L576,260 L576,216 L600,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M360,216 L384,216 L384,348 L408,348" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M552,348 L576,348 L576,216 L600,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M744,216 L792,216" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#kv-cache-optimization-arrow)"/>
+<path d="M672,248 L672,406 L288,406 L288,248" fill="none" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#kv-cache-optimization-accent)"/>
+<rect x="394" y="400" width="171" height="12" rx="2" fill="#f4f0e8"/>
+<text x="480" y="409" fill="#b5543a" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">EACH NEW TOKEN JOINS THE CACHE</text>
+<rect x="24" y="184" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="194" width="35" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="203" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">INPUT</text>
+<text x="36" y="222" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Long prompts</text>
+<text x="36" y="236" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">1K to 64K tokens</text>
+<rect x="216" y="184" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="228" y="194" width="61" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="232" y="203" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">LLAMA 2 7B</text>
+<text x="228" y="222" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Build the KV cache</text>
+<text x="228" y="236" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">FP16 baseline</text>
+<rect x="408" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="62" width="29" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="71" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">KIVI</text>
+<text x="420" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Store fewer bits</text>
+<text x="420" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">4-bit or 2-bit</text>
+<rect x="408" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="150" width="29" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="159" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">TOPK</text>
+<text x="420" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Read fewer tokens</text>
+<text x="420" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">best 1,024 + ends</text>
+<rect x="408" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="238" width="40" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="247" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">SNAPKV</text>
+<text x="420" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Drop tokens once</text>
+<text x="420" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">keep 40%</text>
+<rect x="408" y="316" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="420" y="326" width="24" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="424" y="335" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">MLA</text>
+<text x="420" y="354" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Store it compressed</text>
+<text x="420" y="368" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">own checkpoint</text>
+<rect x="600" y="184" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="194" width="51" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="203" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">ONE H100</text>
+<text x="612" y="222" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Decode</text>
+<text x="612" y="236" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">same loop for all</text>
+<rect x="792" y="184" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="194" width="45" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="203" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">RESULTS</text>
+<text x="804" y="222" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Compare</text>
+<text x="804" y="236" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">speed · memory · F1</text>
+<line x1="24" y1="442" x2="936" y2="442" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="458" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="466" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE KV CACHE</text>
+<rect x="178" y="458" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="202" y="466" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="248" y="458" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="272" y="466" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+<line x1="374" y1="463" x2="390" y2="463" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="398" y="466" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">LOOP BACK</text>
+</svg>

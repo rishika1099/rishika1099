@@ -47,7 +47,8 @@ export default function BloomStudy({ project, slug }: {
           <div key={i}><dt>{field("caption" + i)}</dt><dd>{field("metric" + i)}</dd></div>
         ))}
       </dl>}
-      <div className={styles.columns}>{passage("problem")}{passage("contribution", "role")}</div>
+      {passage("problem")}
+      {passage("contribution", "role")}
       {passage("approach")}
       {steps.length > 0 && <section>
         {title("stages")}
@@ -74,7 +75,8 @@ export default function BloomStudy({ project, slug }: {
         <a href={project.repo + (authored ? "/blob/HEAD/" + (authored.source ?? "README.md") : "#readme")} target="_blank" rel="noreferrer">{t("work.study.evidence")} ↗</a>
       </section>
       {passage("reading")}
-      <div className={styles.columns}>{passage("lesson", "limits")}{passage("next", "future")}</div>
+      {passage("lesson", "limits")}
+      {passage("next", "future")}
       {field("stack") && <section>{title("stack")}{points("stack")}</section>}
       <section>
         {title("try")}

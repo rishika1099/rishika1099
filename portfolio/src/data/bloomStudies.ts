@@ -110,13 +110,13 @@ const studies: Record<string, Study> = {
     contribution: "I built a CrewAI workflow that separates intake, statute retrieval, precedent search and drafting.",
     stages: [
       ["Intake", "Extract the issues and possible federal connections from the scenario."],
-      ["Research", "Retrieve U.S. Code excerpts and search separately for relevant precedent."],
+      ["Research", "Search the full U.S. Code, rerank the results, and look separately for relevant precedent."],
       ["Draft", "Pass the structured research to a drafting agent for an educational summary."],
     ],
     decision: "Separate agents make each stage easier to evaluate, at the cost of more calls and handoffs.",
-    results: "On eight labeled scenarios, the first statute was relevant every time. Recall at five was 0.56. The largest gap appeared in identifying federal issues, with F1 of 0.44.",
-    lesson: "Repeated runs can return different search results even with the model temperature set to zero.",
-    next: "I’d replay a fixed set of search results to distinguish retrieval changes from drafting errors.",
+    results: "On 50 held-out cases, the right statute came first 92% of the time and was always in the top five. Every cited statute exists in the U.S. Code.",
+    lesson: "Finding the right law is not the same as explaining it. Only 56% of the explanations were fully supported by the facts.",
+    next: "I’d have a lawyer review the test cases, then work on the explanations.",
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
     problem: "Picking a recipe is easy until the pantry, dietary goals and the rest of the week all need to line up.",

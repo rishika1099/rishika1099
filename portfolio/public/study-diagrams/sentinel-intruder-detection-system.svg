@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="sentinel-intruder-detection-system-title sentinel-intruder-detection-system-desc">
+<title id="sentinel-intruder-detection-system-title">Sentinel architecture</title>
+<desc id="sentinel-intruder-detection-system-desc">Each video frame is checked for people and faces, weapons and fire. Distance, motion, heat and gas readings arrive from Python or a simulated ESP32 over MQTT. One engine combines them into events. A tracker turns events into an incident log on the dashboard, and serious events send an email with a snapshot and an optional Claude report.</desc>
+<defs>
+<marker id="sentinel-intruder-detection-system-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="sentinel-intruder-detection-system-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="sentinel-intruder-detection-system-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="452" rx="10" fill="#f4f0e8"/>
+<rect x="200" y="32" width="176" height="276" rx="8" fill="rgba(30,28,25,0.025)" stroke="rgba(30,28,25,0.16)" stroke-width="0.8" stroke-dasharray="4,3"/>
+<rect x="212" y="26" width="67" height="12" rx="2" fill="#f4f0e8"/>
+<text x="216" y="35" fill="#8c857b" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">EVERY FRAME</text>
+<path d="M168,172 L192,172 L192,84 L216,84" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M360,84 L384,84 L384,172 L408,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M168,172 L216,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M360,172 L408,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M168,172 L192,172 L192,260 L216,260" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M360,260 L384,260 L384,172 L408,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M168,348 L456,348 L456,204" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M552,172 L600,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M744,172 L792,172" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<path d="M504,204 L504,286 L792,286" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#sentinel-intruder-detection-system-arrow)"/>
+<rect x="214" y="342" width="171" height="12" rx="2" fill="#f4f0e8"/>
+<text x="300" y="351" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">DISTANCE · MOTION · HEAT · GAS</text>
+<rect x="602" y="280" width="95" height="12" rx="2" fill="#f4f0e8"/>
+<text x="650" y="289" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">HIGH OR CRITICAL</text>
+<rect x="24" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="150" width="35" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="159" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">VIDEO</text>
+<text x="36" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Camera or clip</text>
+<text x="36" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">webcam · file · URL</text>
+<rect x="24" y="316" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="326" width="45" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="335" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">SENSORS</text>
+<text x="36" y="354" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Simulated readings</text>
+<text x="36" y="368" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">Python or MQTT</text>
+<rect x="216" y="52" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="228" y="62" width="82" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="232" y="71" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">PEOPLE + FACES</text>
+<text x="228" y="90" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Who is there?</text>
+<text x="228" y="104" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">YOLOv8n · ArcFace</text>
+<rect x="216" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="228" y="150" width="45" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="232" y="159" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">WEAPONS</text>
+<text x="228" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Are they armed?</text>
+<text x="228" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">custom YOLOv8 models</text>
+<rect x="216" y="228" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="228" y="238" width="29" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="232" y="247" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">FIRE</text>
+<text x="228" y="266" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Is it burning?</text>
+<text x="228" y="280" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">trained YOLOv8</text>
+<rect x="408" y="140" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="420" y="150" width="77" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="424" y="159" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">FUSION ENGINE</text>
+<text x="420" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Name the event</text>
+<text x="420" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">vision + sensors</text>
+<rect x="600" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="150" width="45" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="159" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">TRACKER</text>
+<text x="612" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Follow the incident</text>
+<text x="612" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">how long · how close</text>
+<rect x="792" y="140" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="150" width="56" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="159" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">STREAMLIT</text>
+<text x="804" y="178" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Live dashboard</text>
+<text x="804" y="192" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">video + log</text>
+<rect x="792" y="254" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="264" width="82" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="273" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">SERIOUS EVENTS</text>
+<text x="804" y="292" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Email the owner</text>
+<text x="804" y="306" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">+ Claude report</text>
+<line x1="24" y1="412" x2="936" y2="412" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="428" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="436" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE FUSION ENGINE</text>
+<rect x="206" y="428" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="230" y="436" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="276" y="428" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="300" y="436" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+</svg>

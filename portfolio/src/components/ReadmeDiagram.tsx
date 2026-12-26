@@ -1,18 +1,21 @@
 import { useFeatureCopy } from "./FeatureCopy";
 
-// Static README snapshots keep GitHub and Mermaid off the page load path.
-const diagrams: Record<string, string[]> = {
-  "folio-clinical-multimodal-rag": ["folio-clinical-multimodal-rag.png"],
-  "doppelganger-ai-email-assistant": ["doppelganger-ai-email-assistant.png"],
-  "secure-context-to-llm": ["secure-context-to-llm.png"],
-  "colon-cancer-trial-causal-analysis": ["trial.svg", "observational.svg"],
-  "sentinel-intruder-detection-system": ["sentinel-intruder-detection-system.png"],
-  "federal-eagle-ai-legal-assistant": ["federal-eagle-ai-legal-assistant.png"],
-  "ruchi-pantry-to-plate-intelligence-platform": ["ruchi-pantry-to-plate-intelligence-platform.png"],
-  "god-shot": ["god-shot.png"],
-  "gauntlet-llm-agent-red-teaming": ["gauntlet-llm-agent-red-teaming.svg"],
-  "ghost-trials-autopsy": ["ghost-trials-autopsy.svg"],
-};
+// Drawn by scripts/readme-diagrams.py, and also used in each project's README.
+// Ghost Trials keeps its own generator in its repo, in the same style.
+const diagrams: Record<string, string[]> = Object.fromEntries([
+  "folio-clinical-multimodal-rag",
+  "doppelganger-ai-email-assistant",
+  "kv-cache-optimization",
+  "secure-context-to-llm",
+  "colon-cancer-trial-causal-analysis",
+  "sentinel-intruder-detection-system",
+  "federal-eagle-ai-legal-assistant",
+  "ruchi-pantry-to-plate-intelligence-platform",
+  "god-shot",
+  "gauntlet-llm-agent-red-teaming",
+  "ghost-trials-autopsy",
+].map(slug => [slug, [`${slug}.svg`]]));
+diagrams["colon-cancer-trial-causal-analysis"].push("trial.svg", "observational.svg");
 
 export function ReadmeDiagram({ slug, name, fallback, children }: {
   slug: string;
@@ -25,7 +28,7 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
   if (!files) return fallback ?? children;
 
   return (
-    <div className="mt-3 grid gap-3">
+    <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3">
       {files.map(file => {
         const src = `/study-diagrams/${file}`;
         const dag = file === "trial.svg" ? "trial" : file === "observational.svg" ? "observational" : null;
@@ -51,11 +54,13 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
         const label = t("work.diagram.alt", { name });
         return (
           <a key={file} href={src} target="_blank" rel="noreferrer"
-            className="block rounded-xl text-sm font-semibold text-ink hover:underline">
+            className="block min-w-0 rounded-xl text-sm font-semibold text-ink hover:underline">
             {/* Use the same original file for the preview and full resolution view. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={label} decoding="async"
-              className="mb-1 max-h-[50vh] w-full rounded-xl bg-white object-contain" />
+            {/* Phones scroll sideways so the labels stay readable. */}
+            <span className="mb-1 block overflow-x-auto rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={label} decoding="async" className="block h-auto w-full min-w-[640px]" />
+            </span>
             {t("work.diagram.expand")} ↗
           </a>
         );
