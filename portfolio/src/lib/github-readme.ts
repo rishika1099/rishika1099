@@ -47,6 +47,13 @@ export async function getReadme(repoUrl: string): Promise<string> {
   }
 }
 
+/**
+ * The repo a project was merged into, read from the note at the top of an
+ * archived one: "> **Archived.** This project is now part of [Name](repo)".
+ */
+export const mergedInto = (md: string): string | undefined =>
+  md.match(/^> \*\*Archived\.\*\* This project is now part of \[[^\]]+\]\((https:\/\/github\.com\/[^/)]+\/[^/)]+)\)/m)?.[1];
+
 // Room for every one of her readmes (the longest is 66,000), and a stop for one
 // that turns out to be a book.
 const WHOLE = 72_000;

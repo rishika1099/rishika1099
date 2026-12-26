@@ -121,6 +121,10 @@ function prettyName(slug: string): string {
     .trim();
 }
 
+/** A repo's homepage, when it is a demo and not a page of GitHub: one links to a folder of screenshots. */
+const demoAt = (homepage: string | null): string | undefined =>
+  homepage && /^https?:\/\/(?!(www\.)?github\.com\/)/.test(homepage) ? homepage : undefined;
+
 interface GhRepo {
   name: string;
   description: string | null;
@@ -227,7 +231,7 @@ export async function getAllProjects(): Promise<Project[]> {
         categories,
         domains,
         repo: r.html_url,
-        demo: r.homepage && /^https?:\/\//.test(r.homepage) ? r.homepage : undefined,
+        demo: demoAt(r.homepage),
         tags,
       };
     });
@@ -236,8 +240,6 @@ export async function getAllProjects(): Promise<Project[]> {
   // (homepage) follow the repo live, with the hand-written values as fallback.
   // The curated name, emoji, categories, domains, tags, and featured flag stay.
   const repoBySlug = new Map(repos.map((r) => [r.name.toLowerCase(), r]));
-  const validHomepage = (h: string | null) =>
-    h && /^https?:\/\//.test(h) ? h : undefined;
   const overrides = await getProjectOverrides();
   const mergedCurated: Project[] = curated.map((p) => {
     const r = repoBySlug.get(p.repo.split("/").pop()!.toLowerCase());
@@ -248,7 +250,7 @@ export async function getAllProjects(): Promise<Project[]> {
       // hand-written blurbs with metrics aren't clobbered by a terse repo line.
       blurb: p.syncBlurb && r.description?.trim() ? r.description.trim() : p.blurb,
       // Demo link fills a gap from the GitHub homepage; a curated demo wins.
-      demo: p.demo ?? validHomepage(r.homepage),
+      demo: p.demo ?? demoAt(r.homepage),
     };
   });
 

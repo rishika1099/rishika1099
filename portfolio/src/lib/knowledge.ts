@@ -7,7 +7,7 @@ import { isResearchEntry } from "@/lib/aboutSections";
 import { detailsToHtml } from "@/lib/copyRender";
 import { getAllProjects } from "@/lib/github-projects";
 import { ROLES, ROLE_SPECS } from "@/lib/recruiter";
-import { getReadme, readmeSnippet, wholeReadme } from "@/lib/github-readme";
+import { getReadme, mergedInto, readmeSnippet, wholeReadme } from "@/lib/github-readme";
 import { toolsIn } from "@/lib/projectGraph";
 import { getSubstackChunks } from "@/lib/substack";
 
@@ -48,6 +48,8 @@ export interface Chunk {
     tools: string[];
     /** all of its readme, handed over when a question is about this project */
     readme: string;
+    /** the name of the bigger project it was merged into, if it was */
+    partOf?: string;
   };
 }
 
@@ -205,13 +207,21 @@ export async function buildKnowledge(): Promise<Chunk[]> {
   // Pull each project's README in parallel so the bot understands the details,
   // not just the one-line blurb. Fetches are cached; failures degrade silently.
   const readmes = await Promise.all(projects.map((p) => getReadme(p.repo)));
+  // Archived projects that live on inside a bigger one. Said on both sides, so
+  // neither is described as if the other did not exist.
+  const byRepo = new Map(projects.map((p) => [p.repo.toLowerCase(), p]));
+  const wholes = readmes.map((md) => byRepo.get(mergedInto(md)?.toLowerCase() ?? ""));
   projects.forEach((p, idx) => {
+    const whole = wholes[idx];
+    const parts = projects.filter((_, i) => wholes[i] === p);
     const tools = toolsIn(`${p.blurb}\n${readmes[idx]}`);
     const bits = [
       `${p.name}: ${richToText(p.blurb)}`,
       p.categories?.length ? `Areas: ${p.categories.join(", ")}.` : "",
       p.domains?.length ? `Domains: ${p.domains.join(", ")}.` : "",
       p.tags?.length ? `Tech: ${p.tags.join(", ")}.` : "",
+      whole ? `Merged into: ${whole.name}, a bigger project of hers where it is now developed further (${whole.repo}). Its own repository is archived.` : "",
+      parts.length ? `Brings together: ${parts.length} of her earlier projects, now archived on their own: ${parts.map((q) => q.name).join("; ")}.` : "",
       // said in the text, not only on the source chip under the answer: asked for
       // a demo of Folio, the bot was not sure it had one
       `Links: ${[
@@ -231,9 +241,9 @@ export async function buildKnowledge(): Promise<Chunk[]> {
       title: p.name,
       kind: "project",
       text: bits.join(" "),
-      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Tools named in its readme): /.test(b)).join(" ")}`,
+      findBy: `${p.name}. ${bits.filter((b) => !/^(Details|Links|Merged into|Brings together|Tools named in its readme): /.test(b)).join(" ")}`,
       href: p.demo ?? p.repo,
-      project: { ...p, blurb: richToText(p.blurb), tools, readme: wholeReadme(readmes[idx]) },
+      project: { ...p, blurb: richToText(p.blurb), tools, readme: wholeReadme(readmes[idx]), partOf: whole?.name },
     });
   });
 

@@ -7,8 +7,8 @@
 // Ranking better does not help, since five is still five.
 //
 // So the projects are also held as a graph. Every project is joined to its
-// areas, its domains, the tools it names, and whether it has a demo or an
-// article, and a question that names one of those is answered by following the
+// areas, its domains, the tools it names, the bigger project it was merged
+// into, and whether it has a demo or an article, and a question that names one of those is answered by following the
 // joins, which gives all of them and an exact count. Nothing here is guessed by
 // a model: the joins are the tags already on the Work page.
 //
@@ -94,8 +94,7 @@ const ARTICLE = "an article about it";
 
 export function buildGraph(chunks: Chunk[], complete: boolean): ProjectGraph {
   const labels = new Map<string, Label>();
-  const join = (says: string, chunk: Chunk, tool = false) => {
-    const key = keyOf(says);
+  const join = (says: string, chunk: Chunk, tool = false, key = keyOf(says)) => {
     if (!labels.has(key)) labels.set(key, { says, projects: new Set(), tool });
     labels.get(key)!.projects.add(chunk);
   };
@@ -108,6 +107,7 @@ export function buildGraph(chunks: Chunk[], complete: boolean): ProjectGraph {
   for (const c of projects) {
     const p = c.project!;
     for (const name of [...p.categories, ...(p.domains ?? [])]) join(name, c);
+    if (p.partOf) join(`${p.partOf} as the bigger project they were merged into`, c, false, keyOf(p.partOf));
     if (p.demo) join(DEMO, c);
     if (p.article) join(ARTICLE, c);
   }
