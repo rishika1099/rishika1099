@@ -7,10 +7,17 @@ import { frameStyle, type Frame } from "@/lib/frame";
 import { shuffled } from "@/lib/shuffled";
 
 // Three sets of flowers, each grouped by colour. The two pixel sets, which have
-// stems, share a ring. The painted ones, which are only blooms, get their own.
+// stems, share a ring. The painted ones, which are only blooms, come in three
+// styles that look odd side by side, so each style gets its own.
+
+/** "basic 1 11, rare 5" as file names: basic-01, basic-11, rare-05 */
+const files = (list: string) => list.split(", ").flatMap(sheet => {
+  const [name, ...numbers] = sheet.split(" ");
+  return numbers.map(n => `${name}-${n.padStart(2, "0")}`);
+});
 
 // the painted ones, all 180: each sheet and the numbers on it of that colour
-const painted = Object.fromEntries(Object.entries({
+const painted = Object.entries({
   red: "basic 1 11 19, fantasy 9, magical 9, rare 5 13, tropical 1 7 16, vintage 9",
   orange: "basic 6 16, fantasy 6, magical 4 18, rare 8, spring 2 10 16 23 25, tropical 2 11 13, vintage 4 18",
   yellow: "basic 3 10, fantasy 2 10 17, magical 13, rare 2 15 19, spring 3 13 19 28, tropical 4 8 18, vintage 13",
@@ -20,10 +27,20 @@ const painted = Object.fromEntries(Object.entries({
   pink: "basic 2 7 12 17, fantasy 5 12 16, magical 3 11, rare 7 16, spring 1 6 9 12 17 21 26 27, tropical 3 9 15, vintage 3 11, water 29",
   white: "basic 4 13 18, fantasy 4 13, magical 10 17, rare 3 9, spring 7, tropical 14, vintage 10 17, water 3 7 10 16 23 26",
   rainbow: "basic 20, fantasy 19 20, magical 7 19 20, rare 12 20, spring 14 29 30, tropical 19, vintage 7 19 20, water 19",
-}).map(([colour, sheets]) => [colour, sheets.split(", ").flatMap(sheet => {
-  const [name, ...numbers] = sheet.split(" ");
-  return numbers.map(n => `${name}-${n.padStart(2, "0")}`);
-})]));
+});
+// Real-looking garden flowers: the basic sheet and these. The spring sheet is
+// soft pastels, and everything else glows.
+const natural = new Set(files("fantasy 1 2 3 4 5 9 10 12 13 16, tropical 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 19"));
+const styleOf = (file: string) =>
+  file.startsWith("spring") ? "pastel" : file.startsWith("basic") || natural.has(file) ? "garden" : "glowing";
+
+/** the painted flowers of one style, by colour, without the colours it lacks */
+const inStyle = (style: string): Record<string, string[]> => Object.fromEntries(
+  painted
+    .map(([colour, list]) => [colour, files(list).filter(file => styleOf(file) === style)] as const)
+    .filter(([, blooms]) => blooms.length),
+);
+
 // the big pixel blooms
 const blossoms: Record<string, string[]> = {
   red: ["rose"],
@@ -55,17 +72,18 @@ const pick = (from: Record<string, string[]>, n: number, type: "png" | "webp"): 
     { file: `${shuffled(from[colour])[0]}.${type}`, crisp: type === "png", colour }
   ));
 
-type Ring = "pixel" | "painted";
+type Ring = "pixel" | "garden" | "pastel" | "glowing";
 
-/** Eight flowers for the ring: all painted, or big and potted ones in turn. */
+/** Eight flowers for the ring: painted ones of one style, or big and potted pixel ones in turn. */
 function gather(ring: Ring): Bloom[] {
   // Try a few and keep the one with the fewest similar neighbours and repeated
   // colours. The pixel sets have seven colours between them, so one comes twice.
+  const style = ring === "pixel" ? {} : inStyle(ring);
   let best: Bloom[] = [];
   let fewest = Infinity;
   for (let tries = 0; tries < 60; tries++) {
     const [big, small] = [pick(blossoms, 4, "png"), pick(potted, 4, "png")];
-    const ringed = ring === "painted" ? pick(painted, 8, "webp") : big.flatMap((bloom, i) => [bloom, small[i]]);
+    const ringed = ring === "pixel" ? big.flatMap((bloom, i) => [bloom, small[i]]) : pick(style, 8, "webp");
     const repeats = ringed.length - new Set(ringed.map(bloom => bloom.colour)).size;
     const clashes = ringed.filter((bloom, i) => alike(bloom, ringed[(i + 1) % ringed.length])).length;
     if (repeats + clashes < fewest) [best, fewest] = [ringed, repeats + clashes];
@@ -77,14 +95,16 @@ function gather(ring: Ring): Bloom[] {
 
 const LAST = "portrait-flowers";
 
-/** The two rings take turns, one a visit. */
+// one a visit: the pixel flowers every other time, the painted styles in between
+const TURNS: Ring[] = ["pixel", "garden", "pixel", "pastel", "pixel", "glowing"];
+
 function nextRing(): Ring {
   try {
-    const next = localStorage.getItem(LAST) === "pixel" ? "painted" : "pixel";
-    localStorage.setItem(LAST, next);
-    return next;
+    const turn = Number(localStorage.getItem(LAST)) || 0; // older visits saved a name here
+    localStorage.setItem(LAST, String((turn + 1) % TURNS.length));
+    return TURNS[turn % TURNS.length];
   } catch {
-    return Math.random() < 0.5 ? "pixel" : "painted"; // storage is switched off
+    return TURNS[Math.floor(Math.random() * TURNS.length)]; // storage is switched off
   }
 }
 
