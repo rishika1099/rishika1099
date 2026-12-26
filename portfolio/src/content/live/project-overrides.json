@@ -2,16 +2,25 @@
   "colon-cancer-trial-causal-analysis": {
     "article": "https://open.substack.com/pub/rishika1099/p/prediction-vs-causation"
   },
+  "doppelganger-ai-email-assistant": {
+    "article": "https://rishika1099.substack.com/p/how-to-teach-an-ai-to-answer-email"
+  },
   "federal-eagle-ai-legal-assistant": {
+    "article": "https://rishika1099.substack.com/p/how-to-keep-an-ai-from-inventing",
     "featured": true
   },
+  "folio-clinical-multimodal-rag": {
+    "article": "https://rishika1099.substack.com/p/turn-medical-papers-into-answers"
+  },
   "gauntlet-llm-agent-red-teaming": {
+    "article": "https://rishika1099.substack.com/p/attack-your-ai-agent-before-someone",
     "featured": true
   },
   "ghost-trials-autopsy": {
     "featured": false
   },
   "god-shot": {
+    "article": "https://rishika1099.substack.com/p/how-to-film-a-scene-again-without",
     "featured": true
   },
   "just-ask-coach-query-sql-translation": {
@@ -30,7 +39,11 @@
   "ruchi-pantry-to-plate-intelligence-platform": {
     "featured": true
   },
+  "secure-context-to-llm": {
+    "article": "https://rishika1099.substack.com/p/hiding-the-name-isnt-enough"
+  },
   "sentinel-intruder-detection-system": {
+    "article": "https://rishika1099.substack.com/p/how-to-build-an-alarm-that-doesnt",
     "blurb": "An intruder-detection system fusing simulated Wokwi hardware sensors with computer vision (YOLO person + weapon detection, fire, and face recognition), wired to a Streamlit dashboard with real-time email alerts.",
     "categories": [
       "Internet of Things",
