@@ -190,14 +190,24 @@ const boats = [
 // lamplight, no two neighbours quite the same
 const lamps = ["#f0c48a", "#e2ab74", "#f6d9a8", "#d9a070"];
 
+// The bridge's hanging ropes, cable to roadway: [x, top, bottom]
+const ropes = [
+  [233, 134.5, 162.2], [228, 141, 164], [223, 147, 165.8], [218, 152.6, 167.6], [213, 158, 169.4], [208, 163.3, 171.1],
+  [277, 134, 153.4], [282.5, 135, 152], [288, 136, 150.6], [293.5, 137, 149.2], [299, 138, 147.8], [304.5, 139, 146.4],
+].map(([x, top, bottom]) => `M${x} ${top}V${bottom}`).join("");
+
 // `windows` are spots on the front buildings, in a shuffled order that never
 // changes, so the same photo count always lights the same ones
 function SkylineScene({ count }: { count: number }) {
-  return <svg viewBox="0 -27 320 410" preserveAspectRatio="xMidYMid slice" className={styles.art} aria-hidden="true">
+  return <svg viewBox="0 -27 320 410" preserveAspectRatio="xMinYMid slice" className={styles.art} aria-hidden="true">
     <image href={art("dusk")} y="-55" width="320" height="410" />
-    <g className={styles.distantCity}><image href={art("skyline-far")} x="-8" y="91.3" width="243.7" height="99.7" /></g>
+    <g className={styles.distantCity}><image href={art("skyline-far")} x="69" y="91.3" width="166.7" height="99.7" /></g>
     <g className={styles.nearCity}>
       <image href={art("skyline")} x="-8" y="89.0" width="394.7" height="105.0" />
+      <g fill="none" stroke="#5b4957" strokeLinecap="round">
+        <path d="M238 127.6Q215 157 196.5 175.2" strokeWidth="1.5" />
+        <path d={ropes} strokeWidth=".45" opacity=".85" />
+      </g>
       {windows.slice(0, count).map(([x, y], i) => <rect
         key={`${x}-${y}`} className={styles.window} style={{ animationDelay: `${i % 7 * -1.1}s` }}
         x={x - .6} y={y - .9} width="1.2" height="1.8" fill={lamps[i % lamps.length]}
