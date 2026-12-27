@@ -4,6 +4,7 @@
 import type { Doc } from "@/lib/content";
 import { categorize, detectDomains } from "@/lib/tagRules";
 import { classifyTexts } from "@/lib/classify";
+import { decodeEntities } from "@/lib/htmlText";
 import { readSeries } from "@/lib/series";
 
 const FEED = "https://rishika1099.substack.com/feed";
@@ -24,15 +25,7 @@ function stripTag(block: string, tag: string): string {
 }
 
 function htmlToText(html: string, maxChars = 2600): string {
-  const text = html
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+  const text = decodeEntities(html.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
   return text.length > maxChars ? text.slice(0, maxChars) + "…" : text;
@@ -46,7 +39,7 @@ export async function getSubstackChunks(): Promise<WritingChunk[]> {
     const items = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
     return items
       .map((item, i) => {
-        const title = stripTag(item, "title");
+        const title = decodeEntities(stripTag(item, "title"));
         const href = stripTag(item, "link");
         const body = stripTag(item, "content:encoded") || stripTag(item, "description");
         const text = htmlToText(body);
@@ -80,7 +73,7 @@ export async function getSubstackPosts(): Promise<Doc[]> {
 
     const parsed = items
       .map((item, i) => {
-        const title = stripTag(item, "title");
+        const title = decodeEntities(stripTag(item, "title"));
         const link = stripTag(item, "link");
         const pub = stripTag(item, "pubDate");
         const body = stripTag(item, "content:encoded");

@@ -7,6 +7,7 @@
 // An item split into "Part A: ... Part B: ..." becomes two parts, 5A and 5B.
 
 import type { Doc } from "@/lib/content";
+import { decodeEntities } from "@/lib/htmlText";
 
 export interface PlannedPart {
   number: number;
@@ -40,15 +41,7 @@ export const partLabel = (p: { number: number; letter?: string }) => `${p.number
 const HERE = /\(\s*you are here\s*\)/i;
 
 function plainText(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
+  return decodeEntities(html.replace(/<[^>]+>/g, ""))
     .replace(/\s+/g, " ")
     .trim();
 }
