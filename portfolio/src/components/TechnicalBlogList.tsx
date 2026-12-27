@@ -14,9 +14,11 @@ const ALL = "all";
 // pink, peach, blue, mint, lavender: the pills take turns
 const PILLS = ["#ffd0dd", "#ffdcbd", "#c9e0fc", "#c3ebd6", "#e0d3fb"];
 
+const tagsOf = (p: Doc): string[] => [...new Set<string>([...(p.domains ?? []), ...(p.tech ?? [])])];
+
 /** Every word typed appears somewhere on the card. Instant, and works offline. */
 function mentions(post: Doc, query: string) {
-  const card = [post.title, post.excerpt, post.series?.name, ...(post.domains ?? []), ...(post.tech ?? [])]
+  const card = [post.title, post.excerpt, post.series?.name, ...tagsOf(post)]
     .join(" ")
     .toLowerCase();
   return query.toLowerCase().split(/\s+/).every((word) => card.includes(word));
@@ -25,6 +27,7 @@ function mentions(post: Doc, query: string) {
 export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; shelves: Record<string, Shelf> }) {
   const t = useFeatureCopy();
   const [active, setActive] = useState<string>(ALL);
+  const [chosen, setChosen] = useState("");
   const [query, setQuery] = useState("");
   // what the server found by meaning, and for which words
   const [found, setFound] = useState<{ q: string; ids: string[] } | null>(null);
@@ -50,15 +53,28 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
 
   const { series, rest } = groupSeries(posts);
   const groups = [
-    ...series.map((s) => ({ id: `series:${s.name}`, name: s.name, series: s, items: [] as Doc[] })),
     ...SHELVES.map((id) => ({
       id: id as string,
       name: t(`blog.shelf.${id}`),
       series: null,
-      items: rest.filter((p) => (shelves[articleId(p)] ?? "llm") === id),
+      items: rest.filter((p) => (shelves[articleId(p)] ?? "thoughts") === id),
     })).filter((g) => g.items.length > 0),
+    ...series.map((s) => ({
+      id: `series:${s.name}`,
+      name: s.name,
+      series: s,
+      items: posts.filter((p) => p.series?.name === s.name),
+    })),
   ];
   const picked = groups.filter((g) => active === ALL || g.id === active);
+
+  // the topics on the shelves being shown, the most written about first
+  const counts = new Map<string, number>();
+  for (const p of picked.flatMap((g) => g.items)) for (const tag of tagsOf(p)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  const topics = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  // a topic the newly picked shelf doesn't have lets go by itself
+  const topic = counts.has(chosen) ? chosen : "";
+  const howMany = (n: number) => t(n === 1 ? "blog.shelf.one" : "blog.shelf.count", { count: n });
 
   const settled = found?.q === q;
   const byMeaning = settled ? found.ids.flatMap((id) => posts.find((p) => articleId(p) === id) ?? []) : [];
@@ -109,11 +125,32 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                   {g.name}
                 </button>
               ))}
+              {topics.length > 1 && (
+                <select
+                  value={topic}
+                  onChange={(e) => setChosen(e.target.value)}
+                  aria-label={t("blog.topic.label")}
+                  className={`w-40 rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink ${topic ? "ring-2 ring-ink" : ""}`}
+                >
+                  <option value="">{t("blog.topic.any")}</option>
+                  {topics.map(([tag, n]) => (
+                    <option key={tag} value={tag}>{`${tag} (${n})`}</option>
+                  ))}
+                </select>
+              )}
             </div>
           )}
 
           <div className="mt-8 space-y-10">
-            {picked.map((g) =>
+            {topic && (
+              <section aria-label={topic}>
+                <h2 className="font-body text-xl font-bold text-ink">
+                  {topic} <span className="font-body text-sm font-normal text-ink-soft">{howMany(counts.get(topic) ?? 0)}</span>
+                </h2>
+                <Grid posts={picked.flatMap((g) => g.items).filter((p) => tagsOf(p).includes(topic))} />
+              </section>
+            )}
+            {!topic && picked.map((g) =>
               g.series ? (
                 <SeriesShelf key={g.id} series={g.series} />
               ) : (
@@ -121,7 +158,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                   <h2 className="font-body text-xl font-bold text-ink">
                     {g.name}{" "}
                     <span className="font-body text-sm font-normal text-ink-soft">
-                      {t("blog.shelf.count", { count: g.items.length })}
+                      {howMany(g.items.length)}
                     </span>
                   </h2>
                   {active === ALL ? (

@@ -8,7 +8,7 @@ import type { Doc } from "@/lib/content";
 import { putStore, readStore, srcHash, type Cached } from "@/lib/genCache";
 import { richToText } from "@/lib/richHtml";
 import { getSubstackChunks } from "@/lib/substack";
-import { getTechnicalPosts } from "@/lib/technicalPosts";
+import { getTechnicalPosts, projectArticles } from "@/lib/technicalPosts";
 import { dot, normalize } from "@/lib/vectors";
 import { SHELF_MEANING, SHELVES, shelfOf, type Shelf } from "@/data/articleShelves";
 
@@ -60,12 +60,15 @@ const STORE = "article-shelves-v1";
 
 /**
  * Which shelf each article is on, by article id. Parts of a series are left
- * out. A new article waits on the language model shelf for the visit that asks a model
- * where it belongs, and the answer is kept until its title or subtitle changes.
+ * out. One that writes up a project is something she built. Any other new article
+ * waits under food for thought for the visit that asks a model where it belongs,
+ * and the answer is kept until its title or subtitle changes.
  */
 export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf>> {
   const single = posts.filter((p) => !p.series);
-  const fresh = single.filter((p) => !shelfOf[articleId(p)]);
+  const projects = await projectArticles();
+  const known = (p: Doc) => shelfOf[articleId(p)] ?? (projects.has(articleId(p)) ? "built" : undefined);
+  const fresh = single.filter((p) => !known(p));
   const picks = fresh.length ? await readStore(STORE).catch(() => ({}) as Record<string, Cached>) : {};
   const pickOf = (p: Doc) => {
     const pick = picks[articleId(p)];
@@ -80,13 +83,13 @@ export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf
       }
     });
   }
-  return Object.fromEntries(single.map((p) => [articleId(p), shelfOf[articleId(p)] ?? pickOf(p) ?? "llm"]));
+  return Object.fromEntries(single.map((p) => [articleId(p), known(p) ?? pickOf(p) ?? "thoughts"]));
 }
 
 export const SHELF_PROMPT = [
   "Choose the shelf a blog article goes on. The writer builds AI projects and also explains ideas.",
   ...SHELVES.map((s) => `${s}: ${SHELF_MEANING[s]}`),
-  "An app or assistant that answers, writes or suggests with an AI model is llm, even if it also takes photos or has other parts. When the article is mainly about safety, privacy or proof, safety wins.",
+  "A guide that teaches a whole subject is prep, even when an example app runs through it. An article about one project of hers, or what she learned from it, is built.",
   `Answer as JSON: {"shelf": "${SHELVES.join('" | "')}"}`,
 ].join("\n");
 

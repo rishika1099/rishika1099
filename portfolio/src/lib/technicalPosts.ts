@@ -12,7 +12,7 @@ const postSlug = (url?: string) => url?.match(/\/p\/([^/?#]+)/)?.[1];
 
 /** Tags for the articles that write up a project, keyed by article slug: the
  *  project's own, chosen by hand, which beat a guess from the article's text. */
-async function projectTags(): Promise<Map<string, Pick<Doc, "domains" | "tech">>> {
+export async function projectArticles(): Promise<Map<string, Pick<Doc, "domains" | "tech">>> {
   const projects = await getAllProjects().catch(() => []);
   return new Map(
     projects.flatMap((p) => {
@@ -31,7 +31,7 @@ export async function getTechnicalPosts(): Promise<Doc[]> {
     richPostDocs(),
     getSubstackPosts(),
     readBlogOverrides(),
-    projectTags(),
+    projectArticles(),
   ]);
   const localSlugs = new Set(local.map((p) => postSlug(p.external)).filter(Boolean));
   const substack = posts
