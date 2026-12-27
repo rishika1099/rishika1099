@@ -177,15 +177,15 @@ export const projects: Project[] = [
     tags: ["Multi-Agent", "CrewAI", "RAG"],
   },
   {
-    name: "Just Ask Coach: NL → SQL",
+    name: "Athlete Training Assistant",
     emoji: "🏅",
     blurb:
-      "Full-stack RAG pipeline turning natural language into SQL and visualizations for sports performance analytics.",
+      "Helps sports coaches ask questions about their athletes' training data in plain English, then pick exercises that fit each athlete's fatigue, sleep and injuries. Answered 48 of 50 benchmark questions correctly.",
     categories: ["Generative AI", "NLP", "Databases", "Data Visualization"],
-    domains: ["Sports"],
-    repo: gh("Just-Ask-Coach-Query-SQL-Translation"),
-    demoOff: true,
-    tags: ["Text-to-SQL", "ChromaDB", "Claude", "React"],
+    domains: ["Healthcare", "Sports"],
+    repo: gh("Athlete-Training-Assistant"),
+    demo: "https://athlete-training-assistant-351650350866.us-central1.run.app",
+    tags: ["Text-to-SQL", "Retrieval", "ChromaDB", "Claude", "FastAPI", "React"],
   },
   {
     name: "Ruchi: Pantry-to-Plate Intelligence",
@@ -221,17 +221,6 @@ export const projects: Project[] = [
     repo: gh("DSI-Course-Evaluation-Website"),
     demo: "https://dsi-course-evaluation.streamlit.app/",
     tags: ["Streamlit", "LLM Summaries"],
-  },
-  {
-    name: "Prescribed Motion",
-    emoji: "🏃‍♀️",
-    blurb:
-      "AI coaching that maps fitness queries to personalized exercises via two-stage retrieval + LLM re-ranking. FastAPI, PostgreSQL, Claude.",
-    categories: ["Generative AI", "Databases"],
-    domains: ["Healthcare", "Sports"],
-    repo: gh("Prescribed-Motion-Exercise-Recommendation-LLM"),
-    demoOff: true,
-    tags: ["Retrieval", "FastAPI", "Claude"],
   },
   {
     name: "Hey Swiftie: Emotion Verse",

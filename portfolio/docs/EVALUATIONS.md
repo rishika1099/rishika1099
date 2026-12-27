@@ -92,7 +92,7 @@ Two lighter touches that reuse the same machinery:
 
 - **Related projects** ("find similar") rank by cosine similarity over the cached project
   embeddings, the same vectors semantic search uses. Spot check: Folio (clinical RAG) →
-  Dr. Pixel (medical imaging) + Prescribed Motion (LLM retrieval); KV-Cache → other
+  Dr. Pixel (medical imaging) + Prescribed Motion (LLM retrieval, now part of Athlete Training Assistant); KV-Cache → other
   LLM-systems work. Quality is the ranking itself; no separate metric.
 - **ELI5/expert toggle** rewrites blurbs under a strict "keep every fact
   truthful, do not invent" instruction. Manual read-through confirmed the expert voice

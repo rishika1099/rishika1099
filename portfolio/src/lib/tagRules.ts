@@ -113,12 +113,20 @@ interface Repo {
 export const repoText = (r: Repo): string =>
   `${r.name} ${r.description ?? ""} ${(r.topics ?? []).join(" ")} ${r.language ?? ""}`;
 
+// Archived repos whose card was replaced by the project they became. Without
+// this they would return as automatic cards, with demo links that are dead.
+const replaced = new Set([
+  "just-ask-coach-query-sql-translation", // Athlete-Training-Assistant
+  "prescribed-motion-exercise-recommendation-llm", // Athlete-Training-Assistant
+]);
+
 // A fork counts as her project once she has done work in it: team projects
 // live in a teammate's account and are forked here, then pushed to for weeks.
 // A fork she never pushed to (a tutorial, a library she starred the hard way)
 // stays out.
 const DAY_MS = 24 * 60 * 60 * 1000;
 export function workedOn(r: Repo): boolean {
+  if (replaced.has(r.name.toLowerCase())) return false;
   if (!r.fork) return true;
   if (!r.description || !r.created_at || !r.pushed_at) return false;
   return Date.parse(r.pushed_at) - Date.parse(r.created_at) > DAY_MS;
