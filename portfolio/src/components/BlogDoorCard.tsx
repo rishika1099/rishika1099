@@ -201,17 +201,25 @@ const ropes = [
 function SkylineScene({ count }: { count: number }) {
   return <svg viewBox="0 -27 320 410" preserveAspectRatio="xMinYMid slice" className={styles.art} aria-hidden="true">
     <image href={art("dusk")} y="-55" width="320" height="410" />
-    <g className={styles.distantCity}><image href={art("skyline-far")} x="69" y="91.3" width="166.7" height="99.7" /></g>
+    <g className={styles.distantCity}><image href={art("skyline-far")} y="80" width="330" height="110" /></g>
     <g className={styles.nearCity}>
       <image href={art("skyline")} x="-8" y="89.0" width="394.7" height="105.0" />
       <g fill="none" stroke="#5b4957" strokeLinecap="round">
         <path d="M238 127.6Q215 157 196.5 175.2" strokeWidth="1.5" />
         <path d={ropes} strokeWidth=".45" opacity=".85" />
       </g>
+      <Piece name="flatiron" width={15.8} shape={2.921} x={178} y={161} />
       {windows.slice(0, count).map(([x, y], i) => <rect
         key={`${x}-${y}`} className={styles.window} style={{ animationDelay: `${i % 7 * -1.1}s` }}
         x={x - .6} y={y - .9} width="1.2" height="1.8" fill={lamps[i % lamps.length]}
       />)}
+    </g>
+    {/* Lady Liberty, on her island in front of the city */}
+    <g>
+      <ellipse cx="57" cy="202" rx="29" ry="2.6" fill="#1d1c34" opacity=".45" />
+      <path d="M29 201.5q3-4.5 9-4.5h38q6 0 9 4.5q-28 2.6-56 0Z" fill="#4a4450" />
+      <Piece name="liberty" width={38.8} shape={1.961} x={57} y={160.5} />
+      <path d="M31 200q2-3.4 5-2.4q2-2.6 5-.6q3-1.6 5 .8q11 1.4 22 0q2-2.6 5-1q3-2 5 .8q3-.8 5 2.4q-26 2-52 0Z" fill="#3d4344" />
     </g>
     {boats.map(boat => <g key={boat.name} className={styles.boat} style={{ ["--rest" as string]: `${boat.rest}px`, animationDuration: `${boat.seconds}s`, animationDelay: `-${boat.start}s` }}>
       <ellipse cy={boat.y + 1.5} rx={boat.width * .5} ry="1.8" fill="#1d1c34" opacity=".45" />
