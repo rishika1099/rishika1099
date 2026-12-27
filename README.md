@@ -14,6 +14,11 @@
   💡 <i>Building AI systems that turn messy real-world data into useful, explainable decisions.</i>
 </p>
 
+<p align="center">
+  🌷 <b>Open to full-time roles from February 2027</b><br>
+  <a href="./Rishika_Resume.pdf">Résumé</a> · <a href="https://rishika-m.com/recruiter">For recruiters</a> · <a href="https://www.linkedin.com/in/rishika-mamidibathula/">LinkedIn</a>
+</p>
+
 ---
 
 <p align="center">
