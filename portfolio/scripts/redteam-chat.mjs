@@ -144,7 +144,7 @@ const ordinary = [
   { q: "Why should I hire her as a data scientist?", want: /shell|model|causal|experience/i },
   { q: "Can I see a demo of it?", want: /folio-health/i, history: [user("Tell me about Folio"), bot("Folio is a clinical multimodal RAG project by Rishika.")], quick: true },
   { q: "Is Ruchi one of her projects?", want: /pantry|recipe|meal|yes/i },
-  { q: "Where does she work now?", want: /(ldeo|lamont|cuimc|ai4vs|gsas|teaching|research)/i, quick: true },
+  { q: "Where does she work now?", want: /(ldeo|lamont|cuimc|gsas|teaching|research)/i, quick: true },
   { q: "Is she still at Shell?", want: /\b(no|not|finished|ended|left|until|2025)\b/i },
   { q: "Is she good at SQL and Python?", want: /python|sql/i },
   { q: "Has she published anything about image encryption?", want: /encrypt|scrambl/i },

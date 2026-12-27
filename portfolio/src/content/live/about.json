@@ -387,27 +387,6 @@
     },
     {
       "details": [
-        "Developing gaze-augmented deep learning models for glaucoma diagnosis that fuse clinician eye-tracking signals with OCT report features, using expert visual search behaviour as a supervisory signal so model attention aligns with where trained readers actually look.",
-        "Building toward diagnostic systems whose reasoning is auditable by clinicians, addressing the interpretability barrier that keeps automated screening for irreversible vision loss out of routine ophthalmic practice despite strong benchmark performance.",
-        "Contributing to parallel vision workstreams including eye-tracking analysis on age-related macular degeneration B-scans and retinal screening for systemic risk, building shared infrastructure for gaze-conditioned model training across imaging modalities.",
-        "Replicating and extending published gaze-augmented Vision Transformer results, grounding architecture decisions in prior literature rather than ad hoc experimentation."
-      ],
-      "domains": [
-        "Healthcare"
-      ],
-      "icon": "👁️",
-      "note": "Teaching a model to look where an expert looks, so automated glaucoma screening can be checked by the clinician relying on it.",
-      "place": "AI4VS Lab",
-      "section": "research",
-      "tech": [
-        "Computer Vision",
-        "Deep Learning"
-      ],
-      "title": "Ophthalmic AI &amp; Eye Tracking",
-      "when": "Jul 2026 – Present"
-    },
-    {
-      "details": [
         "Built a GPT-4.1-based clinical information extraction system converting unstructured multi-specialty EHR notes into 56 structured cardiac sarcoidosis phenotype variables across a 118-patient cohort, replacing months of manual chart abstraction with an analysis-ready dataset.",
         "Engineered a hybrid regex and LLM de-identification layer, longitudinal record reconstruction across fragmented note histories, and token-aware chunking with multi-pass long-context handling to process documents exceeding model context limits without losing clinical detail.",
         "Designed hallucination-aware validation that flags unsupported extractions rather than silently accepting them, a prerequisite for using LLM output in clinical research where fabricated values propagate into published findings.",

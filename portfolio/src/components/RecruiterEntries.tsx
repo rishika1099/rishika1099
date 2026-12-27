@@ -17,7 +17,7 @@ export default function RecruiterEntries({
   showAttachments = true,
 }: {
   entries: Entry[];
-  /** one across for work, two for research, teaching and education */
+  /** one across for work, two for teaching and education */
   columns?: 1 | 2;
   companyTags?: boolean;
   /** say how many files open with the card, the way the work bars do */

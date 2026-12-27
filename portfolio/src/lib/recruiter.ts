@@ -287,7 +287,7 @@ export function researchForRole(research: Entry[], role: Role): Entry[] {
     })
     .sort((a, b) => b.score - a.score);
 
-  // Everything she has done research on is worth showing: four entries is not a
+  // Everything she has done research on is worth showing: three entries is not a
   // wall of text, and a recruiter reading this wants the whole picture. The
   // score only decides what comes first.
   return scored.map((x) => x.e);

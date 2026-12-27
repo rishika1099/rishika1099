@@ -292,6 +292,7 @@ export default function EntryCard({
   companyTags = false,
   showAttachments = false,
   inlineFiles = false,
+  narrow = false,
   summary,
 }: {
   entry: Entry;
@@ -311,6 +312,11 @@ export default function EntryCard({
    */
   showAttachments?: boolean;
   inlineFiles?: boolean;
+  /**
+   * One of three in a row. The place and dates sit beside the mark, the title
+   * gets the full width under them, and the tags close the card.
+   */
+  narrow?: boolean;
   summary?: string;
   /** set when the card sits on a shelf rather than in a stack */
   className?: string;
@@ -362,7 +368,7 @@ export default function EntryCard({
       data-carousel-item
       className={`group relative rounded-3xl p-5 soft-card transition duration-200 ${className} ${
         hasDetails ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg" : ""
-      } ${showAttachments && !inlineFiles ? "flex flex-col" : ""}`}
+      } ${narrow || (showAttachments && !inlineFiles) ? "flex flex-col" : ""}`}
     >
       {/* The whole card opens it, not just the corner icon. The button sits
           under the content and the content lets clicks through, so a file tile
@@ -399,6 +405,35 @@ export default function EntryCard({
           </span>
         </span>
       )}
+      {narrow ? (
+        <div className={`relative z-10 flex w-full flex-1 flex-col text-left ${hasDetails ? "pointer-events-none" : ""}`}>
+          <div className={`flex items-center gap-3 ${hasDetails ? "pr-9" : ""}`}>
+            <EntryMark entry={entry} />
+            <div className="min-w-0">
+              <div
+                className="rich-passage font-body text-sm font-semibold text-ink-soft"
+                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.place) }}
+              />
+              <div
+                className="rich-passage font-body text-sm italic text-ink-soft"
+                dangerouslySetInnerHTML={{ __html: copyToHtml(entry.when) }}
+              />
+            </div>
+          </div>
+          <EvidenceHtml as="h3"
+            className="rich-passage mt-3 font-body text-lg font-bold leading-snug text-ink"
+            html={copyToHtml(entry.title)}
+          />
+          <EvidenceHtml as="div"
+            className="rich-passage mt-1.5 font-body text-sm text-ink-soft"
+            html={copyToHtml(filledNote)}
+          />
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
+            <DomainChips domains={entry.domains} inline />
+            {entry.tech && <TechChips categories={entry.tech} inline />}
+          </div>
+        </div>
+      ) : (
       <div
         className={`relative z-10 w-full text-left ${shelf ? "row-span-2 grid grid-rows-subgrid" : ""} ${hasDetails ? "pointer-events-none" : ""}`}
       >
@@ -448,6 +483,7 @@ export default function EntryCard({
           </div>
         </div>
       </div>
+      )}
 
       {showAttachments && !inlineFiles && (
         // Above the overlay, so a tile opens the file it shows, and at the foot

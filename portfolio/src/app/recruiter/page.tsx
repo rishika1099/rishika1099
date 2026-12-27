@@ -2,6 +2,7 @@ import { FeatureCopy } from "@/components/FeatureCopy";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
+import ResearchCards from "@/components/ResearchCards";
 import RecruiterEntries from "@/components/RecruiterEntries";
 import RecruiterView from "@/components/RecruiterView";
 import { getAllProjects } from "@/lib/github-projects";
@@ -160,7 +161,7 @@ export default async function Recruiter({
           resumeLabel={t("recruiter.heading.resume")}
         >
           <Heading>{t("recruiter.heading.research")} 🔬</Heading>
-          <RecruiterEntries entries={timeline.filter(isResearchEntry)} companyTags />
+          <ResearchCards entries={timeline.filter(isResearchEntry)} />
 
           <Heading>{t("recruiter.heading.experience")} 💼</Heading>
           <RecruiterEntries
@@ -284,7 +285,7 @@ async function RoleView({
       {research.length > 0 && (
         <>
           <Heading>{t("recruiter.heading.research")} 🔬</Heading>
-          <RecruiterEntries entries={research} companyTags />
+          <ResearchCards entries={research} />
         </>
       )}
 
