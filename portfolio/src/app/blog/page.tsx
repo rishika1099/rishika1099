@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { FeatureCopy } from "@/components/FeatureCopy";
 import BlogHubClient from "@/components/BlogHubClient";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
@@ -19,6 +20,7 @@ export default async function BlogHub() {
     <BlogHubClient
       counts={{ technical: posts.length, poems: poems.length, photography: photos.length }}
       koi={series.length + rest.length}
+      koiSeed={randomInt(2 ** 31)}
       title={<span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["blog.title"]) }} />}
       intro={<span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["blog.intro"]) }} />}
       doorBlurbs={Object.fromEntries(

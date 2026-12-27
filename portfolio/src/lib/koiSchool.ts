@@ -44,9 +44,8 @@ function openWater(random: () => number, pads: Pad[], length: number) {
   return place;
 }
 
-/** Where they start: scattered, and the same on the server and in the browser. */
-export function koiSchool(count: number, pads: Pad[]): Koi[] {
-  let seed = 20;
+/** Where they start: scattered, and the same on the server and in the browser for the same seed. */
+export function koiSchool(count: number, pads: Pad[], seed: number): Koi[] {
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;

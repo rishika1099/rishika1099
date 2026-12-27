@@ -2,7 +2,7 @@
 
 import { useFeatureCopy } from "./FeatureCopy";
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import skylineWindows from "@/data/skylineWindows.json";
 import { koiLength, koiSchool, swim } from "@/lib/koiSchool";
 import styles from "./BlogDoorCard.module.css";
@@ -64,8 +64,8 @@ function useSceneMotion(animate: AnimateScene) {
 const degrees = (radians: number) => round(radians * 180 / Math.PI);
 
 /** the school remembers where everyone is from one frame to the next */
-function koiAnimation(count: number): AnimateScene {
-  const school = koiSchool(count, pads);
+function koiAnimation(count: number, seed: number): AnimateScene {
+  const school = koiSchool(count, pads, seed);
   const length = koiLength(count);
   let last = 0;
   return (nodes, state) => {
@@ -91,8 +91,11 @@ const pads = [
   { x: 246, y: 207, width: 34, name: "pad-2", turn: 65 },
 ];
 
-function PondScene({ count }: { count: number }) {
-  const animate = useMemo(() => koiAnimation(count), [count]);
+function PondScene({ count, seed: given }: { count: number; seed: number }) {
+  // kept from the first render: a page refresh brings a new seed, and following
+  // it would send every koi back to a new start mid-swim
+  const [seed] = useState(given);
+  const animate = useMemo(() => koiAnimation(count, seed), [count, seed]);
   const ref = useSceneMotion(animate);
   const length = koiLength(count);
   return <svg ref={ref} preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
@@ -100,7 +103,7 @@ function PondScene({ count }: { count: number }) {
     <g fill="none" stroke="#c9f0fa" strokeWidth=".7" opacity=".3">
       {[0, 1, 2].map(i => <ellipse key={i} className={styles.ripple} cx={65 + i * 95} cy={65 + i * 49} rx="32" ry="13" style={{ animationDelay: `${i * -3}s` }} />)}
     </g>
-    {koiSchool(count, pads).map(({ x, y, heading }, index) => {
+    {koiSchool(count, pads, seed).map(({ x, y, heading }, index) => {
       const turn = degrees(heading);
       return <g key={index} data-mover transform={`translate(${x} ${y})`}>
         <ellipse transform={`translate(5 9) rotate(${turn})`} rx={length * .42} ry={length * .11} fill="#062638" opacity=".28" />
@@ -150,17 +153,17 @@ function SolarScene({ count }: { count: number }) {
   return <svg ref={ref} viewBox="0 0 320 250" className={styles.art} aria-hidden="true">
     <defs>
       <radialGradient id={`${id}-glow`}><stop stopColor="#ffd88a" stopOpacity=".75" /><stop offset=".35" stopColor="#ffb257" stopOpacity=".3" /><stop offset="1" stopColor="#ff9c4a" stopOpacity="0" /></radialGradient>
-      <radialGradient id={`${id}-star`}><stop stopColor="#fff5d9" stopOpacity=".7" /><stop offset="1" stopColor="#e3baff" stopOpacity="0" /></radialGradient>
+      <radialGradient id={`${id}-star`}><stop stopColor="#fff5d9" stopOpacity=".3" /><stop offset="1" stopColor="#e3baff" stopOpacity="0" /></radialGradient>
     </defs>
     {Array.from({ length: count }, (_, i) => {
-      const width = i % 3 === 0 ? 15 : 10;
+      const size = [4.6, 2.6, 3.4][i % 3];
       return <g key={i} transform={`translate(${12 + (i * 79 + 17) % 296} ${12 + (i * 47 + 13) % 208})`}>
         <g className={styles.star} style={{
           animationDelay: `-${(i * 137) % 3800}ms`,
           animationDuration: `${2800 + (i * 431) % 1700}ms`,
         }}>
-          <circle r={width * .6} fill={`url(#${id}-star)`} />
-          <Piece name="star" width={width} shape={1.08} />
+          <circle r={size * .8} fill={`url(#${id}-star)`} />
+          <path d="M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1Z" transform={`scale(${size})`} fill="#fbeed6" />
         </g>
       </g>;
     })}
@@ -228,7 +231,7 @@ function SkylineScene({ count }: { count: number }) {
   </svg>;
 }
 
-export default function BlogDoorCard({ scene, href, title, blurb, locked, count, marks = count }: { count?: number; /** how many koi, stars or windows to draw, when that isn't one per item */ marks?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
+export default function BlogDoorCard({ scene, href, title, blurb, locked, count, marks = count, koiSeed = 20 }: { count?: number; /** where the koi start, different on every visit */ koiSeed?: number; /** how many koi, stars or windows to draw, when that isn't one per item */ marks?: number; scene: Scene; href: string; title: string; blurb: ReactNode; locked?: boolean }) {
   const t = useFeatureCopy();
   const limit = scene === "technical" ? 24 : scene === "poems" ? 90 : windows.length;
   const unit = Math.max(1, Math.ceil((marks ?? 0) / limit));
@@ -245,7 +248,7 @@ export default function BlogDoorCard({ scene, href, title, blurb, locked, count,
     event.currentTarget.style.setProperty("--drift-x", `${((event.clientX - rect.left)/rect.width-.5)*28}px`);
     event.currentTarget.style.setProperty("--drift-y", `${((event.clientY - rect.top)/rect.height-.5)*18}px`);
   }} onPointerLeave={event => { event.currentTarget.style.setProperty("--drift-x", "0px"); event.currentTarget.style.setProperty("--drift-y", "0px"); }}>
-    <span className={styles.scene}>{scene === "technical" ? <PondScene count={markers} /> : scene === "poems" ? <SolarScene count={markers} /> : <SkylineScene count={markers} />}</span>
+    <span className={styles.scene}>{scene === "technical" ? <PondScene count={markers} seed={koiSeed} /> : scene === "poems" ? <SolarScene count={markers} /> : <SkylineScene count={markers} />}</span>
     <span className={styles.copy}><span className={styles.number}>{t(`blog.art.${scene}.label`)}</span><span className={styles.title}>{t(`blog.art.${scene}.title`) || title}{locked && <span className={styles.lock} aria-label={t("blog.art.locked")}>🔒</span>}<span className={styles.arrow} aria-hidden="true">↗</span></span><span className={styles.blurb}>{blurb}</span>{count !== undefined && <span className={styles.count}>{t(`blog.art.${scene}.${unit === 1 ? "count" : "grouped"}`, { count, unit })}</span>}</span>
   </Link>;
 }

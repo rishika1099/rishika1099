@@ -46,9 +46,9 @@
 @keyframes swim { from { transform: skewY(-5deg); } to { transform: skewY(5deg); } }
 @keyframes pond-ripple { 0% { transform: scale(.6); opacity: 0; } 20% { opacity: .6; } 100% { transform: scale(2.2); opacity: 0; } }
 @keyframes starlight {
-  0%, 100% { opacity: .58; transform: scale(.76); }
-  45% { opacity: 1; transform: scale(1.15); }
-  70% { opacity: .85; transform: scale(.94); }
+  0%, 100% { opacity: .5; transform: scale(.88); }
+  45% { opacity: .95; transform: scale(1.04); }
+  70% { opacity: .75; transform: scale(.97); }
 }
 @keyframes sunlight { 50% { transform: scale(1.12); } }
 @keyframes windowlight { 50% { opacity: .6; } }
