@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { PostTags } from "./ProjectChips";
+import { useFeatureCopy } from "./FeatureCopy";
+import { articleHref } from "@/lib/articleId";
+import { coverThumb } from "@/lib/coverImage";
+import { formatDate } from "@/lib/formatDate";
+import { partLabel } from "@/lib/series";
+import type { Doc } from "@/lib/content";
+
+/** One article: its cover, what it's about, and the way in. */
+export default function ArticleCard({ post }: { post: Doc }) {
+  const t = useFeatureCopy();
+  const className =
+    "flex min-w-0 flex-1 flex-col rounded-3xl p-4 text-ink soft-card transition hover:-translate-y-0.5";
+  const inner = (
+    <>
+      {post.image && (
+        // Substack already sends it small, so next/image has nothing to add
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={coverThumb(post.image, 640)}
+          alt=""
+          width={640}
+          height={427}
+          loading="lazy"
+          decoding="async"
+          className="mb-3 aspect-[3/2] w-full rounded-2xl object-cover"
+        />
+      )}
+      <div className="flex flex-wrap items-center gap-2 px-1 font-body text-xs italic text-ink-soft">
+        {formatDate(post.date)}
+        {post.pinned && (
+          <span data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 text-[10px] font-semibold not-italic text-ink">
+            📌 pinned
+          </span>
+        )}
+      </div>
+      <h3 className="mt-0.5 text-balance px-1 font-display text-base font-semibold leading-snug text-ink">{post.title}</h3>
+      {post.series && (
+        <div className="px-1 font-body text-xs font-semibold text-ink-soft">
+          {t("blog.series.part", { series: post.series.name, number: partLabel(post.series) })}
+        </div>
+      )}
+      <p className="mt-1.5 px-1 font-body text-sm text-ink-soft">{post.excerpt}</p>
+      <div className="mt-auto flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-3">
+        <PostTags domains={post.domains} tech={post.tech} />
+        <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
+          {post.external ? "read on Substack ↗" : "read on →"}
+        </span>
+      </div>
+    </>
+  );
+  return post.external ? (
+    <a href={post.external} target="_blank" rel="noreferrer" className={className}>
+      {inner}
+    </a>
+  ) : (
+    <Link href={articleHref(post)} className={className}>
+      {inner}
+    </Link>
+  );
+}

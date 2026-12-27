@@ -14,11 +14,14 @@ export function Carousel({
   children,
   label = "item",
   aligned = false,
+  still = false,
 }: {
   children: React.ReactNode;
   /** what the dots announce, e.g. "project" or "certification" */
   label?: string;
   aligned?: boolean;
+  /** never moves by itself, for a page with several shelves in view at once */
+  still?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -80,7 +83,7 @@ export function Carousel({
     el.addEventListener("scroll", sync, { passive: true });
 
     const id = setInterval(() => {
-      if (reduced.matches || !onScreen || held || Date.now() < quietUntil) return;
+      if (still || reduced.matches || !onScreen || held || Date.now() < quietUntil) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max < 4) return;
       if (el.scrollLeft >= max - 4) el.scrollTo({ left: 0, behavior: "smooth" });
@@ -100,7 +103,7 @@ export function Carousel({
       el.removeEventListener("pointerdown", hush);
       el.removeEventListener("touchstart", hush);
     };
-  }, []);
+  }, [still]);
 
   return (
     <div className="relative">

@@ -10,9 +10,10 @@ import { RichPostManager, AutoPostManager } from "@/components/BlogManagers";
 import FeatureCopyEditor from "./FeatureCopyEditor";
 import { AdminGate } from "@/components/editing";
 import { usePassageEditor } from "@/components/usePassageEditor";
+import type { Shelf } from "@/data/articleShelves";
 import type { Doc } from "@/lib/content";
 
-function Editor({ keyVal, posts }: { keyVal: string; posts: Doc[] }) {
+function Editor({ keyVal, posts, shelves }: { keyVal: string; posts: Doc[]; shelves: Record<string, Shelf> }) {
   const { ready, box, bar, titleBox } = usePassageEditor(keyVal, ["blog.technical.title", "blog.technical.intro"], "/blog/technical");
   if (!ready)
     return <p className="mt-8 text-center font-body text-sm text-ink-soft">unlocking the page… ✦</p>;
@@ -34,11 +35,11 @@ function Editor({ keyVal, posts }: { keyVal: string; posts: Doc[] }) {
         <AutoPostManager keyVal={keyVal} />
       </div>
 
-      <TechnicalBlogList posts={posts} />
+      <TechnicalBlogList posts={posts} shelves={shelves} />
     </PageShell>
   );
 }
 
-export default function TechnicalEditClient({ posts }: { posts: Doc[] }) {
-  return <AdminGate vibe="azure">{(key) => <><Editor keyVal={key} posts={posts} /><FeatureCopyEditor page="technical" keyVal={key} /></>}</AdminGate>;
+export default function TechnicalEditClient({ posts, shelves }: { posts: Doc[]; shelves: Record<string, Shelf> }) {
+  return <AdminGate vibe="azure">{(key) => <><Editor keyVal={key} posts={posts} shelves={shelves} /><FeatureCopyEditor page="technical" keyVal={key} /></>}</AdminGate>;
 }

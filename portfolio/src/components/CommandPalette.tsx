@@ -41,19 +41,23 @@ const PROJECT_ITEMS: Item[] = byFeaturedOrder(projects)
 
 const ALL = [...PAGES, ...PROJECT_ITEMS];
 
+type Article = { title: string; href: string; external: boolean };
+
 export default function CommandPalette({ initiallyOpen = false, onReady }: { initiallyOpen?: boolean; onReady?: () => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(initiallyOpen);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  // asked for the first time it opens; until then it finds pages and projects
+  const [articles, setArticles] = useState<Item[]>([]);
   const resultsRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return ALL;
-    return ALL.filter((i) => i.label.toLowerCase().includes(q));
-  }, [query]);
+    return [...ALL, ...articles].filter((i) => i.label.toLowerCase().includes(q));
+  }, [query, articles]);
 
   // global Cmd/Ctrl+K to open, Esc to close
   useEffect(() => {
@@ -82,6 +86,18 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
   }, []);
 
   useEffect(() => { onReady?.(); }, [onReady]);
+
+  useEffect(() => {
+    if (!open || articles.length) return;
+    const ctrl = new AbortController();
+    fetch("/api/search-articles", { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : { articles: [] }))
+      .then((d: { articles: Article[] }) =>
+        setArticles(d.articles.map((a) => ({ label: a.title, hint: "article", href: a.href, external: a.external }))),
+      )
+      .catch(() => {}); // the rest of the box still works
+    return () => ctrl.abort();
+  }, [open, articles.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -145,7 +161,7 @@ export default function CommandPalette({ initiallyOpen = false, onReady }: { ini
                   setActive(0);
                 }}
                 onKeyDown={onListKey}
-                placeholder="jump to a page or project…"
+                placeholder="jump to a page, project or article…"
                 aria-label="command palette"
                 className="flex-1 bg-transparent font-body text-base text-ink outline-none placeholder:text-ink-soft/60"
               />

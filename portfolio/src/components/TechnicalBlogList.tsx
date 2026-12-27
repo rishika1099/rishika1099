@@ -1,149 +1,160 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { m, AnimatePresence } from "framer-motion";
-import { PostTags } from "./ProjectChips";
-import { categoryStyle, type Category } from "@/data/projects";
+import { useEffect, useState } from "react";
+import ArticleCard from "./ArticleCard";
+import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import SeriesShelf from "./SeriesShelf";
+import { SHELVES, type Shelf } from "@/data/articleShelves";
+import { articleId } from "@/lib/articleId";
 import type { Doc } from "@/lib/content";
-import { groupSeries, partLabel } from "@/lib/series";
-import { coverThumb } from "@/lib/coverImage";
-import { formatDate } from "@/lib/formatDate";
+import { groupSeries } from "@/lib/series";
 
-// the tech areas a post is tagged with (domains stay as chips, not filters)
-const techOf = (p: Doc): string[] => [...new Set(p.tech ?? [])];
+const ALL = "all";
+// pink, peach, blue, mint, lavender: the pills take turns
+const PILLS = ["#ffd0dd", "#ffdcbd", "#c9e0fc", "#c3ebd6", "#e0d3fb"];
 
-export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
+/** Every word typed appears somewhere on the card. Instant, and works offline. */
+function mentions(post: Doc, query: string) {
+  const card = [post.title, post.excerpt, post.series?.name, ...(post.domains ?? []), ...(post.tech ?? [])]
+    .join(" ")
+    .toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((word) => card.includes(word));
+}
+
+export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; shelves: Record<string, Shelf> }) {
   const t = useFeatureCopy();
-  const [active, setActive] = useState<string>("All");
+  const [active, setActive] = useState<string>(ALL);
+  const [query, setQuery] = useState("");
+  // what the server found by meaning, and for which words
+  const [found, setFound] = useState<{ q: string; ids: string[] } | null>(null);
 
-  // filter only by technical area, sorted by how often each appears (popular first)
-  const counts = new Map<string, number>();
-  for (const p of posts) for (const t of techOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const tags = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  const q = query.trim();
+  const searching = q.length >= 2;
 
-  // a numbered series gets one card for all its parts. Filtering by topic goes
-  // back to single posts, so a part can still be found by what it's about.
+  useEffect(() => {
+    if (q.length < 2) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/search-articles?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : { ids: [] }))
+        .then((d: { ids?: string[] }) => setFound({ q, ids: d.ids ?? [] }))
+        // the word matches are already on the page
+        .catch(() => !ctrl.signal.aborted && setFound({ q, ids: [] }));
+    }, 450);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [q]);
+
   const { series, rest } = groupSeries(posts);
-  const shown =
-    active === "All" ? rest : posts.filter((p) => techOf(p).includes(active));
+  const groups = [
+    ...series.map((s) => ({ id: `series:${s.name}`, name: s.name, series: s, items: [] as Doc[] })),
+    ...SHELVES.map((id) => ({
+      id: id as string,
+      name: t(`blog.shelf.${id}`),
+      series: null,
+      items: rest.filter((p) => (shelves[articleId(p)] ?? "llm") === id),
+    })).filter((g) => g.items.length > 0),
+  ];
+  const picked = groups.filter((g) => active === ALL || g.id === active);
+
+  const settled = found?.q === q;
+  const byMeaning = settled ? found.ids.flatMap((id) => posts.find((p) => articleId(p) === id) ?? []) : [];
+  const results = searching ? [...new Set([...byMeaning, ...posts.filter((p) => mentions(p, q))])] : [];
 
   return (
     <>
-      {tags.length > 1 && (
-        <div className="mt-6">
-          <h2 className="font-body text-sm font-semibold text-ink-soft">
-            🔖 filter by topic
-          </h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["All", ...tags].map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setActive(tag)}
-                aria-pressed={active === tag}
-                data-pastel-label
-                style={{ backgroundColor: categoryStyle[tag as Category]?.color }}
-                className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
-              >
-                {categoryStyle[tag as Category]?.emoji} {tag}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {active === "All" && series.length > 0 && (
-        <div className="mt-8 space-y-8">
-          {series.map((s) => (
-            <SeriesShelf key={s.name} series={s} />
-          ))}
-        </div>
-      )}
-
-      <div className={`${active === "All" && series.length > 0 ? "mt-10" : "mt-8"} space-y-4`}>
-        {posts.length === 0 && (
-          <p className="font-hand text-xl text-ink-soft">
-            no posts yet, they&apos;re still brewing ☕
-          </p>
-        )}
-        <AnimatePresence mode="popLayout">
-          {shown.map((p) => {
-            const cardClass =
-              "flex flex-col-reverse gap-4 rounded-3xl p-6 soft-card transition hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
-            const inner = (
-              <>
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-body text-sm italic text-ink-soft">
-                    {formatDate(p.date)}
-                    {p.pinned && (
-                      <span
-                        data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"
-                        title="pinned"
-                      >
-                        📌 pinned
-                      </span>
-                    )}
-                  </p>
-                  {p.series && (
-                    <p className="font-body text-sm font-semibold text-ink-soft">
-                      {t("blog.series.part", { series: p.series.name, number: partLabel(p.series) })}
-                    </p>
-                  )}
-                  <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
-                  <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    <PostTags domains={p.domains} tech={p.tech} />
-                    <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
-                      {p.external ? "read on Substack ↗" : "read on →"}
-                    </span>
-                  </div>
-                </div>
-                {p.image && (
-                  // Substack already sends it small, so next/image has nothing to add
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={coverThumb(p.image, 480)}
-                    alt=""
-                    width={480}
-                    height={320}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[3/2] w-full shrink-0 rounded-2xl object-cover sm:w-44"
-                  />
-                )}
-              </>
-            );
-            return (
-              <m.div
-                layout
-                key={p.slug}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.22 }}
-              >
-                {p.external ? (
-                  <a href={p.external} target="_blank" rel="noreferrer" className={cardClass}>
-                    {inner}
-                  </a>
-                ) : (
-                  <Link href={p.rich ? `/blog/technical/p/${p.slug}` : `/blog/technical/${p.slug}`} className={cardClass}>
-                    {inner}
-                  </Link>
-                )}
-              </m.div>
-            );
-          })}
-        </AnimatePresence>
-        {shown.length === 0 && posts.length > 0 && (
-          <p className="font-hand text-xl text-ink-soft">
-            nothing under &ldquo;{active}&rdquo; yet ✦
-          </p>
-        )}
+      <div className="relative mt-6">
+        <span aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg">
+          🔍
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("blog.search.placeholder")}
+          aria-label={t("blog.search.label")}
+          className="w-full rounded-full border border-white/70 bg-white/80 py-3 pl-11 pr-4 font-body text-base text-ink outline-none transition placeholder:text-ink-soft/60 focus:border-blush focus:ring-2 focus:ring-blush/40"
+        />
       </div>
+
+      {posts.length === 0 && (
+        <p className="mt-8 font-hand text-xl text-ink-soft">no posts yet, they&apos;re still brewing ☕</p>
+      )}
+
+      {searching ? (
+        <section className="mt-8" aria-live="polite">
+          <h2 className="font-body text-xl font-bold text-ink">{t("blog.search.results", { query: q })}</h2>
+          {results.length === 0 && (
+            <p className="mt-3 font-body text-ink-soft">{t(settled ? "blog.search.none" : "blog.search.looking")}</p>
+          )}
+          <Grid posts={results} />
+        </section>
+      ) : (
+        <>
+          {groups.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[{ id: ALL, name: t("blog.shelf.all") }, ...groups].map((g, i) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setActive(g.id)}
+                  aria-pressed={active === g.id}
+                  data-pastel-label
+                  style={i ? { backgroundColor: PILLS[(i - 1) % PILLS.length] } : undefined}
+                  className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
+                >
+                  {g.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-8 space-y-10">
+            {picked.map((g) =>
+              g.series ? (
+                <SeriesShelf key={g.id} series={g.series} />
+              ) : (
+                <section key={g.id} aria-label={g.name}>
+                  <h2 className="font-body text-xl font-bold text-ink">
+                    {g.name}{" "}
+                    <span className="font-body text-sm font-normal text-ink-soft">
+                      {t("blog.shelf.count", { count: g.items.length })}
+                    </span>
+                  </h2>
+                  {active === ALL ? (
+                    <div className="mt-4">
+                      <Carousel label="article" still>
+                        {g.items.map((p) => (
+                          <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
+                            <ArticleCard post={p} />
+                          </article>
+                        ))}
+                      </Carousel>
+                    </div>
+                  ) : (
+                    <Grid posts={g.items} />
+                  )}
+                </section>
+              ),
+            )}
+          </div>
+        </>
+      )}
     </>
+  );
+}
+
+function Grid({ posts }: { posts: Doc[] }) {
+  return (
+    <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p) => (
+        <article key={articleId(p)} className="flex">
+          <ArticleCard post={p} />
+        </article>
+      ))}
+    </div>
   );
 }

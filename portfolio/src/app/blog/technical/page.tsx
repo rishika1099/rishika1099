@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import TechnicalBlogList from "@/components/TechnicalBlogList";
+import { shelveArticles } from "@/lib/articleShelves";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 import { getPageCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TechnicalIndex() {
   const [copy, posts] = await Promise.all([getPageCopy("blog."), getTechnicalPosts()]);
+  const shelves = await shelveArticles(posts);
   return (
     <PageShell vibe="azure">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -27,7 +29,7 @@ export default async function TechnicalIndex() {
       </p>
 
       <FeatureCopy copy={copy}>
-        <TechnicalBlogList posts={posts} />
+        <TechnicalBlogList posts={posts} shelves={shelves} />
       </FeatureCopy>
     </PageShell>
   );

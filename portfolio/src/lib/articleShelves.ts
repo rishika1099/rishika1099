@@ -1,0 +1,105 @@
+// Finding articles on Technical Blogs: the search by meaning, and the shelf a
+// new article goes on.
+
+import { after } from "next/server";
+import { ai, aiConfigured, comparableScore, embedVia } from "@/lib/ai";
+import { articleId } from "@/lib/articleId";
+import type { Doc } from "@/lib/content";
+import { putStore, readStore, srcHash, type Cached } from "@/lib/genCache";
+import { richToText } from "@/lib/richHtml";
+import { getSubstackChunks } from "@/lib/substack";
+import { getTechnicalPosts } from "@/lib/technicalPosts";
+import { dot, normalize } from "@/lib/vectors";
+import { SHELF_MEANING, SHELVES, shelfOf, type Shelf } from "@/data/articleShelves";
+
+const MODEL = "text-embedding-3-small";
+// Below this an article isn't a real match (the same floor as project search).
+const MIN_SCORE = 0.24;
+// Nor is one that trails far behind the best match for the same words.
+const CLOSE_TO_BEST = 0.7;
+
+// One vector per text, kept while the server runs, so only a new or edited
+// article is embedded again. Keyed by provider: the two don't compare.
+const vectors = new Map<string, number[]>();
+
+async function embed(texts: string[]) {
+  const via = await embedVia("search");
+  const key = (text: string) => `${via}\n${text}`;
+  const missing = [...new Set(texts)].filter((text) => !vectors.has(key(text)));
+  if (missing.length) {
+    const { data } = await ai("search").embeddings.create({ model: MODEL, input: missing, via });
+    missing.forEach((text, i) => vectors.set(key(text), normalize(data[i].embedding)));
+  }
+  return { via, of: texts.map((text) => vectors.get(key(text))!) };
+}
+
+const summary = (p: Doc) => `${p.title}. ${p.excerpt}`;
+
+/** The articles that match a phrase, closest first, as article ids. */
+export async function searchArticles(query: string): Promise<string[]> {
+  const [posts, chunks] = await Promise.all([getTechnicalPosts(), getSubstackChunks()]);
+  const opening = new Map(chunks.map((c) => [c.href, c.text]));
+  const texts = posts.map((p) =>
+    [p.title, p.excerpt, ...(p.domains ?? []), ...(p.tech ?? []), (opening.get(p.external ?? "") ?? richToText(p.content)).slice(0, 1200)].join(". "),
+  );
+  const [{ of, via }, asked] = await Promise.all([
+    embed(texts),
+    embedVia("search").then((v) => ai("search").embeddings.create({ model: MODEL, input: query, via: v })),
+  ]);
+  const q = normalize(asked.data[0].embedding);
+  const hits = posts
+    .map((p, i) => ({ id: articleId(p), score: comparableScore(dot(q, of[i]), via) }))
+    .sort((a, b) => b.score - a.score);
+  return hits
+    .filter((hit) => hit.score >= Math.max(MIN_SCORE, hits[0].score * CLOSE_TO_BEST))
+    .slice(0, 8)
+    .map((hit) => hit.id);
+}
+
+const STORE = "article-shelves-v1";
+
+/**
+ * Which shelf each article is on, by article id. Parts of a series are left
+ * out. A new article waits on the language model shelf for the visit that asks a model
+ * where it belongs, and the answer is kept until its title or subtitle changes.
+ */
+export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf>> {
+  const single = posts.filter((p) => !p.series);
+  const fresh = single.filter((p) => !shelfOf[articleId(p)]);
+  const picks = fresh.length ? await readStore(STORE).catch(() => ({}) as Record<string, Cached>) : {};
+  const pickOf = (p: Doc) => {
+    const pick = picks[articleId(p)];
+    return pick?.src === srcHash(summary(p)) ? SHELVES.find((s) => s === pick.text) : undefined;
+  };
+  const unfiled = fresh.filter((p) => !pickOf(p));
+  if (unfiled.length && aiConfigured()) {
+    after(async () => {
+      for (const p of unfiled) {
+        const text = await pickShelf(summary(p)).catch(() => undefined);
+        if (text) await putStore(STORE, articleId(p), { src: srcHash(summary(p)), text });
+      }
+    });
+  }
+  return Object.fromEntries(single.map((p) => [articleId(p), shelfOf[articleId(p)] ?? pickOf(p) ?? "llm"]));
+}
+
+export const SHELF_PROMPT = [
+  "Choose the shelf a blog article goes on. The writer builds AI projects and also explains ideas.",
+  ...SHELVES.map((s) => `${s}: ${SHELF_MEANING[s]}`),
+  "An app or assistant that answers, writes or suggests with an AI model is llm, even if it also takes photos or has other parts. When the article is mainly about safety, privacy or proof, safety wins.",
+  `Answer as JSON: {"shelf": "${SHELVES.join('" | "')}"}`,
+].join("\n");
+
+async function pickShelf(article: string): Promise<Shelf | undefined> {
+  const res = await ai("emoji").chat.completions.create({
+    model: "gpt-4o",
+    temperature: 0,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: SHELF_PROMPT },
+      { role: "user", content: article },
+    ],
+  });
+  const answer = JSON.parse(res.choices[0].message.content ?? "{}") as { shelf?: string };
+  return SHELVES.find((s) => s === answer.shelf);
+}
