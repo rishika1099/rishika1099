@@ -32,10 +32,16 @@ const storeKey = (name: string) => `explain-v3-${name}`;
 const localFile = (name: string) =>
   path.join(process.cwd(), "src/content/explain-cache", `${name}.json`);
 
+// Locally, `npm run pull` can bring newer text down while the server is running,
+// so this server's own copy only counts while the file is as it left it.
+const fileSeen = new Map<string, number>();
+const fileTime = (name: string) => fs.statSync(localFile(name), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+const upToDate = (name: string) => blobsEnabled() || fileSeen.get(name) === fileTime(name);
+
 /** `fresh` skips this server's own copy, for when another one may have written since. */
 export async function readStore(name: string, { fresh = false } = {}): Promise<Record<string, Cached>> {
   const local = memory.get(name);
-  if (local && !fresh) return local;
+  if (local && !fresh && upToDate(name)) return local;
   if (blobsEnabled()) {
     try {
       const s = await store("explain");
@@ -49,6 +55,7 @@ export async function readStore(name: string, { fresh = false } = {}): Promise<R
     }
   } else {
     try {
+      fileSeen.set(name, fileTime(name));
       const parsed = JSON.parse(fs.readFileSync(localFile(name), "utf8")) as Record<string, Cached>;
       memory.set(name, parsed);
       return parsed;
@@ -87,6 +94,7 @@ export async function writeStore(name: string, all: Record<string, Cached>) {
   try {
     fs.mkdirSync(path.dirname(localFile(name)), { recursive: true });
     fs.writeFileSync(localFile(name), JSON.stringify(all, null, 2));
+    fileSeen.set(name, fileTime(name));
   } catch {
     // dev convenience only
   }

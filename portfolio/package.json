@@ -11,6 +11,7 @@
     "lint": "eslint",
     "media": "node --env-file-if-exists=.env.local scripts/generate-media.mjs && node --env-file-if-exists=.env.local scripts/cluster-photos.mjs",
     "cluster": "node --env-file-if-exists=.env.local scripts/cluster-photos.mjs",
+    "pull": "node --env-file-if-exists=.env.local scripts/pull-live.mjs",
     "sync": "node --env-file-if-exists=.env.local scripts/sync-to-blobs.mjs",
     "publish": "npm run media && npm run sync",
     "eval:chat": "node scripts/eval-chat.mjs",
