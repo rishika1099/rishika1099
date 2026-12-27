@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useFeatureCopy } from "./FeatureCopy";
 import { useWhimsy } from "./WhimsyProvider";
 import { Butterfly, GardenScene, MoodFlower, gardenMoods, moodFor } from "./GardenFlowers";
+import { shuffled } from "@/lib/shuffled";
 import styles from "./GuestbookGarden.module.css";
 
 // only whimsy mode needs the forest, so nobody else downloads it
@@ -18,9 +19,14 @@ export interface GuestEntry {
   at: string;
 }
 
-const BED_SIZE = 8;
-const FOREST_BED_SIZE = 7; // one animal of each kind
-const NARROW_FOREST_BED_SIZE = 4; // as many as fit on a phone
+const FEWEST = 8; // shown at any width, and before the width is known
+
+/** Every note, or as many as fit: the newest half, and a different handful of the older ones each visit. */
+function gathered(entries: GuestEntry[], room: number): GuestEntry[] {
+  if (entries.length <= room) return entries;
+  const newest = Math.ceil(room / 2);
+  return [...entries.slice(0, newest), ...shuffled(entries.slice(newest)).slice(0, room - newest)];
+}
 
 interface Perch { left: number; top: number; tilt: number; flip: boolean; delay: number }
 
@@ -65,22 +71,20 @@ function NoteDialog({ entry, animal, onClose }: { entry: GuestEntry; animal?: st
 export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[] }) {
   const t = useFeatureCopy();
   const { active: whimsy } = useWhimsy();
-  const [page, setPage] = useState(0);
   const [open, setOpen] = useState<{ id: string; animal?: string } | null>(null);
-  const [narrow, setNarrow] = useState(false);
-  const bedSize = !whimsy ? BED_SIZE : narrow ? NARROW_FOREST_BED_SIZE : FOREST_BED_SIZE;
-  const pages = Math.max(1, Math.ceil(entries.length / bedSize));
-  const current = Math.min(page, pages - 1);
-  const visible = entries.slice(current * bedSize, (current + 1) * bedSize);
+  const [visible, setVisible] = useState(() => entries.slice(0, FEWEST));
   const selected = entries.find(entry => entry.id === open?.id);
   const sceneRef = useRef<HTMLDivElement>(null);
   const [perches, setPerches] = useState<Perch[] | null>(null);
   // after mount, so the server and browser agree on the first paint
   useEffect(() => {
     const box = sceneRef.current?.getBoundingClientRect();
-    setNarrow((box?.width ?? 500) < 480);
-    setPerches(scatter(visible.length, box?.width || 500, box?.height || 236));
-  }, [current, visible.length]);
+    const width = box?.width || 500;
+    // an animal needs more room than a butterfly
+    const notes = gathered(entries, Math.max(FEWEST, Math.floor(width / (whimsy ? 50 : 38))));
+    setVisible(notes);
+    setPerches(scatter(notes.length, width, box?.height || 236));
+  }, [entries, whimsy]);
   const nameOf = (entry: GuestEntry) => entry.name || t("contact.guestbook.anonymous");
   const openLabel = (entry: GuestEntry) => t("contact.garden.open", { name: nameOf(entry) });
   return <div className={styles.garden}>
@@ -108,11 +112,6 @@ export default memo(function GuestbookGarden({ entries }: { entries: GuestEntry[
           })}
         </ul>}
     </div>
-    {pages > 1 && <nav className={styles.pagination} aria-label={t("contact.garden.beds")}>
-      <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>{t("contact.garden.previous")}</button>
-      <span role="status">{t("contact.garden.page", { page: current + 1, total: pages })}</span>
-      <button type="button" disabled={current === pages - 1} onClick={() => setPage(current + 1)}>{t("contact.garden.next")}</button>
-    </nav>}
     {selected && <NoteDialog key={selected.id} entry={selected} animal={open?.animal} onClose={() => setOpen(null)} />}
   </div>;
 });

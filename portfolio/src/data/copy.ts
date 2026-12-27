@@ -831,26 +831,6 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
     "label": "guest garden close",
     "text": "Close note"
   },
-  "contact.garden.beds": {
-    "page": "contact",
-    "label": "guest garden beds",
-    "text": "Garden beds"
-  },
-  "contact.garden.previous": {
-    "page": "contact",
-    "label": "guest garden previous",
-    "text": "Previous bed"
-  },
-  "contact.garden.next": {
-    "page": "contact",
-    "label": "guest garden next",
-    "text": "Next bed"
-  },
-  "contact.garden.page": {
-    "page": "contact",
-    "label": "guest garden page",
-    "text": "Bed {page} of {total}"
-  },
   "contact.garden.error": {
     "page": "contact",
     "label": "guest garden error",

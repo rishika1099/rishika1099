@@ -11,7 +11,7 @@ import styles from "./ForestScene.module.css";
 // Built from her pixel forest, fish and pet packs (public/forest), and new on every visit.
 
 const MOON_X = 0.84; // a share of the width, matched by the glow in .forest
-const HEIGHT = 300; // and .scene.forest, which holds the space until this loads
+const HEIGHT = 300; // .scaled shrinks it to the 236px of the regular garden
 const GROUND = 222; // the top of the ground
 const BANK = 242; // where the ground meets the stream
 
@@ -71,8 +71,10 @@ function deal(deck: string, names: string[], n: number): string[] {
 /** an animal for each note, every one of a different kind, dotted along the ground */
 function gather(width: number, notes: number): Piece[] {
   const spots = Math.max(notes, Math.round(width / 130));
+  // every kind once before any comes back
+  const rounds = Array.from({ length: Math.floor(notes / ANIMALS.length) }, () => shuffled(ANIMALS)).flat();
   const order = shuffled(Array.from({ length: spots }, (_, i) => i));
-  return deal("kinds", ANIMALS, notes).map((animal, i) => {
+  return [...rounds, ...deal("kinds", ANIMALS, notes % ANIMALS.length)].map((animal, i) => {
     const [name] = deal(animal, kind(animal, 1, 10), 1);
     return {
       name,
@@ -91,7 +93,7 @@ function plant(width: number): Forest {
   const near = row(trees.slice(0, 5), width, 135, 230).map(underMoon);
   const swimmers = shuffled(FISH).slice(0, width < 480 ? 3 : 5);
   return {
-    moon: { name: shuffled(MOONS)[0], x: MOON_X, y: 86, h: 70, flip: false },
+    moon: { name: shuffled(MOONS)[0], x: MOON_X, y: 78, h: 54, flip: false },
     far: row(trees.slice(5), width, 70, 214, 0.72).map(underMoon),
     near,
     floor: [
@@ -137,7 +139,7 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [crowd, setCrowd] = useState<Piece[]>([]);
   const ids = notes.map(note => note.id).join();
-  // a new crowd for every page of notes
+  // a new crowd whenever the notes change
   useEffect(() => { setCrowd(gather(ref.current?.clientWidth || 500, ids ? ids.split(",").length : 0)); }, [ids]);
   const [width, setWidth] = useState(0);
   const [forest, setForest] = useState<Forest | null>(null);
@@ -156,7 +158,7 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
     return () => { resize.disconnect(); seen.disconnect(); };
   }, []);
   const ready = forest && width > 0;
-  return <><div ref={ref} className={styles.forest} aria-hidden="true">
+  return <div className={styles.scaled}><div ref={ref} className={styles.forest} aria-hidden="true">
     {ready && <>
       <svg className={styles.land} viewBox={`0 0 ${width} ${HEIGHT}`} focusable="false">
         <defs>
@@ -203,7 +205,7 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
   <ul className={styles.notes} aria-label={label}>
     {notes.map((note, i) => {
       const animal = crowd[i];
-      return animal && <li key={note.id} style={{ left: `${animal.x * 100}%`, bottom: HEIGHT - animal.y }}>
+      return animal && <li key={note.id} style={{ left: `${animal.x * 100}%`, bottom: HEIGHT - animal.y, ["--front" as string]: 100 - Math.round(animal.h) }}>
         <button type="button" className={styles.holder} aria-haspopup="dialog" aria-label={note.label} onClick={() => onOpen(note.id, src(animal.name))}>
           <span className={styles.name}>{note.name}</span>
           <span className={styles.holding} style={{ animationDelay: `${-i * 1.1}s` }}>
@@ -213,5 +215,5 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
         </button>
       </li>;
     })}
-  </ul></>;
+  </ul></div>;
 }

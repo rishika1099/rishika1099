@@ -1,3 +1,5 @@
+/* drawn 300 tall, shown at 236 like the regular garden */
+.scaled{position:absolute;top:0;left:0;width:calc(100% * 300 / 236);height:300px;transform:scale(calc(236 / 300));transform-origin:0 0;}
 /* content-visibility: nothing in it animates while it is scrolled away */
 .forest{content-visibility:auto;position:absolute;inset:0;z-index:-1;overflow:hidden;background:
   radial-gradient(circle at 84% 17%,#e4ecff66 0 20px,transparent 75px),
@@ -18,9 +20,9 @@
 .leaf img{display:block;width:100%;height:auto;}
 /* the notes: each animal is a button, never smaller than a fingertip, and they breathe */
 .notes{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none;}
-.notes li{position:absolute;transform:translateX(-50%);animation:appear .6s ease both;}
-.notes li:hover,.notes li:focus-within{z-index:1;}
-.holder{position:relative;display:grid;place-items:end center;min-width:44px;min-height:44px;background:none;cursor:pointer;pointer-events:auto;}
+.notes li{position:absolute;z-index:var(--front);/* small ones in front */transform:translateX(-50%);animation:appear .6s ease both;}
+.notes li:hover,.notes li:focus-within{z-index:101;}
+.holder{position:relative;display:grid;place-items:end center;min-width:56px;min-height:56px;background:none;cursor:pointer;pointer-events:auto;}
 .holding{position:relative;display:block;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite;}
 .holding img{display:block;width:auto;max-width:none;}
 .name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:3px 7px;border-radius:8px;background:#fff8ed;color:#514d64;opacity:0;pointer-events:none;}
