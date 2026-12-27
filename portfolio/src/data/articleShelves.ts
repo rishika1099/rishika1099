@@ -33,6 +33,7 @@ export const shelfOf: Record<string, Shelf> = {
   "prediction-vs-causation": "built",
 
   "system-design-from-a-to-z": "prep",
+  "machine-learning-from-scratch": "prep",
 
   "do-ai-models-have-feelings": "thoughts",
 };
