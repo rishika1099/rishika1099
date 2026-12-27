@@ -3,6 +3,7 @@
 // aggregate, non-identifying counts (per day / page / country / device /
 // referrer / event / web-vital averages). Nothing here needs a consent banner.
 
+import { localDay } from "@/lib/analyticsPresentation";
 import { blobsEnabled, store } from "@/lib/blobs";
 
 export interface VisitStats {
@@ -10,6 +11,8 @@ export interface VisitStats {
   newVisitors: number;
   returningVisitors: number;
   byDay: Record<string, number>;
+  /** visits started on each New York day (byDay counts pages, and by UTC day) */
+  visitsByDay: Record<string, number>;
   byPath: Record<string, number>;
   byCountry: Record<string, number>;
   byCity: Record<string, number>;
@@ -43,6 +46,7 @@ const EMPTY: VisitStats = {
   newVisitors: 0,
   returningVisitors: 0,
   byDay: {},
+  visitsByDay: {},
   byPath: {},
   byCountry: {},
   byCity: {},
@@ -132,6 +136,8 @@ export interface VisitInput {
 export async function recordVisit(v: VisitInput) {
   const stats = normalize(await readJson<VisitStats>("visits", structuredClone(EMPTY)));
   stats.total += 1;
+  // the flag comes once, with the first page of a visit
+  if (v.visitor) bump(stats.visitsByDay, localDay(new Date()));
   if (v.visitor === "new") stats.newVisitors += 1;
   else if (v.visitor === "returning") stats.returningVisitors += 1;
   bump(stats.byDay, new Date().toISOString().slice(0, 10));

@@ -5,17 +5,15 @@
 // owner login (STATS_KEY or ADMIN_KEY, then an emailed code on the live site).
 // All aggregate + non-identifying, nothing here is public.
 
-import JourneyPanel from "./JourneyPanel";
 import AnalyticsOverview from "@/components/AnalyticsOverview";
 import { useFeatureCopy } from "@/components/FeatureCopy";
 import { useEffect, useState } from "react";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import OwnerLogin from "@/components/OwnerLogin";
-import type { LoggedQuestion, VisitStats } from "@/lib/analytics";
+import type { Journey, LoggedQuestion, VisitStats } from "@/lib/analytics";
 
 type Reactions = Record<string, { heart: number; sparkle: number }>;
-type Journey = { id: string; city?: string; country?: string; pages: string[]; start: string; last: string };
 type Stats = {
   visits: VisitStats;
   questions: LoggedQuestion[];
@@ -93,7 +91,7 @@ function AvgBoard({
             <div className="flex items-center justify-between gap-3 font-body text-sm">
               <span className="truncate text-ink">{k === "/" ? "home 🏠" : k}</span>
               <span className="shrink-0 font-semibold text-ink-soft">
-                {unit === "s" ? formatSecs(avg) : `${Math.round(avg)}${unit}`}
+                {`${Math.round(avg)}${unit}`}
                 <span className="ml-1 text-ink-soft/60">· {n}</span>
               </span>
             </div>
@@ -108,11 +106,6 @@ function AvgBoard({
       </div>
     </div>
   );
-}
-
-function formatSecs(s: number) {
-  const n = Math.round(s);
-  return n < 60 ? `${n}s` : `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, "0")}s`;
 }
 
 // Core Web Vitals thresholds (good / needs-improvement / poor)
@@ -234,8 +227,6 @@ function StatsRoom({ keyVal: key, signOut }: { keyVal: string; signOut: () => vo
   }
 
   const v = stats?.visits;
-  const visitors = v ? v.newVisitors + v.returningVisitors : 0;
-  const returnPct = visitors ? Math.round((v!.returningVisitors / visitors) * 100) : 0;
 
   return (
     <>
@@ -245,19 +236,12 @@ function StatsRoom({ keyVal: key, signOut }: { keyVal: string; signOut: () => vo
       {stats && v && (
         <>
           <div className="mt-6 flex justify-end"><button className="rounded-full bg-white/10 px-4 py-2 text-sm text-cream" disabled={busy} onClick={() => load(key)}>{t(busy ? "analytics.refreshing" : "analytics.refresh")}</button></div>
-          <AnalyticsOverview visits={v} questions={stats.questions} />
+          <AnalyticsOverview visits={v} journeys={stats.journeys ?? []} questions={stats.questions} searches={stats.searches ?? []} />
           <details className="mt-6 rounded-3xl bg-white/10 p-5 text-cream">
             <summary className="cursor-pointer font-body font-bold">{t("analytics.details")}</summary>
-            <p className="mt-3 text-sm text-cream/80">{t("analytics.detailsHint")}</p>
-            <p className="mt-2 text-sm text-cream/80">{t("analytics.techNote")}</p>
           {/* traffic + engagement boards */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Board title="📄 top pages" rec={v.byPath} />
-            <Board title="🔗 referrers" rec={v.byReferrer} label={(k) => k} />
-            <Board title="🎯 clicks & conversions" rec={v.events} />
-            <Board title="🌍 countries" rec={v.byCountry} />
             <Board title="🏙️ cities" rec={v.byCity} />
-            <Board title="💻 devices" rec={v.byDevice} />
             <Board title="🧭 browsers" rec={v.byBrowser} />
             <Board title="🖥️ operating systems" rec={v.byOS} />
             <Board
@@ -276,31 +260,6 @@ function StatsRoom({ keyVal: key, signOut }: { keyVal: string; signOut: () => vo
               unit="%"
               hint="how far down each page people actually get"
             />
-            <AvgBoard
-              title="⏳ engaged time"
-              rec={v.dwell ?? {}}
-              unit="s"
-              hint="time with the tab actually in front"
-            />
-            <div className="rounded-3xl p-5 soft-card">
-              <h2 className="font-body text-base font-bold text-ink">👥 new vs returning</h2>
-              <div className="mt-4 flex items-end gap-6">
-                <div className="text-center">
-                  <div className="font-display text-2xl font-bold text-ink">{v.newVisitors}</div>
-                  <div className="font-body text-xs text-ink-soft">new</div>
-                </div>
-                <div className="text-center">
-                  <div className="font-display text-2xl font-bold text-ink">{v.returningVisitors}</div>
-                  <div className="font-body text-xs text-ink-soft">returning</div>
-                </div>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/60">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-mint to-lavender"
-                  style={{ width: `${100 - returnPct}%` }}
-                />
-              </div>
-            </div>
           </div>
 
           {/* reactions on poems + posts */}
@@ -328,8 +287,6 @@ function StatsRoom({ keyVal: key, signOut }: { keyVal: string; signOut: () => vo
               </div>
             </div>
           )}
-
-          <JourneyPanel journeys={stats.journeys ?? []} />
 
           {/* performance */}
           <div className="mt-6">
@@ -390,46 +347,10 @@ function StatsRoom({ keyVal: key, signOut }: { keyVal: string; signOut: () => vo
             })()}
           </div>
 
-          {/* chatbot log */}
-          <div className="mt-6 rounded-3xl p-5 soft-card">
-            <h2 className="font-body text-base font-bold text-ink">🔍 recent searches</h2>
-            {(!stats.searches || stats.searches.length === 0) && (
-              <p className="mt-2 font-body text-sm text-ink-soft">no searches yet ✦</p>
-            )}
-            <ul className="mt-3 space-y-2">
-              {(stats.searches ?? []).slice(0, 30).map((q, i) => (
-                <li key={i} className="rounded-2xl bg-white/60 px-3 py-2 font-body text-sm text-ink">
-                  {q.q}
-                  <span className="ml-2 text-xs text-ink-soft">
-                    {new Date(q.at).toLocaleDateString()}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-6 rounded-3xl p-5 soft-card">
-            <h2 className="font-body text-base font-bold text-ink">💬 recent chatbot questions</h2>
-            {stats.questions.length === 0 && (
-              <p className="mt-2 font-body text-sm text-ink-soft">no questions yet ✦</p>
-            )}
-            <ul className="mt-3 space-y-2">
-              {stats.questions.slice(0, 40).map((q, i) => (
-                <li key={i} className="flex justify-between gap-4 font-body text-sm">
-                  <span className="text-ink">{q.q}</span>
-                  <span className="shrink-0 text-ink-soft/70">
-                    {new Date(q.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           </details>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
             <p className="font-body text-xs text-cream/50">
-              updated {v.updatedAt ? new Date(v.updatedAt).toLocaleString() : "never"} · aggregate-only,
-              no IPs or identifiers, no consent banner needed · your own device isn&apos;t counted
+              {v.updatedAt ? t("analytics.updated", { date: new Date(v.updatedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) }) : t("analytics.never")}
             </p>
             <div className="flex gap-2">
             <button
