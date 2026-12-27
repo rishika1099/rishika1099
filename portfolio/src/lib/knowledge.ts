@@ -116,6 +116,18 @@ export async function buildKnowledge(): Promise<Chunk[]> {
     });
   }
 
+  // When she can start, from the recruiter page. A question of its own, because
+  // the one passage that said it was her /now page, and that is hers to reword.
+  chunks.push({
+    id: "availability",
+    title: "When Rishika can start work",
+    kind: "now",
+    text: clean(
+      `When can she start full time? ${richToText(copyMap["recruiter.availability"])} Her start date, graduation and what she is looking for: ${richToText(copyMap["recruiter.intro"])}`,
+    ),
+    href: "/recruiter",
+  });
+
   chunks.push({
     id: "skills",
     title: "Skills & focus areas",

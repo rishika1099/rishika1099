@@ -3,6 +3,7 @@ title: "Your LLM Is Carrying Around an Entire Library Every Time It Answers You"
 date: "2026-05-08"
 excerpt: "How KIVI, TokenSelect, SnapKV, TopK-Flash, and MLA each try to solve the KV-cache bottleneck, with real experiments on Llama-2-7B running on H100 GPUs."
 external: "https://rishika1099.substack.com/p/kv-cache-optimization"
+image: "https://substack-post-media.s3.amazonaws.com/public/images/d7779fb1-72ec-4c9f-b54a-1c749c3fd862_1500x1000.png"
 tech: ["High Performance Machine Learning", "Generative AI"]
 ---
 

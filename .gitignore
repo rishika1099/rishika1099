@@ -71,6 +71,8 @@ portfolio/src/content/explain-cache/
 # case studies live in Blobs in production; the local copies are hers to draft
 portfolio/src/content/case-studies/
 portfolio/src/content/blog-overrides.json
+# every Substack post seen so far, in Blobs on deploy
+portfolio/src/content/substack-posts.json
 portfolio/src/content/contact-links.json
 portfolio/src/content/reactions.json
 portfolio/src/content/guestbook.json

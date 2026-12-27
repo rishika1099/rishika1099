@@ -3,6 +3,7 @@ title: "The Model Wasn't Wrong. I Was Asking the Wrong Question."
 date: "2026-06-01"
 excerpt: "How a cancer trial and one extra variable changed the way I think about causality."
 external: "https://rishika1099.substack.com/p/prediction-vs-causation"
+image: "https://substack-post-media.s3.amazonaws.com/public/images/6ad5cf60-4cae-4aaf-81c1-db437c0eee47_1500x1000.png"
 domains: ["Healthcare"]
 tech: ["Causal Inference", "Statistical Modeling"]
 ---

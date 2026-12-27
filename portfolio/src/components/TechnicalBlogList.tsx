@@ -9,6 +9,7 @@ import { useFeatureCopy } from "./FeatureCopy";
 import SeriesShelf from "./SeriesShelf";
 import type { Doc } from "@/lib/content";
 import { groupSeries, partLabel } from "@/lib/series";
+import { coverThumb } from "@/lib/coverImage";
 import { formatDate } from "@/lib/formatDate";
 
 // the tech areas a post is tagged with (domains stay as chips, not filters)
@@ -71,33 +72,48 @@ export default function TechnicalBlogList({ posts }: { posts: Doc[] }) {
         <AnimatePresence mode="popLayout">
           {shown.map((p) => {
             const cardClass =
-              "block rounded-3xl p-6 soft-card transition hover:-translate-y-1";
+              "flex flex-col-reverse gap-4 rounded-3xl p-6 soft-card transition hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between sm:gap-6";
             const inner = (
               <>
-                <p className="flex items-center gap-2 font-body text-sm italic text-ink-soft">
-                  {formatDate(p.date)}
-                  {p.pinned && (
-                    <span
-                      data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"
-                      title="pinned"
-                    >
-                      📌 pinned
-                    </span>
-                  )}
-                </p>
-                {p.series && (
-                  <p className="font-body text-sm font-semibold text-ink-soft">
-                    {t("blog.series.part", { series: p.series.name, number: partLabel(p.series) })}
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-body text-sm italic text-ink-soft">
+                    {formatDate(p.date)}
+                    {p.pinned && (
+                      <span
+                        data-pastel-label className="rounded-full bg-gold/40 px-2 py-0.5 font-body text-[10px] font-semibold not-italic text-ink"
+                        title="pinned"
+                      >
+                        📌 pinned
+                      </span>
+                    )}
                   </p>
-                )}
-                <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
-                <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                  <PostTags domains={p.domains} tech={p.tech} />
-                  <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
-                    {p.external ? "read on Substack ↗" : "read on →"}
-                  </span>
+                  {p.series && (
+                    <p className="font-body text-sm font-semibold text-ink-soft">
+                      {t("blog.series.part", { series: p.series.name, number: partLabel(p.series) })}
+                    </p>
+                  )}
+                  <h2 className="font-display text-xl font-semibold text-ink">{p.title}</h2>
+                  <p className="mt-1 font-body text-sm text-ink-soft">{p.excerpt}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <PostTags domains={p.domains} tech={p.tech} />
+                    <span className="font-body text-sm font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4">
+                      {p.external ? "read on Substack ↗" : "read on →"}
+                    </span>
+                  </div>
                 </div>
+                {p.image && (
+                  // Substack already sends it small, so next/image has nothing to add
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={coverThumb(p.image, 480)}
+                    alt=""
+                    width={480}
+                    height={320}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[3/2] w-full shrink-0 rounded-2xl object-cover sm:w-44"
+                  />
+                )}
               </>
             );
             return (

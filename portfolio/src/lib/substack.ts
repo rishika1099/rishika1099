@@ -1,15 +1,40 @@
-// Pull Rishika's Substack posts into the chatbot's knowledge base so it can
-// speak to her technical writing in depth. Public RSS, cached for a day.
+// Rishika's Substack posts, read from the public RSS feed: the chatbot's
+// knowledge of her writing, and the cards on the Technical Blogs page.
+//
+// The feed carries only her latest posts, so every post it has shown is also
+// remembered, and an older one stays on the site after it leaves the feed.
 
+import fs from "node:fs";
+import path from "node:path";
+import { after } from "next/server";
+import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 import type { Doc } from "@/lib/content";
 import { categorize, detectDomains } from "@/lib/tagRules";
 import { classifyTexts } from "@/lib/classify";
 import { decodeEntities } from "@/lib/htmlText";
-import { readSeries } from "@/lib/series";
+import { readSeries, type SeriesPlace } from "@/lib/series";
 
 const FEED = "https://rishika1099.substack.com/feed";
 // the feed carries only the latest posts, up to this many
 const FEED_LIMIT = 20;
+
+const KEY = "posts";
+const LOCAL_FILE = path.join(process.cwd(), "src/content/substack-posts.json");
+
+interface Post {
+  link: string;
+  title: string;
+  /** when it was published, in milliseconds */
+  published: number;
+  excerpt: string;
+  /** the cover picture, full size */
+  image?: string;
+  /** what its topic is guessed from */
+  sample: string;
+  /** the opening of the article, for the chatbot */
+  text: string;
+  series?: SeriesPlace;
+}
 
 export interface WritingChunk {
   id: string;
@@ -31,91 +56,105 @@ function htmlToText(html: string, maxChars = 2600): string {
   return text.length > maxChars ? text.slice(0, maxChars) + "…" : text;
 }
 
-export async function getSubstackChunks(): Promise<WritingChunk[]> {
-  try {
-    const res = await fetch(FEED, { next: { revalidate: 86400 } });
-    if (!res.ok) return [];
-    const xml = await res.text();
-    const items = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
-    return items
-      .map((item, i) => {
-        const title = decodeEntities(stripTag(item, "title"));
-        const href = stripTag(item, "link");
-        const body = stripTag(item, "content:encoded") || stripTag(item, "description");
-        const text = htmlToText(body);
-        if (!title || !text) return null;
-        return {
-          id: `writing:${i}`,
-          title,
-          href,
-          text: `${title}. ${text}`,
-        } as WritingChunk;
-      })
-      .filter((c): c is WritingChunk => c !== null);
-  } catch {
-    return [];
+function readFeed(xml: string): Post[] {
+  const items = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
+
+  // While the feed still holds every post, one that's missing was deleted, so
+  // links to it in a series list are dropped. Once it's full, a missing part
+  // may just be old, and the link in the list is how it stays reachable.
+  const keepLinks = items.length >= FEED_LIMIT;
+
+  return items.flatMap((item) => {
+    const title = decodeEntities(stripTag(item, "title"));
+    const link = stripTag(item, "link");
+    if (!title || !link) return [];
+    const body = stripTag(item, "content:encoded");
+    const description = stripTag(item, "description");
+    const bodyExcerpt = htmlToText(body || description, 160);
+    return [
+      {
+        link,
+        title,
+        published: Date.parse(stripTag(item, "pubDate")) || 0,
+        // Substack puts the post subtitle in <description>; show that under the
+        // title (like the curated posts), falling back to a body snippet.
+        excerpt: htmlToText(description, 200) || bodyExcerpt,
+        image: decodeEntities(item.match(/<enclosure[^>]*\burl="([^"]+)"[^>]*type="image\//i)?.[1] ?? "") || undefined,
+        // text the classifier sees: the title twice (it's the strongest topic
+        // signal) plus a short body snippet. A longer body sample drifts toward
+        // generic or incidental topics.
+        sample: `${title}. ${title}. ${bodyExcerpt}`,
+        text: htmlToText(body || description),
+        series: readSeries(body, keepLinks),
+      },
+    ];
+  });
+}
+
+/**
+ * The feed's posts plus the remembered ones that are older than all of them.
+ * A remembered post that should still be in the feed and isn't was deleted.
+ */
+export function withOlderPosts(feed: Post[], remembered: Post[]): Post[] {
+  if (feed.length < FEED_LIMIT) return feed;
+  const oldest = Math.min(...feed.map((p) => p.published));
+  const inFeed = new Set(feed.map((p) => p.link));
+  return [...feed, ...remembered.filter((p) => !inFeed.has(p.link) && p.published < oldest)];
+}
+
+async function readRemembered(): Promise<Post[]> {
+  if (!blobsEnabled()) return fs.existsSync(LOCAL_FILE) ? JSON.parse(fs.readFileSync(LOCAL_FILE, "utf8")) : [];
+  return (await (await store("substack")).get(KEY, { type: "json" })) ?? [];
+}
+
+async function loadPosts(): Promise<Post[]> {
+  const [feed, remembered] = await Promise.all([
+    fetch(FEED, { next: { revalidate: 3600 } })
+      .then(async (res) => (res.ok ? readFeed(await res.text()) : []))
+      .catch(() => []),
+    // null, not empty: a list that couldn't be read must not be saved over
+    readRemembered().catch(() => null),
+  ]);
+  // Substack is down, or sent something that isn't the feed
+  if (feed.length === 0) return remembered ?? [];
+  const posts = withOlderPosts(feed, remembered ?? []);
+  if (remembered && JSON.stringify(posts) !== JSON.stringify(remembered)) {
+    after(() => saveJson("substack", KEY, LOCAL_FILE, posts).catch(() => {}));
   }
+  return posts;
+}
+
+export async function getSubstackChunks(): Promise<WritingChunk[]> {
+  const posts = await loadPosts();
+  return posts
+    .filter((p) => p.text)
+    .map((p, i) => ({ id: `writing:${i}`, title: p.title, href: p.link, text: `${p.title}. ${p.text}` }));
 }
 
 // Substack posts shaped as blog Docs, so new posts show up on the Technical
 // Blogs page automatically (cached hourly).
 export async function getSubstackPosts(): Promise<Doc[]> {
-  try {
-    const res = await fetch(FEED, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-    const xml = await res.text();
-    const items = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
-
-    // While the feed still holds every post, one that's missing was deleted, so
-    // links to it in a series list are dropped. Once it's full, a missing part
-    // may just be old, and the link in the list is how it stays reachable.
-    const hasEveryPost = items.length < FEED_LIMIT;
-
-    const parsed = items
-      .map((item, i) => {
-        const title = decodeEntities(stripTag(item, "title"));
-        const link = stripTag(item, "link");
-        const pub = stripTag(item, "pubDate");
-        const body = stripTag(item, "content:encoded");
-        // Substack puts the post subtitle in <description>; show that under the
-        // title (like the curated posts), falling back to a body snippet.
-        const subtitle = htmlToText(stripTag(item, "description"), 200);
-        const bodyExcerpt = htmlToText(body || stripTag(item, "description"), 160);
-        const excerpt = subtitle || bodyExcerpt;
-        if (!title || !link) return null;
-        // store ISO (YYYY-MM-DD) like the local posts; the page formats it
-        const d = pub ? new Date(pub) : null;
-        const date = d && !isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : "";
-        // text the classifier sees: the title twice (it's the strongest topic
-        // signal) plus a short body snippet. A longer body sample drifts toward
-        // generic or incidental topics.
-        const sample = `${title}. ${title}. ${bodyExcerpt}`;
-        return { slug: `substack-${i}`, title, date, excerpt, link, sample, series: readSeries(body, !hasEveryPost) };
-      })
-      .filter((p): p is NonNullable<typeof p> => p !== null);
-
-    // Tag every post by embedding zero-shot classification (one batched call),
-    // falling back to the keyword classifier if OpenAI is unavailable.
-    const tags = await tagPosts(parsed.map((p) => p.sample));
-
-    return parsed.map((p, i) => {
-      const { category, domains } = tags[i];
-      return {
-        slug: p.slug,
-        title: p.title,
-        date: p.date,
-        excerpt: p.excerpt,
-        content: "",
-        external: p.link,
-        series: p.series,
-        domains,
-        // skip the tech chip when it just repeats a domain (e.g. Cybersecurity)
-        tech: domains.some((dm) => dm === (category as string)) ? [] : [category],
-      } as Doc;
-    });
-  } catch {
-    return [];
-  }
+  const posts = await loadPosts();
+  // Tag every post by embedding zero-shot classification (one batched call),
+  // falling back to the keyword classifier if OpenAI is unavailable.
+  const tags = await tagPosts(posts.map((p) => p.sample));
+  return posts.map((p, i) => {
+    const { category, domains } = tags[i];
+    return {
+      slug: `substack-${i}`,
+      title: p.title,
+      // store ISO (YYYY-MM-DD) like the local posts; the page formats it
+      date: p.published ? new Date(p.published).toISOString().slice(0, 10) : "",
+      excerpt: p.excerpt,
+      content: "",
+      image: p.image,
+      external: p.link,
+      series: p.series,
+      domains,
+      // skip the tech chip when it just repeats a domain (e.g. Cybersecurity)
+      tech: domains.some((dm) => dm === (category as string)) ? [] : [category],
+    };
+  });
 }
 
 async function tagPosts(samples: string[]) {
