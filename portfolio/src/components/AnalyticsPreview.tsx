@@ -14,6 +14,11 @@ const PATHS: [number, string[]][] = [
   [2, ["/blog/poems", "/blog", "/", "/work", "/about", "/contact"]], [1, ["/blog/technical/image-encryption"]],
 ];
 
+const PLACES = [
+  { city: "New York, US", country: "United States" }, { city: "Hyderabad, IN", country: "India" }, { city: "Chicago, US", country: "United States" },
+  { country: "United States" }, { city: "Toronto, CA", country: "Canada" }, { city: "Bengaluru, IN", country: "India" }, { country: "Sweden" },
+];
+
 export default function AnalyticsPreview({ now }: { now: string }) {
   const t = useFeatureCopy();
   const [blank, setBlank] = useState(false);
@@ -33,7 +38,7 @@ export default function AnalyticsPreview({ now }: { now: string }) {
   const journeys: Journey[] = order.map((_, i) => {
     // spread over the month, and shuffled the same way every time
     const at = new Date(Date.parse(now) - ((i * i * 7) % 30) * 86_400_000 - i * 60_000).toISOString();
-    return { id: `sample-${i}`, city: i % 3 ? "New York, US" : undefined, pages: order[(i * 37) % order.length], start: at, last: at };
+    return { id: `sample-${i}`, ...PLACES[(i * 11) % PLACES.length], pages: order[(i * 37) % order.length], start: at, last: at };
   }).sort((a, b) => (a.last < b.last ? 1 : -1));
   const questions = ["health", "llm", "study", "skills"].map((key) => ({ q: t(`chat.starter.${key}`), at: now }));
   return (

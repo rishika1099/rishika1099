@@ -4,18 +4,15 @@ import { useState, type ReactNode } from "react";
 import {
   actionReport,
   cleanVisits,
-  commonRoutes,
   dailyVisits,
-  LEFT,
   localDay,
   pageReport,
   sources,
-  visitFlow,
 } from "@/lib/analyticsPresentation";
 import type { Journey, LoggedQuestion, VisitStats } from "@/lib/analytics";
 import { isRole, ROLE_SPECS } from "@/lib/recruiter";
 import { useFeatureCopy } from "./FeatureCopy";
-import VisitFlow from "./VisitFlow";
+import VisitPaths from "./VisitPaths";
 import styles from "./AnalyticsOverview.module.css";
 
 const number = (n: number) => n.toLocaleString("en-US");
@@ -156,13 +153,6 @@ export default function AnalyticsOverview({
   const devices = Object.values(v.byDevice).reduce((a, b) => a + b, 0);
   const phones = percent((v.byDevice.mobile ?? 0) + (v.byDevice.tablet ?? 0), devices);
 
-  // the one-line answer over the picture
-  const { nodes, links } = visitFlow(paths);
-  const oneAndDone = paths.filter((p) => p.pages.length === 1).length;
-  const start = nodes[0][0];
-  const next = links[0]?.filter((l) => l.from === start?.page && l.to !== LEFT && l.to !== "other").sort((a, b) => b.count - a.count)[0];
-  const routes = commonRoutes(paths);
-
   const tiles = [
     { key: "people", value: v.newVisitors, hint: since ? t("analytics.peopleHint", { date: dayLabel(since) }) : "" },
     { key: "visits", value: visits, hint: t("analytics.visitsHint", { count: number(v.returningVisitors) }) },
@@ -220,49 +210,7 @@ export default function AnalyticsOverview({
         </div>
       </section>
 
-      <section className={styles.card}>
-        <h2>{t("analytics.flow")}</h2>
-        {paths.length === 0 ? (
-          <p className={styles.empty}>{t("analytics.empty")}</p>
-        ) : (
-          <>
-            <p className={styles.hint}>
-              {t("analytics.flow.one", { count: oneAndDone, total: paths.length })}{" "}
-              {next && t("analytics.flow.next", { from: pageName(start.page), to: pageName(next.to) })}
-            </p>
-            <VisitFlow visits={paths} name={pageName} />
-            <div className={styles.columns}>
-              <div>
-                <h3>{t("analytics.routes")}</h3>
-                {routes.length === 0 && <p className={styles.empty}>{t("analytics.empty")}</p>}
-                <ol className={styles.routes}>
-                  {routes.map((r) => (
-                    <li key={r.pages.join()}>
-                      <span>{r.pages.map((p) => (p === "…" ? p : pageName(p))).join(" → ")}</span>
-                      <strong>{r.count}</strong>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div>
-                <h3>{t("analytics.latest")}</h3>
-                <ol className={styles.routes}>
-                  {paths.slice(0, 5).map((p) => (
-                    <li key={p.id}>
-                      <span>
-                        {p.pages.slice(0, 5).map(pageName).join(" → ")}
-                        {p.pages.length > 5 && " → …"}
-                        <small>{p.city || p.country || t("analytics.somewhere")}</small>
-                      </span>
-                      <time dateTime={p.start}>{dayLabel(localDay(p.start))}</time>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
+      <VisitPaths visits={paths} name={pageName} />
 
       <div className={styles.columns}>
         <Card title={t("analytics.from")}>

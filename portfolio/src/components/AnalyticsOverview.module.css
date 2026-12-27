@@ -31,23 +31,35 @@
 .chart em { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); font-size: 12px; font-style: normal; font-weight: 700; }
 .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #6a6280; }
 
-.flow { display: flex; margin: 16px 0 22px; }
-.flowStep { display: flex; align-items: flex-end; min-width: 0; flex: 1.7; }
-.flowStep:last-child { flex: 1; }
-.flowColumn { flex: 1 1 0; min-width: 0; }
-.flowColumn h3 { margin-bottom: 8px; color: #6a6280; font-weight: 600; }
-.flowColumn ol { position: relative; }
-.flowColumn li { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; border-radius: 12px; font-size: 13px; line-height: 1.15; }
-.flowColumn li span { min-width: 0; overflow-wrap: anywhere; }
-.ribbons { flex: 0.7 1 0; min-width: 0; width: 0; }
-.ribbons path { opacity: 0.55; transition: opacity 0.2s; }
-.ribbons path:hover { opacity: 0.95; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chips button { padding: 5px 11px; border-radius: 16px; background: #f5eff8; font-size: 12px; }
+.chips button[aria-pressed="true"] { background: #6d5c86; color: white; }
+.chips small { margin-left: 3px; font-size: 11px; opacity: 0.75; }
 
-.routes { margin-top: 8px; }
-.routes li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #f0e8f0; font-size: 13px; line-height: 1.4; }
-.routes li:first-child { border-top: 0; }
-.routes small { display: block; font-size: 11px; color: #6a6280; }
-.routes time { flex-shrink: 0; font-size: 11px; color: #6a6280; }
+/* --names is the room the last column keeps for its page names */
+.flow { --names: 120px; margin: 18px 0 26px; }
+.steps, .plot { position: relative; }
+.steps { height: 26px; }
+.steps h3 { position: absolute; white-space: nowrap; font-size: 12px; font-weight: 600; color: #6a6280; }
+.plot svg { position: absolute; inset: 0 auto auto 0; width: calc(100% - var(--names)); height: 100%; overflow: visible; }
+.plot path { transition: opacity 0.25s; }
+.node { position: absolute; display: flex; align-items: center; gap: 8px; text-align: left; }
+.node i { flex-shrink: 0; width: 9px; border-radius: 5px; transition: opacity 0.25s; }
+.node span { font-size: 13px; line-height: 1.15; text-shadow: 0 0 4px #fffaf5, 0 0 4px #fffaf5; transition: opacity 0.25s; }
+.node strong { margin-left: 3px; }
+.node:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.dim i, .dim span { opacity: 0.35; }
+
+.pathLists { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 28px; }
+.pathLists ol { margin-top: 6px; }
+.pathLists li { padding: 9px 0; border-top: 1px solid #f0e8f0; }
+.pathLists li:first-child { border-top: 0; }
+.route { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-size: 13px; }
+.place { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.place time { flex-shrink: 0; font-size: 11px; font-weight: 400; color: #6a6280; }
+.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; line-height: 1.3; }
+.trail b { padding: 2px 9px; border-radius: 12px; font-weight: 500; }
+.trail i { font-style: normal; color: #a89fb5; }
 
 .bars { display: grid; gap: 11px; margin-top: 12px; }
 .bars div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
@@ -72,7 +84,10 @@
   .columns { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 18px 16px; }
   .chart { gap: 2px; }
-  .flowColumn h3 { font-size: 11px; }
-  .flowColumn li { padding: 0 7px; font-size: 11px; border-radius: 9px; }
-  .ribbons { flex-grow: 0.35; }
+  .flow { --names: 78px; }
+  .steps h3 { font-size: 11px; }
+  .node { gap: 5px; }
+  .node i { width: 7px; }
+  .node span { font-size: 11px; }
+  .pathLists { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 }

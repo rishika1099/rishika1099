@@ -75,51 +75,78 @@ export function sources(v: VisitStats) {
   return { known, unknown: Math.max(0, v.newVisitors + v.returningVisitors - total) };
 }
 
-export const LEFT = "left";
 export const OTHER = "other";
 
 export interface FlowNode {
   page: string;
-  count: number;
+  /** which visits, by their place in the list, were here at this step */
+  ids: number[];
+  /** the ones that went no further */
+  left: number[];
 }
 export interface FlowLink {
   from: string;
   to: string;
-  count: number;
+  ids: number[];
 }
 
 /** The first pages of every visit, as columns of pages and the moves between them. */
-export function visitFlow(visits: Journey[], columns = 3, perColumn = 4) {
-  const at = visits.map((v) => Array.from({ length: columns }, (_, i) => v.pages[i] ?? (i > 0 && v.pages[i - 1] ? LEFT : null)));
+export function visitFlow(visits: Journey[], columns: number, perColumn = 4) {
   const nodes: FlowNode[][] = [];
   const names: Map<string, string>[] = [];
   for (let c = 0; c < columns; c++) {
-    const counts = new Map<string, number>();
-    for (const steps of at) if (steps[c]) counts.set(steps[c]!, (counts.get(steps[c]!) ?? 0) + 1);
-    const pages = [...counts].filter(([p]) => p !== LEFT).sort((a, b) => b[1] - a[1]);
-    const shown = pages.slice(0, pages.length === perColumn + 1 ? perColumn + 1 : perColumn);
-    const rest = pages.slice(shown.length).reduce((sum, [, n]) => sum + n, 0);
-    names.push(new Map(pages.map(([p], i) => [p, i < shown.length ? p : OTHER])));
-    nodes.push([
-      ...shown.map(([page, count]) => ({ page, count })),
-      ...(rest ? [{ page: OTHER, count: rest }] : []),
-      ...(counts.get(LEFT) ? [{ page: LEFT, count: counts.get(LEFT)! }] : []),
-    ]);
+    const byPage = new Map<string, number[]>();
+    visits.forEach((v, id) => {
+      const page = v.pages[c];
+      if (page) byPage.set(page, [...(byPage.get(page) ?? []), id]);
+    });
+    const pages = [...byPage].sort((a, b) => b[1].length - a[1].length);
+    // "other" standing for a single page would only hide its name
+    const shown = pages.length === perColumn + 1 ? pages.length : perColumn;
+    const node = (page: string, ids: number[]) => ({ page, ids, left: ids.filter((id) => visits[id].pages.length === c + 1) });
+    const rest = pages.slice(shown).flatMap(([, ids]) => ids);
+    names.push(new Map(pages.map(([page], i) => [page, i < shown ? page : OTHER])));
+    nodes.push([...pages.slice(0, shown).map(([page, ids]) => node(page, ids)), ...(rest.length ? [node(OTHER, rest)] : [])]);
   }
-  const links: FlowLink[][] = [];
-  for (let c = 0; c + 1 < columns; c++) {
+  const links = nodes.slice(1).map((_, c) => {
     const moves = new Map<string, FlowLink>();
-    for (const steps of at) {
-      if (!steps[c] || steps[c] === LEFT || !steps[c + 1]) continue;
-      const from = names[c].get(steps[c]!)!;
-      const to = steps[c + 1] === LEFT ? LEFT : names[c + 1].get(steps[c + 1]!)!;
-      const link = moves.get(`${from}\n${to}`) ?? { from, to, count: 0 };
-      link.count += 1;
+    visits.forEach((v, id) => {
+      if (!v.pages[c + 1]) return;
+      const [from, to] = [names[c].get(v.pages[c])!, names[c + 1].get(v.pages[c + 1])!];
+      const link = moves.get(`${from}\n${to}`) ?? { from, to, ids: [] };
+      link.ids.push(id);
       moves.set(`${from}\n${to}`, link);
-    }
-    links.push([...moves.values()]);
-  }
+    });
+    return [...moves.values()];
+  });
   return { nodes, links };
+}
+
+/** Where visits came from, most first, with the flag of each country. */
+export function countries(visits: Journey[]) {
+  const counts = new Map<string, number>();
+  for (const v of visits) if (v.country) counts.set(v.country, (counts.get(v.country) ?? 0) + 1);
+  return [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+}
+
+/** The flag for a visit's country, from the two letters its city ends with. */
+export function flag(visit: Pick<Journey, "city" | "country">) {
+  const code = /, ([A-Z]{2})$/.exec(visit.city ?? "")?.[1] ?? codeOf(visit.country);
+  return code ? String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0))) : "";
+}
+let codes: Map<string, string> | undefined;
+function codeOf(country?: string) {
+  if (!country) return undefined;
+  if (!codes) {
+    codes = new Map();
+    const names = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (const a of letters) for (const b of letters) {
+      const name = names.of(a + b);
+      if (name && !codes.has(name)) codes.set(name, a + b);
+    }
+  }
+  return codes.get(country);
 }
 
 /** The routes taken most, among visits that went past the first page. */

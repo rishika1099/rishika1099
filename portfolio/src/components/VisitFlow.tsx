@@ -1,96 +1,154 @@
 "use client";
 
-// The path visits take: a column for the first page, the second and the third,
-// joined by ribbons as thick as the number of visits that made that move.
+// The path visits take: a column of pages for each step, joined by ribbons as
+// thick as the number of visits that made that move. Visits that end at a page
+// fade out beside it.
 
-import { LEFT, OTHER, visitFlow, type FlowNode } from "@/lib/analyticsPresentation";
-import type { Journey } from "@/lib/analytics";
+import { useId } from "react";
+import { OTHER, type FlowLink, type FlowNode } from "@/lib/analyticsPresentation";
 import { useFeatureCopy } from "./FeatureCopy";
 import styles from "./AnalyticsOverview.module.css";
 
-const COLORS = ["#f6c6d3", "#cfc0ee", "#bfe3d0", "#fbd9b4", "#bcd8f5", "#f3e2a0", "#e6c9e8"];
-const QUIET = "#e4dfe6";
-const HEIGHT = 300; // the tallest column, before small pages are given room for a label
-const MIN = 34;
+const HEIGHT = 330; // the first column, before gaps
+const SLOT = 30; // the least room a page gets, so its name fits
 const GAP = 8;
+const FADE = 42; // how far a ribbon that ends here reaches, out of 100
 
+// a page keeps its colour wherever it shows up
+const COLORS: Record<string, string> = {
+  "/": "#e88fab",
+  "/work": "#9f88d8",
+  "/contact": "#5fb795",
+  "/about": "#6ea9e2",
+  "/blog": "#eea262",
+  "/now": "#d8b945",
+  "/recruiter": "#c67fbd",
+  "/blog/technical": "#d9826a",
+  "/blog/photography": "#5bb5bf",
+  "/blog/poems": "#b59ae0",
+};
+export const pageColor = (page: string) => COLORS[page] ?? "#b3aabd";
+
+export interface Picked {
+  step: number;
+  page: string;
+}
 interface Placed extends FlowNode {
   top: number;
-  height: number;
+  slot: number;
+  /** where the bar starts, and how tall it is */
+  y: number;
+  h: number;
 }
 
-export default function VisitFlow({ visits, name }: { visits: Journey[]; name: (path: string) => string }) {
-  const t = useFeatureCopy();
-  const { nodes, links } = visitFlow(visits);
-  const scale = Math.min(20, HEIGHT / Math.max(1, visits.length));
+function ribbon(x: number, a: number, b: number, w: number) {
+  return `M${x},${a} C${x + 50},${a} ${x + 50},${b} ${x + 100},${b} v${w} C${x + 50},${b + w} ${x + 50},${a + w} ${x},${a + w} Z`;
+}
 
-  // the same page keeps its colour in every column
-  const pages = [...new Set(nodes.flat().map((n) => n.page))].filter((p) => p !== LEFT && p !== OTHER);
-  const color = (page: string) => (pages.includes(page) ? COLORS[pages.indexOf(page) % COLORS.length] : QUIET);
-  const label = (page: string) => (page === LEFT ? t("analytics.flow.left") : page === OTHER ? t("analytics.flow.other") : name(page));
+export default function VisitFlow({
+  nodes,
+  links,
+  total,
+  name,
+  picked,
+  onPick,
+}: {
+  nodes: FlowNode[][];
+  links: FlowLink[][];
+  total: number;
+  name: (path: string) => string;
+  picked: Picked | null;
+  onPick: (picked: Picked | null) => void;
+}) {
+  const t = useFeatureCopy();
+  const uid = useId();
+  const scale = Math.min(14, HEIGHT / Math.max(1, total));
+  const label = (page: string) => (page === OTHER ? t("analytics.flow.other") : name(page));
 
   const columns: Placed[][] = nodes.map((column) =>
     column.reduce<Placed[]>((done, node) => {
       const last = done[done.length - 1];
-      return [...done, { ...node, top: last ? last.top + last.height + GAP : 0, height: Math.max(MIN, node.count * scale) }];
+      const top = last ? last.top + last.slot + GAP : 0;
+      const h = node.ids.length * scale;
+      const slot = Math.max(SLOT, h);
+      return [...done, { ...node, top, slot, h, y: top + (slot - h) / 2 }];
     }, []),
   );
-  const height = Math.max(...columns.map((c) => (c.length ? c[c.length - 1].top + c[c.length - 1].height : 0)));
+  const height = Math.max(SLOT, ...columns.map((c) => (c.length ? c[c.length - 1].top + c[c.length - 1].slot : 0)));
+  const last = columns.length - 1;
 
-  const ribbons = links.map((moves, c) => {
-    const order = (column: Placed[], page: string) => column.findIndex((n) => n.page === page);
-    // each end stacks its ribbons in the order of the pages they lead to
-    const place = (column: Placed[], side: "from" | "to", across: "from" | "to", other: Placed[]) => {
-      const tops = new Map<string, number>();
-      for (const node of column) {
-        let y = node.top + (node.height - node.count * scale) / 2;
-        const mine = moves.filter((m) => m[side] === node.page).sort((a, b) => order(other, a[across]) - order(other, b[across]));
-        for (const m of mine) {
-          tops.set(`${m.from}\n${m.to}`, y);
-          y += m.count * scale;
-        }
-      }
-      return tops;
-    };
-    const starts = place(columns[c], "from", "to", columns[c + 1]);
-    const ends = place(columns[c + 1], "to", "from", columns[c]);
-    return moves.map((m) => {
-      const key = `${m.from}\n${m.to}`;
-      const [a, b, w] = [starts.get(key) ?? 0, ends.get(key) ?? 0, m.count * scale];
-      return {
-        key,
-        fill: m.to === LEFT ? QUIET : color(m.from),
-        d: `M0,${a} C50,${a} 50,${b} 100,${b} L100,${b + w} C50,${b + w} 50,${a + w} 0,${a + w} Z`,
-        title: t("analytics.flow.move", { from: label(m.from), to: label(m.to), count: m.count }),
-      };
+  const chosen = picked && columns[picked.step]?.find((n) => n.page === picked.page);
+  const through = chosen && new Set(chosen.ids);
+  const part = (ids: number[]) => (through ? ids.filter((id) => through.has(id)).length : ids.length);
+
+  // Each page hands out its height from the top: first the visits that go on, in
+  // the order of the pages they reach, then the ones that end there.
+  const shapes = links.flatMap((moves, c) => {
+    const at = (column: Placed[], page: string) => column.findIndex((n) => n.page === page);
+    const [from, to] = [columns[c], columns[c + 1]];
+    const ordered = [...moves].sort((a, b) => at(from, a.from) - at(from, b.from) || at(to, a.to) - at(to, b.to));
+    const out = new Map(from.map((n) => [n.page, n.y]));
+    const into = new Map(to.map((n) => [n.page, n.y]));
+    const going = ordered.map((m) => {
+      const [a, b, w] = [out.get(m.from)!, into.get(m.to)!, m.ids.length * scale];
+      out.set(m.from, a + w);
+      into.set(m.to, b + w);
+      return { key: `${c}-${m.from}-${m.to}`, c, colors: [pageColor(m.from), pageColor(m.to)], ends: false, ids: m.ids, d: (w: number) => ribbon(c * 100, a, b, w) };
     });
+    const ending = from.filter((n) => n.left.length).map((n) => {
+      const a = out.get(n.page)!;
+      return { key: `${c}-${n.page}-ends`, c, colors: [pageColor(n.page), pageColor(n.page)], ends: true, ids: n.left, d: (w: number) => `M${c * 100},${a} h${FADE} v${w} h${-FADE} Z` };
+    });
+    return [...ending, ...going];
   });
+
+  const left = (c: number) => `calc((100% - var(--names)) * ${last ? c / last : 0})`;
 
   return (
     <div className={styles.flow}>
-      {columns.map((column, c) => (
-        <div key={c} className={styles.flowStep}>
-          <div className={styles.flowColumn}>
-            <h3>{t(`analytics.flow.step${c + 1}`)}</h3>
-            <ol style={{ height }}>
-              {column.map((n) => (
-                <li key={n.page} style={{ top: n.top, height: n.height, background: color(n.page) }}>
-                  <span>{label(n.page)}</span> <strong>{n.count}</strong>
-                </li>
-              ))}
-            </ol>
-          </div>
-          {ribbons[c] && (
-            <svg className={styles.ribbons} style={{ height }} viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
-              {ribbons[c].map((r) => (
-                <path key={r.key} d={r.d} fill={r.fill}>
-                  <title>{r.title}</title>
-                </path>
-              ))}
-            </svg>
-          )}
-        </div>
-      ))}
+      <div className={styles.steps}>
+        {columns.map((_, c) => (
+          <h3 key={c} style={{ left: left(c) }}>{t(`analytics.flow.step${c + 1}`)}</h3>
+        ))}
+      </div>
+      <div className={styles.plot} style={{ height }}>
+        <svg viewBox={`0 0 ${Math.max(1, last) * 100} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            {shapes.map((s, i) => (
+              <linearGradient key={s.key} id={`${uid}${i}`} gradientUnits="userSpaceOnUse" x1={s.c * 100} x2={s.c * 100 + (s.ends ? FADE : 100)} y1="0" y2="0">
+                <stop offset="0" stopColor={s.colors[0]} stopOpacity={s.ends ? 0.6 : 1} />
+                <stop offset="1" stopColor={s.colors[1]} stopOpacity={s.ends ? 0 : 1} />
+              </linearGradient>
+            ))}
+          </defs>
+          {shapes.map((s, i) => (
+            <g key={s.key} fill={`url(#${uid}${i})`}>
+              <path d={s.d(s.ids.length * scale)} opacity={through ? 0.1 : 0.42} />
+              {through && part(s.ids) > 0 && <path d={s.d(part(s.ids) * scale)} opacity={0.55} />}
+            </g>
+          ))}
+        </svg>
+        {columns.map((column, c) =>
+          column.map((n) => {
+            const on = picked?.step === c && picked.page === n.page;
+            const count = part(n.ids);
+            return (
+              <button
+                key={`${c}-${n.page}`}
+                className={`${styles.node} ${count ? "" : styles.dim}`}
+                style={{ left: left(c), top: n.top, height: n.slot }}
+                aria-pressed={on}
+                onClick={() => onPick(on ? null : { step: c, page: n.page })}
+              >
+                <i style={{ height: Math.max(2, n.h), background: pageColor(n.page) }} />
+                <span>
+                  {label(n.page)} <strong>{count}</strong>
+                </span>
+              </button>
+            );
+          }),
+        )}
+      </div>
     </div>
   );
 }
