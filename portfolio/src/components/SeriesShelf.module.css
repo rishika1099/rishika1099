@@ -5,10 +5,13 @@
 /* not out yet: the same colour, a little further away */
 .dot[data-soon]{background:color-mix(in srgb,var(--tint) 62%,white);}
 
+/* a part's cover, or the panel standing in for one */
+.cover{display:block;width:100%;aspect-ratio:3/2;border-radius:1rem;object-fit:cover;}
+.panel{display:grid;place-items:center;padding:1.25rem;text-align:center;text-wrap:balance;color:#4a4a5e;background:color-mix(in srgb,var(--tint) 42%,white);}
+
 /* On the shelf: the card leaves room at its right for the arrow, which also
    crosses the shelf's own 16px gap. */
 .item{--d:28px;position:relative;display:flex;padding-right:1.25rem;}
-.item .dot{margin-top:.1rem;}
 .item::before,.item::after{content:"";position:absolute;background:var(--line);}
 .item::before{right:-3px;width:17px;top:calc(50% - 1px);height:2px;}
 .item::after{right:-12px;top:calc(50% - 5px);width:9px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);}
