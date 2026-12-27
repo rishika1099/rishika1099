@@ -44,7 +44,6 @@ const rishika = {
   ],
   research: [
     "RA: Ocean Carbon Data Valuation @ Columbia Lamont-Doherty Earth Observatory 🌊",
-    "RA: Ophthalmic AI & Eye Tracking @ AI4VS Lab, Columbia Irving Medical Center 👁️",
     "RA: Clinical LLM & Phenotyping @ Columbia Irving Medical Center 🏥",
     "RA: LLM Risk Modeling @ Columbia GSAS 🌍"
   ],
@@ -133,18 +132,6 @@ const rishika = {
 Extending a **Data Shapley** framework to value individual **SOCAT** surface-ocean fCO₂ observations against a physical model prior rather than an empty baseline, using **KNN-Shapley** approximation and spatially blocked cross-validation to target where sparse, expensive measurements would most improve the ocean carbon record.
 
 **Stack:** Python, Data Shapley, KNN-Shapley, spatial cross-validation
-
----
-
-### 👁️ AI4VS Lab, Columbia University Irving Medical Center | Research Assistant: Ophthalmic AI & Eye Tracking
-**Jul 2026 - Present** | 📍 New York, NY
-
-Working in the **Artificial Intelligence for Vision Science (AI4VS) Lab** (Department of Ophthalmology) on human-vision-inspired, interpretable diagnostic AI, across two projects:
-
-- **Gaze-augmented glaucoma diagnosis:** developing deep learning models that fuse clinician **eye-tracking** with OCT report features, aligning model attention with expert reading behaviour to make automated screening for irreversible vision loss auditable enough for clinical use.
-- **Retinal imaging for maternal health:** using **Vision Transformers** and **diffusion models** on trimester-labelled retinal images (Optos ultra-widefield and OCT), relating imaging and maternal history to hypertensive disorders of pregnancy across the preeclampsia spectrum.
-
-**Stack:** Python, PyTorch, Vision Transformers (ViT), diffusion models, eye tracking, medical imaging (Optos, OCT)
 
 ---
 
