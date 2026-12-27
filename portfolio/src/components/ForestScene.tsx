@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { lifeOf, type Move, type Place } from "@/data/forestLife";
 import { heightOf } from "@/data/forestSizes";
 import { shuffled } from "@/lib/shuffled";
 import { Sticker, type Piece } from "./Sticker";
@@ -29,7 +30,6 @@ const MOONS = kind("moon", 1, 2); // a crescent and a full one, from her weather
 
 // All 70 animals, ten of each kind
 const ANIMALS = ["birds", "cats", "dogs", "foxes", "rabbits", "dragons", "pets"];
-const BUTTERFLY = "pets-4"; // the only one in the air
 
 // All 100 fish, 20 to a set. They are drawn facing different ways (1 is right),
 // and a fish is flipped when it swims the other way.
@@ -41,6 +41,8 @@ const FISH = Object.entries({
   deep: (n: number) => ([2, 3, 6].includes(n) ? 1 : -1),
 }).flatMap(([set, faces]) => Array.from({ length: 20 }, (_, i) => ({ name: `fish-${set}-${i + 1}`, faces: faces(i + 1) })));
 
+/** an animal at its spot: how it moves, how far to each side, and which way it is drawn */
+interface Resident extends Omit<Piece, "flip"> { place: Place; move: Move; seconds: number; reach: number; faces: 1 | -1; start: number }
 interface Swimmer { name: string; top: number; size: number; going: 1 | -1; faces: number; seconds: number; start: number }
 interface Forest { moon: Piece; far: Piece[]; near: Piece[]; floor: Piece[]; front: Piece[]; vines: Piece[]; fish: Swimmer[]; leaves: { name: string; x: number; size: number; seconds: number; start: number; turn: number }[]; fireflies: { x: number; y: number; delay: number }[] }
 
@@ -68,21 +70,38 @@ function deal(deck: string, names: string[], n: number): string[] {
   return dealt;
 }
 
-/** an animal for each note, every one of a different kind, dotted along the ground */
-function gather(width: number, notes: number): Piece[] {
-  const spots = Math.max(notes, Math.round(width / 130));
+/** an animal for each note, each where it would really be: in the sky, up a tree, by the water or on the ground */
+function gather(width: number, notes: number, trees: Piece[]): Resident[] {
   // every kind once before any comes back
   const rounds = Array.from({ length: Math.floor(notes / ANIMALS.length) }, () => shuffled(ANIMALS)).flat();
-  const order = shuffled(Array.from({ length: spots }, (_, i) => i));
-  return [...rounds, ...deal("kinds", ANIMALS, notes % ANIMALS.length)].map((animal, i) => {
-    const [name] = deal(animal, kind(animal, 1, 10), 1);
-    return {
-      name,
-      x: Math.min(0.94, Math.max(0.06, (order[i] + 0.5 + (Math.random() - 0.5) * 0.5) / spots)),
-      y: name === BUTTERFLY ? 150 : 239 + Math.random() * 4,
-      h: Math.max(28, heightOf(name)), // a canary at its true size would be missed
-      flip: Math.random() < 0.5,
-    };
+  const names = [...rounds, ...deal("kinds", ANIMALS, notes % ANIMALS.length)].map(animal => deal(animal, kind(animal, 1, 10), 1)[0]);
+  const count = (...places: Place[]) => names.filter(name => places.includes(lifeOf(name).place)).length;
+  const flying = count("sky");
+  const spots = Math.max(count("ground", "bank"), Math.round(width / 130));
+  const lanes = shuffled(Array.from({ length: flying }, (_, i) => i));
+  const ground = shuffled(Array.from({ length: spots }, (_, i) => i));
+  const perches = shuffled(trees.filter(tree => tree.x > 0.05 && tree.x < 0.95));
+  let perched = 0;
+  return names.map(name => {
+    const { place, move, seconds, faces } = lifeOf(name);
+    const h = Math.max(28, heightOf(name)); // a canary at its true size would be missed
+    const living = { name, place, move, faces, seconds: seconds * (0.9 + Math.random() * 0.25), start: Math.random() };
+    if (place === "sky") {
+      // each flyer has its own stretch of sky, so none hides another
+      const stretch = width / flying;
+      const size = move === "glide" ? h * 0.8 : h;
+      return { ...living, h: size, x: (lanes.shift()! + 0.5) / flying, y: 84 + Math.random() * 18, reach: Math.max(0, Math.min(170, stretch / 2 - size * 0.55)) };
+    }
+    if (place === "tree" && perches.length) {
+      const tree = perches[perched % perches.length];
+      // a second bird in the same tree sits on its other side
+      const side = perched++ < perches.length ? -1 : 1;
+      return { ...living, h, x: tree.x + (side * tree.h * (0.08 + Math.random() * 0.1)) / width, y: tree.y - tree.h * (0.42 + Math.random() * 0.2), reach: 0 };
+    }
+    const reach = Math.min(30, (width / spots) * 0.3);
+    const x = ((ground.shift() ?? 0) + 0.5 + (Math.random() - 0.5) * 0.3) / spots;
+    const edge = (reach + h * 0.5) / width;
+    return { ...living, h, x: Math.min(1 - edge, Math.max(edge, x)), y: place === "bank" ? 254 : 239 + Math.random() * 4, reach };
   });
 }
 
@@ -137,27 +156,29 @@ interface Props { notes: { id: string; label: string; name: string }[]; label: s
 
 export default function ForestScene({ notes, label, onOpen }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [crowd, setCrowd] = useState<Piece[]>([]);
-  const ids = notes.map(note => note.id).join();
-  // a new crowd whenever the notes change
-  useEffect(() => { setCrowd(gather(ref.current?.clientWidth || 500, ids ? ids.split(",").length : 0)); }, [ids]);
+  const [crowd, setCrowd] = useState<Resident[]>([]);
   const [width, setWidth] = useState(0);
   const [forest, setForest] = useState<Forest | null>(null);
+  const [near, setNear] = useState(false);
+  const ids = notes.map(note => note.id).join();
+  // a new crowd whenever the notes change
+  useEffect(() => { if (forest) setCrowd(gather(ref.current?.clientWidth || 500, ids ? ids.split(",").length : 0, forest.near)); }, [ids, forest]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const resize = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     resize.observe(el);
+    setForest(plant(el.clientWidth || 500));
     // nothing downloads until the scene is nearly in view
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      setForest(plant(el.clientWidth));
+      setNear(true);
       seen.disconnect();
     }, { rootMargin: "400px" });
     seen.observe(el);
     return () => { resize.disconnect(); seen.disconnect(); };
   }, []);
-  const ready = forest && width > 0;
+  const ready = forest && near && width > 0;
   return <div className={styles.scaled}><div ref={ref} className={styles.forest} aria-hidden="true">
     {ready && <>
       <svg className={styles.land} viewBox={`0 0 ${width} ${HEIGHT}`} focusable="false">
@@ -205,12 +226,16 @@ export default function ForestScene({ notes, label, onOpen }: Props) {
   <ul className={styles.notes} aria-label={label}>
     {notes.map((note, i) => {
       const animal = crowd[i];
-      return animal && <li key={note.id} style={{ left: `${animal.x * 100}%`, bottom: HEIGHT - animal.y, ["--front" as string]: 100 - Math.round(animal.h) }}>
-        <button type="button" className={styles.holder} aria-haspopup="dialog" aria-label={note.label} onClick={() => onOpen(note.id, src(animal.name))}>
+      return animal && <li key={note.id} style={{
+        left: `${animal.x * 100}%`, bottom: HEIGHT - animal.y,
+        ["--front" as string]: 100 - Math.round(animal.h), ["--reach" as string]: `${animal.reach}px`, ["--faces" as string]: animal.faces,
+        ["--seconds" as string]: `${animal.seconds}s`, ["--start" as string]: `${-animal.start * animal.seconds}s`,
+      }}>
+        <button type="button" className={`${styles.holder} ${styles[animal.move]}`} aria-haspopup="dialog" aria-label={note.label} onClick={() => onOpen(note.id, src(animal.name))}>
           <span className={styles.name}>{note.name}</span>
-          <span className={styles.holding} style={{ animationDelay: `${-i * 1.1}s` }}>
+          <span className={styles.body}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src(animal.name)} alt="" loading="lazy" style={{ height: animal.h, transform: animal.flip ? "scaleX(-1)" : undefined }} />
+            <img src={src(animal.name)} alt="" loading="lazy" style={{ height: animal.h }} />
           </span>
         </button>
       </li>;

@@ -18,13 +18,27 @@
 /* a leaf drops from above the trees to the ground, swaying and turning */
 .leaf{position:absolute;top:-24px;animation:fall linear infinite;will-change:transform;}
 .leaf img{display:block;width:100%;height:auto;}
-/* the notes: each animal is a button, never smaller than a fingertip, and they breathe */
+/* The notes: each animal is a button, never smaller than a fingertip. The button
+   makes the journey, the body does the bouncing and the picture turns to face
+   the way it is going. All three share one clock, and stop to be tapped. */
 .notes{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none;}
 .notes li{position:absolute;z-index:var(--front);/* small ones in front */transform:translateX(-50%);animation:appear .6s ease both;}
 .notes li:hover,.notes li:focus-within{z-index:101;}
 .holder{position:relative;display:grid;place-items:end center;min-width:56px;min-height:56px;background:none;cursor:pointer;pointer-events:auto;}
-.holding{position:relative;display:block;transform-origin:50% 100%;animation:breathe 4s ease-in-out infinite;}
-.holding img{display:block;width:auto;max-width:none;}
+.body{position:relative;display:block;transform-origin:50% 100%;}
+.body img{display:block;width:auto;max-width:none;transform:scaleX(var(--faces));}
+.holder,.body,.body img{animation:0s linear var(--start) infinite;animation-duration:var(--seconds);}
+.body img{animation-name:about;}
+.glide{animation-name:cross;}.glide .body{animation:soar 4.5s ease-in-out var(--start) infinite;}
+.flutter{animation-name:wander;}.flutter .body{animation:flap 1.1s ease-in-out var(--start) infinite;}
+.trot{animation-name:cross;}.trot .body{animation:step 1s ease-in-out var(--start) infinite;}
+.hop{animation-name:hop;}.play{animation-name:play;}.pounce{animation-name:pounce;}
+.hop .body,.play .body,.pounce .body{animation-name:none;}
+.lounge .body{animation-name:stretch;}
+.perch .body{animation-name:perch;}
+.wade .body{animation-name:wade;}
+.flutter .body img,.wade .body img{animation-name:none;}
+.holder:hover,.holder:hover *,.holder:focus-visible,.holder:focus-visible *{animation-play-state:paused;}
 .name{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:3px 7px;border-radius:8px;background:#fff8ed;color:#514d64;opacity:0;pointer-events:none;}
 .holder:hover .name,.holder:focus-visible .name{opacity:1;}
 .firefly{fill:#fff3a6;filter:drop-shadow(0 0 3px #ffe66b);animation:glow 5s ease-in-out infinite;}
@@ -39,11 +53,55 @@
   92%{opacity:1;}to{transform:translate(0,248px) rotate(calc(var(--turn) + 60deg));opacity:0;}
 }
 @keyframes ripple{to{transform:translateX(var(--drift));}}
-@keyframes breathe{50%{transform:scaleY(1.03);}}
+/* every journey rests until 36%, goes right by 46%, rests until 86% and goes back, so one turn fits them all */
+@keyframes about{
+  0%,33%{transform:scaleX(calc(var(--faces) * -1));}35%,83%{transform:scaleX(var(--faces));}85%,100%{transform:scaleX(calc(var(--faces) * -1));}
+}
+@keyframes hop{
+  0%,36%{transform:translate(calc(var(--reach) * -1),0);animation-timing-function:ease-out;}
+  38%{transform:translate(calc(var(--reach) * -.67),-10px);animation-timing-function:ease-in;}39.4%{transform:translate(calc(var(--reach) * -.33),0);animation-timing-function:ease-out;}
+  41.2%{transform:translate(0,-10px);animation-timing-function:ease-in;}42.8%{transform:translate(calc(var(--reach) * .33),0);animation-timing-function:ease-out;}
+  44.4%{transform:translate(calc(var(--reach) * .67),-10px);animation-timing-function:ease-in;}46%,86%{transform:translate(var(--reach),0);animation-timing-function:ease-out;}
+  88%{transform:translate(calc(var(--reach) * .67),-10px);animation-timing-function:ease-in;}89.4%{transform:translate(calc(var(--reach) * .33),0);animation-timing-function:ease-out;}
+  91.2%{transform:translate(0,-10px);animation-timing-function:ease-in;}92.8%{transform:translate(calc(var(--reach) * -.33),0);animation-timing-function:ease-out;}
+  94.4%{transform:translate(calc(var(--reach) * -.67),-10px);animation-timing-function:ease-in;}96%,100%{transform:translate(calc(var(--reach) * -1),0);}
+}
+/* a dog bounces on the spot, runs, and bounces again */
+@keyframes play{
+  0%,8%,14%,20%,36%{transform:translate(calc(var(--reach) * -1),0);animation-timing-function:ease-out;}
+  11%,17%{transform:translate(calc(var(--reach) * -1),-8px);animation-timing-function:ease-in;}
+  38.5%{transform:translate(calc(var(--reach) * -.5),-5px);}41%{transform:translate(0,0);}43.5%{transform:translate(calc(var(--reach) * .5),-5px);}
+  46%,56%,62%,68%,86%{transform:translate(var(--reach),0);animation-timing-function:ease-out;}
+  59%,65%{transform:translate(var(--reach),-8px);animation-timing-function:ease-in;}
+  88.5%{transform:translate(calc(var(--reach) * .5),-5px);}91%{transform:translate(0,0);}93.5%{transform:translate(calc(var(--reach) * -.5),-5px);}
+  96%,100%{transform:translate(calc(var(--reach) * -1),0);}
+}
+/* a fox crouches, then leaps in one high arc */
+@keyframes pounce{
+  0%,36%,100%{transform:translate(calc(var(--reach) * -1),0);transform-origin:50% 100%;}
+  40%{transform:translate(calc(var(--reach) * -1),0) scale(1.05,.86);transform-origin:50% 100%;animation-timing-function:ease-out;}
+  43%{transform:translate(0,-22px);transform-origin:50% 100%;animation-timing-function:ease-in;}46%{transform:translate(var(--reach),0);transform-origin:50% 100%;}
+  47.5%{transform:translate(var(--reach),0) scale(1.05,.9);transform-origin:50% 100%;}49%,86%{transform:translate(var(--reach),0);transform-origin:50% 100%;}
+  90%{transform:translate(var(--reach),0) scale(1.05,.86);transform-origin:50% 100%;animation-timing-function:ease-out;}
+  93%{transform:translate(0,-22px);transform-origin:50% 100%;animation-timing-function:ease-in;}96%{transform:translate(calc(var(--reach) * -1),0);transform-origin:50% 100%;}
+  97.5%{transform:translate(calc(var(--reach) * -1),0) scale(1.05,.9);transform-origin:50% 100%;}
+}
+/* Always on the move, slowing into each turn (a cosine): right from 34% to 84%, then left through the end of the clock and round to 34%. */
+@keyframes cross{0%{transform:translateX(calc(var(--reach) * 0.536));}4%{transform:translateX(calc(var(--reach) * 0.309));}9%{transform:translateX(calc(var(--reach) * -0.0));}14%{transform:translateX(calc(var(--reach) * -0.309));}19%{transform:translateX(calc(var(--reach) * -0.588));}24%{transform:translateX(calc(var(--reach) * -0.809));}29%{transform:translateX(calc(var(--reach) * -0.951));}34%{transform:translateX(calc(var(--reach) * -1.0));}39%{transform:translateX(calc(var(--reach) * -0.951));}44%{transform:translateX(calc(var(--reach) * -0.809));}49%{transform:translateX(calc(var(--reach) * -0.588));}54%{transform:translateX(calc(var(--reach) * -0.309));}59%{transform:translateX(calc(var(--reach) * -0.0));}64%{transform:translateX(calc(var(--reach) * 0.309));}69%{transform:translateX(calc(var(--reach) * 0.588));}74%{transform:translateX(calc(var(--reach) * 0.809));}79%{transform:translateX(calc(var(--reach) * 0.951));}84%{transform:translateX(calc(var(--reach) * 1.0));}89%{transform:translateX(calc(var(--reach) * 0.951));}94%{transform:translateX(calc(var(--reach) * 0.809));}100%{transform:translateX(calc(var(--reach) * 0.536));}}
+@keyframes stretch{0%,58%,74%,100%{transform:none;}20%,40%{transform:scaleY(1.02);}62%,70%{transform:scale(1.07,.9);}}
+@keyframes perch{0%,52%,58%,64%,74%,79%,84%,100%{transform:none;}55%,61%{transform:translateY(-4px);}76%,81%{transform:rotate(9deg);}}
+@keyframes wade{0%,45%,70%,100%{transform:none;}52%,62%{transform:rotate(7deg);}}
+@keyframes soar{0%,100%{transform:translateY(5px) rotate(-2deg);}50%{transform:translateY(-6px) rotate(2deg);}}
+@keyframes flap{50%{transform:scaleX(.6);}}
+@keyframes step{50%{transform:translateY(-2px) rotate(1deg);}}
+@keyframes wander{
+  0%,100%{transform:translate(0,0);}20%{transform:translate(calc(var(--reach) * .6),-22px);}40%{transform:translate(var(--reach),12px);}
+  60%{transform:translate(calc(var(--reach) * .1),30px);}80%{transform:translate(calc(var(--reach) * -.9),-8px);}
+}
 @keyframes glow{0%,100%{opacity:.1;}50%{opacity:1;}}
 @keyframes appear{from{opacity:0;}}
 @media(prefers-reduced-motion:reduce){
-  .land,.fish,.leaf,.stream::before,.stream::after,.holding,.notes li,.firefly{animation:none;}
+  .land,.fish,.leaf,.stream::before,.stream::after,.holder,.body,.body img,.notes li,.firefly{animation:none !important;}
   .fish{transform:translateX(calc(var(--rest) - 50%));will-change:auto;}
   .leaf{transform:translateY(246px) rotate(var(--turn));will-change:auto;}
 }
