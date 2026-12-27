@@ -32,9 +32,10 @@ const storeKey = (name: string) => `explain-v3-${name}`;
 const localFile = (name: string) =>
   path.join(process.cwd(), "src/content/explain-cache", `${name}.json`);
 
-export async function readStore(name: string): Promise<Record<string, Cached>> {
+/** `fresh` skips this server's own copy, for when another one may have written since. */
+export async function readStore(name: string, { fresh = false } = {}): Promise<Record<string, Cached>> {
   const local = memory.get(name);
-  if (local) return local;
+  if (local && !fresh) return local;
   if (blobsEnabled()) {
     try {
       const s = await store("explain");
@@ -55,7 +56,7 @@ export async function readStore(name: string): Promise<Record<string, Cached>> {
       // not written yet
     }
   }
-  return {};
+  return local ?? {};
 }
 
 /**

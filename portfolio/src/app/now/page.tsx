@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import type { Metadata } from "next";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
@@ -24,7 +25,7 @@ const NOW_SECTIONS: { id: string; emoji: string; title: string }[] = [
 ];
 
 export default async function NowPage() {
-  const copy = await getCopy();
+  const copy = await getCopy().then(shownCopy);
   const summaries = await nowSummaries(copy);
   const tools = richToText(copy["now.tools"], 400)
     .split(",")

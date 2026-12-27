@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import { FeatureCopy } from "@/components/FeatureCopy";
 import { readDomains } from "@/lib/domains";
 import PageShell from "@/components/PageShell";
@@ -22,7 +23,7 @@ export default async function Work() {
   // card-length descriptions from the first paint, not after a fetch
   const [projects, copy] = await Promise.all([
     getAllProjects().then(projects => withFittedBlurbs(projects)),
-    getProjectCopy("work.intro", "work.title", "work.galaxy.", "work.domains.", "work.action.", "work.diagram."),
+    getProjectCopy("work.intro", "work.title", "work.galaxy.", "work.domains.", "work.action.", "work.diagram.").then(shownCopy),
   ]);
   const intro = copyToHtml(copy["work.intro"]).replace("{count}", String(projects.length));
 

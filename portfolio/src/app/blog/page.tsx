@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import { randomInt } from "node:crypto";
 import { FeatureCopy } from "@/components/FeatureCopy";
 import BlogHubClient from "@/components/BlogHubClient";
@@ -13,7 +14,7 @@ export const metadata = { title: "Blog" };
 export const dynamic = "force-dynamic";
 
 export default async function BlogHub() {
-  const [copy, posts, poems, photos] = await Promise.all([getPageCopy("blog."), getTechnicalPosts(), listPoems(), listPhotos()]);
+  const [copy, posts, poems, photos] = await Promise.all([getPageCopy("blog.").then(shownCopy), getTechnicalPosts(), listPoems(), listPhotos()]);
   const { series, rest } = groupSeries(posts);
   return (
     <FeatureCopy copy={copy}>

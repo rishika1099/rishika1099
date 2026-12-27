@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { SaveBar, adminApi } from "@/components/editing";
 import { editorCopy } from "./editorCopy";
 import InkEditor from "@/components/InkEditor";
+import { outgrown } from "@/lib/copyBudget";
 
 export function usePassageEditor(keyVal: string, ids: string[], viewHref: string) {
   const api = adminApi(keyVal);
@@ -99,13 +100,20 @@ export function usePassageEditor(keyVal: string, ids: string[], viewHref: string
 
   const box = (id: string, className: string) =>
     texts === null ? null : (
-      <InkEditor
-        initialHtml={texts[id]}
-        onChange={(v) => setTexts((t) => (t ? { ...t, [id]: v } : t))}
-        compact
-        surfaceClassName={className}
-        placeholder="write here…"
-      />
+      <>
+        <InkEditor
+          initialHtml={texts[id]}
+          onChange={(v) => setTexts((t) => (t ? { ...t, [id]: v } : t))}
+          compact
+          surfaceClassName={className}
+          placeholder="write here…"
+        />
+        {outgrown(id, texts[id]) && (
+          <p className="mt-1 font-body text-xs text-ink-soft">
+            ✂️ a bit long for this spot, so the page will show a shorter version. Yours stays saved here.
+          </p>
+        )}
+      </>
     );
 
   // a plain live-preview span, safe to drop inside an <h1>/<span> where the

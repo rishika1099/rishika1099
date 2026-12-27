@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { richToText } from "@/lib/richHtml";
 import { Carousel } from "@/components/Carousel";
 import EntryCard, { FilledNotes } from "@/components/EntryCard";
 import ResearchCards from "@/components/ResearchCards";
@@ -19,8 +18,11 @@ export default function AboutClient({
   certifications = [],
   teaching = [],
   volunteering = [],
+  cardNotes,
+  certificationNotes,
   volunteerSummaries,
   bioHtml,
+  fullBio,
   title,
   heads,
   navLabels,
@@ -30,8 +32,13 @@ export default function AboutClient({
   certifications?: Entry[];
   teaching?: Entry[];
   volunteering?: Entry[];
+  /** notes sized to their cards, by entryNoteKey */
+  cardNotes: Record<string, string>;
+  certificationNotes: Record<string, string>;
   volunteerSummaries: Record<string, string>;
   bioHtml: string;
+  /** her whole bio, when the one above it was shortened */
+  fullBio?: { label: string; html: string };
   title: React.ReactNode;
   navLabels: {
     education: string;
@@ -64,13 +71,13 @@ export default function AboutClient({
 }) {
   // the About cards get the same fill the project cards do, from each entry's
   // own details rather than from a readme
-  const [noteFills, setNoteFills] = useState<Record<string, string>>({});
+  const [noteFills, setNoteFills] = useState<Record<string, string>>(cardNotes);
   useEffect(() => {
     let live = true;
     fetch("/api/explain?level=default&of=about")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { blurbs?: Record<string, string> }) => {
-        if (live) setNoteFills(d.blurbs ?? {});
+        if (live) setNoteFills((notes) => ({ ...notes, ...d.blurbs }));
       })
       .catch(() => {});
     return () => {
@@ -88,6 +95,12 @@ export default function AboutClient({
         // written in the atelier's ink editor; sanitized at save
         dangerouslySetInnerHTML={{ __html: bioHtml }}
       />
+      {fullBio && (
+        <details className="mt-2 max-w-4xl font-body text-ink-soft">
+          <summary className="cursor-pointer text-sm font-semibold">{fullBio.label}</summary>
+          <div className="rich-passage mt-3 text-lg" dangerouslySetInnerHTML={{ __html: fullBio.html }} />
+        </details>
+      )}
 
       <div className="mt-6 flex flex-col items-center gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
         <a
@@ -195,6 +208,7 @@ export default function AboutClient({
                   key={e.title}
                   entry={e}
                   i={i}
+                  summary={certificationNotes[entryNoteKey(e)]}
                   noMark
                   inlineFiles
                   showAttachments
@@ -219,7 +233,7 @@ export default function AboutClient({
             <Carousel label="volunteer role" aligned>
               {volunteering.map((e, i) => (
                 <EntryCard
-                  summary={volunteerSummaries[richToText(e.title)]}
+                  summary={volunteerSummaries[entryNoteKey(e)]}
                   key={e.title}
                   entry={e}
                   i={i}

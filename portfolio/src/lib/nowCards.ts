@@ -54,7 +54,11 @@ export async function fitNowCards(texts: Record<string, string>) {
 
 export async function nowSummaries(texts: Record<string, string>) {
   const changed = cardKeys.filter(key => texts[key] !== copyDefaults[key].text);
-  const cache = changed.length ? await readStore(storeName) : {};
+  let cache = changed.length ? await readStore(storeName) : {};
+  // the edit may have been fitted on another server since this one last looked
+  if (changed.some(key => cache[key]?.src !== srcHash(texts[key]) && lines(texts[key]).join(" ").length > budget)) {
+    cache = await readStore(storeName, { fresh: true });
+  }
   const summaries: Record<string, string[]> = {};
   for (const key of changed) {
     if (cache[key]?.src !== srcHash(texts[key])) continue;

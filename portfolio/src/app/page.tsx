@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import HomeClient from "@/components/HomeClient";
 import { getCopy } from "@/lib/siteCopy";
 import { copyToHtml } from "@/lib/copyRender";
@@ -7,7 +8,7 @@ import { getPortraitFrame } from "@/lib/files";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [copy, portraitFrame] = await Promise.all([getCopy(), getPortraitFrame()]);
+  const [copy, portraitFrame] = await Promise.all([getCopy().then(shownCopy), getPortraitFrame()]);
   return (
     <HomeClient
       portraitFrame={portraitFrame}

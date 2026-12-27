@@ -1,3 +1,4 @@
+import { fittedExcerpts, shownCopy } from "@/lib/fitCopy";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
@@ -14,7 +15,7 @@ export const metadata = { title: "Technical Blogs" };
 export const dynamic = "force-dynamic";
 
 export default async function TechnicalIndex() {
-  const [copy, posts] = await Promise.all([getPageCopy("blog."), getTechnicalPosts()]);
+  const [copy, posts] = await Promise.all([getPageCopy("blog.").then(shownCopy), getTechnicalPosts().then(fittedExcerpts)]);
   const shelves = await shelveArticles(posts);
   return (
     <PageShell vibe="azure">

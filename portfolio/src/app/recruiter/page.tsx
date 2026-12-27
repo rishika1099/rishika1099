@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import { FeatureCopy } from "@/components/FeatureCopy";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
@@ -69,7 +70,7 @@ export default async function Recruiter({
   const [projects, { education, timeline, teaching }, copy, tex] = await Promise.all([
     role ? getAllProjects() : Promise.resolve([]),
     getAboutEntries(),
-    getProjectCopy("recruiter.", "work.action.", "work.diagram."),
+    getProjectCopy("recruiter.", "work.action.", "work.diagram.").then(shownCopy),
     getResumeTex(),
   ]);
   const t = (k: string) => plain(copy[k], 2000);

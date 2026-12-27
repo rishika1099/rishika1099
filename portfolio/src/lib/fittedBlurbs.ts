@@ -12,6 +12,8 @@
 // read. A description edited since its fitted copy was written keeps its own
 // words until the next fill catches up, rather than showing the old ones.
 
+import type { Entry } from "@/data/about";
+import { entryNoteKey } from "@/lib/aboutSections";
 import { richToText } from "@/lib/richHtml";
 import { readStore, srcHash } from "@/lib/genCache";
 
@@ -33,4 +35,13 @@ export async function withFittedBlurbs<T extends { name: string; blurb: string }
     if (!f?.text || copiedExample(f.text, p.blurb) || (f.from && f.from !== blurbStamp(p.blurb))) return p;
     return { ...p, blurb: f.text };
   });
+}
+
+/** The same for the About cards, by entryNoteKey, so they don't change size once the page has loaded. */
+export async function filledNotes(entries: Entry[]): Promise<Record<string, string>> {
+  const filled = await readStore("about-default").catch(() => ({}) as Awaited<ReturnType<typeof readStore>>);
+  return Object.fromEntries(entries.flatMap((e) => {
+    const f = filled[entryNoteKey(e)];
+    return f?.text && f.from === blurbStamp(e.note) ? [[entryNoteKey(e), f.text]] : [];
+  }));
 }

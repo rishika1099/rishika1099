@@ -1,3 +1,4 @@
+import { shownCopy } from "@/lib/fitCopy";
 import { FeatureCopy } from "@/components/FeatureCopy";
 import Link from "next/link";
 import PageShell from "@/components/PageShell";
@@ -12,7 +13,7 @@ export const metadata = { title: "Photography" };
 export const dynamic = "force-dynamic";
 
 export default async function Photography() {
-  const [{ groups, silhouette }, copy] = await Promise.all([getPhotoData(), getPageCopy("photography.")]);
+  const [{ groups, silhouette }, copy] = await Promise.all([getPhotoData(), getPageCopy("photography.").then(shownCopy)]);
   const grouped = silhouette !== null && groups.length > 1;
   return (
     <FeatureCopy copy={copy}>
