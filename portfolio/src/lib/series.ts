@@ -136,7 +136,7 @@ export const isAtoZ = (name: string) => A_TO_Z.test(name) && seriesTopic(name) !
 // "LLMs", "LLM" and "Large Language Models" are one topic
 const sameTopic = (a: string, b: string) => {
   const forms = (topic: string) => {
-    const words = topic.match(/[\p{L}\p{N}]+/gu) ?? [];
+    const words = topic.replace(/modelling/i, "modeling").match(/[\p{L}\p{N}]+/gu) ?? [];
     // the ML in "High Performance ML" is already short
     const initials = words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0])).join("");
     return [words.join(" ").replace(/s$/i, ""), ...(words.length > 1 ? [initials] : [])].map((form) => form.toLowerCase());
