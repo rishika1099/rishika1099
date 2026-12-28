@@ -1,0 +1,90 @@
+{
+  "article: data-science-hiding-behind-my-portfolio": {
+    "src": "5e7a107eb85f",
+    "text": "A look at the embeddings, retrieval, knowledge graph, and GitHub Actions behind my website, plus how they power my chatbot and recruiter page."
+  },
+  "article: do-ai-models-have-feelings": {
+    "src": "661bc44fb6ef",
+    "text": "Agents that wed, bots that despair, and 171 emotions found inside Claude: how feelings develop in AI, and what they are. The strange incidents, the research that looks inside models, and what scientists believe."
+  },
+  "article: fine-tuning-vs-transfer-learning": {
+    "src": "ecfa88be676f",
+    "text": "What changed when I stopped treating VGG19 as a fixed feature extractor and let part of it learn on four kinds of kidney CT scans."
+  },
+  "article: hiding-the-name-isnt-enough": {
+    "src": "c7de5c2c5260",
+    "text": "We removed the names from 1,000 artificial client files, but 98% of people were still one of a kind. Here is how to give an AI useful context without giving anyone away."
+  },
+  "article: how-ai-agents-look-things-up": {
+    "src": "7f9fb98a1aba",
+    "text": "How RAG works, and four ways to make search better, explained with one question about Lisbon and finding the right policy document."
+  },
+  "article: how-ai-agents-think-and-plan": {
+    "src": "157cb58b5acc",
+    "text": "Chain of thought, ReAct, planning and reflection, explained by trying to catch a train to a 2 pm Boston meeting on time."
+  },
+  "article: how-ai-agents-use-tools": {
+    "src": "550bfae8e956",
+    "text": "I explain tool calls, MCP, skills, and code mode with one dinner booking to show how models ask ordinary software to act."
+  },
+  "article: how-to-build-an-alarm-that-doesnt": {
+    "src": "3eb1f9ebdf83",
+    "text": "How Sentinel combines a camera with sensors, why better labels beat a bigger model, and how it emails you only when it gets serious."
+  },
+  "article: how-to-film-a-scene-again-without": {
+    "src": "6919826ae00f",
+    "text": "God-Shot turns a film clip into a map of the room from above, lets you drag the camera to a new place on it, and uses an AI to generate the scene from that new angle."
+  },
+  "article: how-to-keep-an-ai-from-inventing": {
+    "src": "201b3c1c7d62",
+    "text": "How Federal Eagle finds the right section among 4,500, quotes it word for word, shares the work among four agents, and says when it doesn’t know."
+  },
+  "article: how-to-teach-an-ai-to-answer-email": {
+    "src": "c43d45d94949",
+    "text": "How Doppelgänger, my email assistant, picks a style, never invents a link, and learns from every edit. It pairs a browser extension with a backend that runs on your own computer."
+  },
+  "article: image-encryption": {
+    "src": "76c6811482e9",
+    "text": "Explore confusion, diffusion, entropy, and avalanche effects in image encryption. Upload a picture, pick your building blocks, and watch the image dissolve into static and return."
+  },
+  "article: is-rag-dead": {
+    "src": "9182c977de7f",
+    "text": "I compare agentic RAG, GraphRAG, and million-token contexts, covering RAG that checks its work and agents that search for themselves."
+  },
+  "article: kv-cache-optimization": {
+    "src": "4725f2f53ea0",
+    "text": "We tested five ways to shrink the KV cache on Llama 2 with 7B parameters on an H100 GPU."
+  },
+  "article: machine-learning-from-scratch": {
+    "src": "25d2ede5f599",
+    "text": "My machine learning code 101 covers the whole pipeline in one place. Follow copy-paste ready steps to load data, clean it, train models, check results, and run grid search."
+  },
+  "article: prediction-vs-causation": {
+    "src": "dd60678246e7",
+    "text": "A cancer trial and one extra column changed how I think about causality. Adding it to my model made a working treatment look useless."
+  },
+  "article: system-design-from-a-to-z": {
+    "src": "1d1454e85ecd",
+    "text": "Load balancers, caches, shards and queues, one problem at a time, with an app that finds you a free washing machine. I let the app break as traffic grows, then bring in each piece to repair it with realistic numbers."
+  },
+  "article: turn-medical-papers-into-answers": {
+    "src": "ce44dd82e55b",
+    "text": "How Folio, my medical-record app, reads PDFs, photos and voice notes into one timeline with fixed fields, and why three AIs voting together did worse than a single good one."
+  },
+  "article: what-ai-agents-pay-attention-to": {
+    "src": "dd0d17770eed",
+    "text": "I explain context rot, compaction, and caching by planning one birthday party and seeing why an agent forgets a peanut allergy."
+  },
+  "article: what-an-ai-agent-actually-is": {
+    "src": "1c934fbe7405",
+    "text": "Notes on how text-predicting models use tools and loops to become agents, why they forget, and what to do when they go wrong."
+  },
+  "article: what-can-i-cook-with-what-i-have": {
+    "src": "58dded5def7d",
+    "text": "How Ruchi turns what’s in your pantry into recipes, and what it takes to build an app out of an AI that’s sometimes wrong, using structured forms and automatic nutrient checks."
+  },
+  "article: your-ai-says-it-learned-something": {
+    "src": "b44a0adab008",
+    "text": "How Penny, our AI assistant for financial advisors, learned from its mistakes, split work across three assistants to stay focused, and why our own safety check still said no."
+  }
+}

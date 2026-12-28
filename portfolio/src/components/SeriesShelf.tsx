@@ -86,13 +86,13 @@ function ShelfPart({ part }: { part: SeriesPart }) {
             {post ? formatDate(post.date) : !part.href && t("blog.series.soon")}
           </div>
         </div>
-        <p className="mt-2 px-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
         {part.href && (
-          <div className="mt-auto flex flex-wrap items-center gap-1.5 px-1 pb-1 pt-3">
+          <div className="flex flex-wrap items-center gap-1.5 px-1 pt-2">
             <PostTags domains={post?.domains} tech={post?.tech} />
             <span className={`font-body text-sm ${LINK}`}>{t("blog.series.read")}</span>
           </div>
         )}
+        <p className="mt-2 px-1 pb-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
       </PartLink>
     </article>
   );

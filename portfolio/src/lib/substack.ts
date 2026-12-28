@@ -143,6 +143,18 @@ export async function getSubstackChunks(): Promise<WritingChunk[]> {
     .map((p, i) => ({ id: `writing:${i}`, title: p.title, href: p.link, text: `${p.title}. ${p.text}` }));
 }
 
+/** The opening of one article, also for those that left the feed long ago. */
+export async function articleText(url: string): Promise<string> {
+  const known = (await loadPosts()).find((p) => p.link === url)?.text;
+  if (known) return known;
+  const slug = url.match(/\/p\/([^/?#]+)/)?.[1];
+  const res = await fetch(`${new URL(FEED).origin}/api/v1/posts/${slug}`, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`no article at ${url}`);
+  const { body_html: body } = (await res.json()) as { body_html?: string };
+  if (!body) throw new Error(`no text at ${url}`);
+  return htmlToText(body);
+}
+
 // Substack posts shaped as blog Docs, so new posts show up on the Technical
 // Blogs page automatically (cached hourly).
 export async function getSubstackPosts(): Promise<Doc[]> {

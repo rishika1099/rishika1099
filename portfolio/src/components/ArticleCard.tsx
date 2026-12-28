@@ -56,11 +56,10 @@ export default function ArticleCard({ post, code = false }: { post: Doc; code?: 
           {t("blog.series.part", { series: post.series.name, number: partLabel(post.series) })}
         </div>
       )}
-      <p className="mt-1.5 px-1 font-body text-sm text-ink-soft">{post.excerpt}</p>
-      <div className="mt-auto flex flex-wrap items-center gap-1.5 px-1 pt-3">
+      <div className="flex flex-wrap items-center gap-1.5 px-1 pt-2">
         <PostTags domains={post.domains} tech={post.tech} />
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pb-1 pt-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-1.5">
         <span className={LINK}>{post.external ? "read on Substack ↗" : "read on →"}</span>
         {code && post.repo && (
           <a href={post.repo} target="_blank" rel="noreferrer" aria-label={`${t("blog.card.code")}: ${post.title}`} className={`relative z-10 ${LINK}`}>
@@ -68,6 +67,7 @@ export default function ArticleCard({ post, code = false }: { post: Doc; code?: 
           </a>
         )}
       </div>
+      <p className="mt-2 px-1 pb-1 font-body text-sm text-ink-soft">{post.excerpt}</p>
     </div>
   );
 }
