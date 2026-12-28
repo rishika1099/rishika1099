@@ -648,21 +648,25 @@ Ideas in tech that made me stop and look closer, not necessarily about AI.
 
 ---
 
-## Agentic AI from A to Z
+## 📚 The A-Z Series
 
-A start to finish series: all you need to know about Agentic AI, in one place.
+A combination of my notes, papers and articles, turned into blogs to understand each topic better. I use AI to structure the content.
 
-| Part | Article | Description | Tags |
-| --- | --- | --- | --- |
-| 1 | [What an AI agent actually is](https://rishika1099.substack.com/p/what-an-ai-agent-actually-is) | Notes on how text-predicting models use tools and loops to become agents, why they forget, and what to do when they go wrong. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 2 | [How AI agents use tools](https://rishika1099.substack.com/p/how-ai-agents-use-tools) | I explain tool calls, MCP, skills, and code mode with one dinner booking to show how models ask ordinary software to act. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 3 | [How AI agents think and plan](https://rishika1099.substack.com/p/how-ai-agents-think-and-plan) | Chain of thought, ReAct, planning and reflection, explained by trying to catch a train to a 2 pm Boston meeting on time. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 4 | [What AI agents pay attention to](https://rishika1099.substack.com/p/what-ai-agents-pay-attention-to) | I explain context rot, compaction, and caching by planning one birthday party and seeing why an agent forgets a peanut allergy. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 5A | [How AI agents look things up](https://rishika1099.substack.com/p/how-ai-agents-look-things-up) | How RAG works, and four ways to make search better, explained with one question about Lisbon and finding the right policy document. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 5B | [Is RAG dead?](https://rishika1099.substack.com/p/is-rag-dead) | I compare agentic RAG, GraphRAG, and million-token contexts, covering RAG that checks its work and agents that search for themselves. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 6 | [How AI agents remember and forget](https://rishika1099.substack.com/p/how-ai-agents-remember-and-forget) | Four kinds of memory, how facts get updated, and why forgetting is a feature, told through one year with an assistant | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 7 | [How AI agents know before you ask](https://rishika1099.substack.com/p/how-ai-agents-know-before-you-ask) | Explore push, pull, and proactive memory in AI agents, and why they can't search for unknown gaps, using a launch note example. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
-| 8 | [How AI agents work while you sleep](https://rishika1099.substack.com/p/how-ai-agents-work-while-you-sleep) | Explore how AI agents manage schedules, handle crashes, retry tasks, and why even the best can be unexpectedly halted. | ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square) |
+### ![Agentic AI](https://img.shields.io/badge/Agentic_AI-5E35B1?style=flat-square)
+
+| Part | Article | Description |
+| --- | --- | --- |
+| 1 | [What an AI agent actually is](https://rishika1099.substack.com/p/what-an-ai-agent-actually-is) | Notes on how text-predicting models use tools and loops to become agents, why they forget, and what to do when they go wrong. |
+| 2 | [How AI agents use tools](https://rishika1099.substack.com/p/how-ai-agents-use-tools) | I explain tool calls, MCP, skills, and code mode with one dinner booking to show how models ask ordinary software to act. |
+| 3 | [How AI agents think and plan](https://rishika1099.substack.com/p/how-ai-agents-think-and-plan) | Chain of thought, ReAct, planning and reflection, explained by trying to catch a train to a 2 pm Boston meeting on time. |
+| 4 | [What AI agents pay attention to](https://rishika1099.substack.com/p/what-ai-agents-pay-attention-to) | I explain context rot, compaction, and caching by planning one birthday party and seeing why an agent forgets a peanut allergy. |
+| 5A | [How AI agents look things up](https://rishika1099.substack.com/p/how-ai-agents-look-things-up) | How RAG works, and four ways to make search better, explained with one question about Lisbon and finding the right policy document. |
+| 5B | [Is RAG dead?](https://rishika1099.substack.com/p/is-rag-dead) | I compare agentic RAG, GraphRAG, and million-token contexts, covering RAG that checks its work and agents that search for themselves. |
+| 6 | [How AI agents remember and forget](https://rishika1099.substack.com/p/how-ai-agents-remember-and-forget) | Four kinds of memory, how facts get updated, and why forgetting is a feature, told through one year with an assistant |
+| 7 | [How AI agents know before you ask](https://rishika1099.substack.com/p/how-ai-agents-know-before-you-ask) | Explore push, pull, and proactive memory in AI agents, and why they can't search for unknown gaps, using a launch note example. |
+| 8 | [How AI agents work while you sleep](https://rishika1099.substack.com/p/how-ai-agents-work-while-you-sleep) | Explore how AI agents manage schedules, handle crashes, retry tasks, and why even the best can be unexpectedly halted. |
+
+![NLP](https://img.shields.io/badge/NLP-039BE5?style=flat-square) ![High Performance Machine Learning](https://img.shields.io/badge/High_Performance_ML-5E35B1?style=flat-square) ![Generative AI](https://img.shields.io/badge/Generative_AI-8E24AA?style=flat-square) ![Causal Inference](https://img.shields.io/badge/Causal_Inference-43A047?style=flat-square) ![Statistical Modeling](https://img.shields.io/badge/Statistical_Modeling-00897B?style=flat-square) *coming soon*
 <!-- articles:end -->
 
 </details>
