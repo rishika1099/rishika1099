@@ -34,6 +34,8 @@ interface Post {
   /** the opening of the article, for the chatbot */
   text: string;
   series?: SeriesPlace;
+  /** her repos on GitHub it links to, the most linked first */
+  repos?: string[];
 }
 
 export interface WritingChunk {
@@ -54,6 +56,15 @@ function htmlToText(html: string, maxChars = 2600): string {
     .replace(/\s+/g, " ")
     .trim();
   return text.length > maxChars ? text.slice(0, maxChars) + "…" : text;
+}
+
+/** The names of her own repos an article links to, the most linked first. */
+function linkedRepos(html: string): string[] | undefined {
+  const times = new Map<string, number>();
+  for (const [, name] of html.matchAll(/github\.com\/rishika1099\/([\w-]+(?:\.[\w-]+)*)/gi)) {
+    times.set(name.toLowerCase(), (times.get(name.toLowerCase()) ?? 0) + 1);
+  }
+  return times.size ? [...times].sort((a, b) => b[1] - a[1]).map(([name]) => name) : undefined;
 }
 
 function readFeed(xml: string): Post[] {
@@ -86,6 +97,7 @@ function readFeed(xml: string): Post[] {
         sample: `${title}. ${title}. ${bodyExcerpt}`,
         text: htmlToText(body || description),
         series: readSeries(body, keepLinks),
+        repos: linkedRepos(body),
       },
     ];
   });
@@ -150,6 +162,7 @@ export async function getSubstackPosts(): Promise<Doc[]> {
       image: p.image,
       external: p.link,
       series: p.series,
+      repos: p.repos,
       domains,
       // skip the tech chip when it just repeats a domain (e.g. Cybersecurity)
       tech: domains.some((dm) => dm === (category as string)) ? [] : [category],

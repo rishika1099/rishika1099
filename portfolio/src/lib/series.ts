@@ -113,6 +113,9 @@ export function readSeries(body: string, keepLinks = false): SeriesPlace | undef
   return undefined;
 }
 
+/** What a series is about: "Agentic AI from A to Z" is about Agentic AI. */
+export const seriesTopic = (name: string) => name.replace(/[\s:,(-]*\b(from\s+)?a\s*(-|to|\u2013)\s*z\b\)?$/i, "").trim() || name;
+
 /** Collects the numbered parts into series; everything else is left as it was. */
 export function groupSeries(posts: Doc[]): { series: Series[]; rest: Doc[] } {
   const byName = new Map<string, Doc[]>();

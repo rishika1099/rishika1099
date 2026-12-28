@@ -23,6 +23,10 @@ export interface Doc {
   tech?: Category[];
   // set when the post is a numbered part of a Substack series
   series?: SeriesPlace;
+  /** the code on GitHub the article is about */
+  repo?: string;
+  /** her repos the article links to, the most linked first */
+  repos?: string[];
 }
 
 function readDir(dir: string): Doc[] {

@@ -6,7 +6,7 @@ import { useFeatureCopy } from "./FeatureCopy";
 import { PostTags } from "./ProjectChips";
 import { coverThumb } from "@/lib/coverImage";
 import { formatDate } from "@/lib/formatDate";
-import { partLabel, type Series, type SeriesPart } from "@/lib/series";
+import { partLabel, seriesTopic, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
 
 const LINK = "font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4";
@@ -136,12 +136,15 @@ export default function SeriesShelf({ series }: { series: Series }) {
   return (
     <section aria-label={name}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="font-body text-xl font-bold text-ink">
-          {name}{" "}
-          <span className="font-body text-sm font-normal text-ink-soft">
-            {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
-          </span>
-        </h2>
+        <div>
+          <h2 className="font-body text-xl font-bold text-ink">
+            {name}{" "}
+            <span className="font-body text-sm font-normal text-ink-soft">
+              {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
+            </span>
+          </h2>
+          <p className="mt-1 font-body text-sm text-ink-soft">{t("blog.series.note", { topic: seriesTopic(name) })}</p>
+        </div>
         <button
           type="button"
           onClick={() => setChart(!chart)}

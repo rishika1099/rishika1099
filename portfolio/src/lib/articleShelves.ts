@@ -8,6 +8,7 @@ import type { Doc } from "@/lib/content";
 import { putStore, readStore, srcHash, type Cached } from "@/lib/genCache";
 import { richToText } from "@/lib/richHtml";
 import { getSubstackChunks } from "@/lib/substack";
+import { repoSlug } from "@/lib/projectOverrides";
 import { getTechnicalPosts, projectArticles } from "@/lib/technicalPosts";
 import { dot, normalize } from "@/lib/vectors";
 import { SHELF_MEANING, SHELVES, shelfOf, type Shelf } from "@/data/articleShelves";
@@ -33,7 +34,7 @@ async function embed(texts: string[]) {
   return { via, of: texts.map((text) => vectors.get(key(text))!) };
 }
 
-const summary = (p: Doc) => `${p.title}. ${p.excerpt}`;
+const summary = (p: Doc) => `${p.title}. ${p.excerpt}${p.repo ? ` It links to her own code: ${repoSlug(p.repo)}.` : ""}`;
 
 /** The articles that match a phrase, closest first, as article ids. */
 export async function searchArticles(query: string): Promise<string[]> {
@@ -62,7 +63,7 @@ const STORE = "article-shelves-v1";
  * Which shelf each article is on, by article id. Parts of a series are left
  * out. One that writes up a project is something she built. Any other new article
  * waits under food for thought for the visit that asks a model where it belongs,
- * and the answer is kept until its title or subtitle changes.
+ * and the answer is kept until its title, subtitle or code link changes.
  */
 export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf>> {
   const single = posts.filter((p) => !p.series);

@@ -1,9 +1,11 @@
-// The shelves on Technical Blogs. Their names are copy (blog.shelf.<id>), and a
-// series always has a shelf of its own, so it isn't listed here.
+// The shelves on Technical Blogs. Their names and captions are copy
+// (blog.shelf.<id> and blog.shelf.<id>.note). A series always has a shelf of
+// its own, so it isn't listed here.
 //
 // An article linked to a project on /work goes on "built" by itself. A model
-// files any other new one, from its title and subtitle and the meanings below
-// (lib/articleShelves.ts). Add an article to the list only to move it.
+// files any other new one, from its title, its subtitle, the code it links to
+// and the meanings below (lib/articleShelves.ts). Add an article to the list
+// only to move it.
 
 export const SHELVES = ["built", "prep", "thoughts"] as const;
 export type Shelf = (typeof SHELVES)[number];
@@ -12,7 +14,7 @@ export type Shelf = (typeof SHELVES)[number];
 export const SHELF_MEANING: Record<Shelf, string> = {
   built: "she tells how something she made or ran herself works: an app, a project, an experiment, a study with her own results",
   prep: "a guide for learning or revising a subject, the kind you would study before an interview: system design, coding, machine learning basics",
-  thoughts: "what is happening in the world of AI, and ideas, news, research or opinions about it",
+  thoughts: "something interesting in technology, AI or not: ideas, news, research or opinions about it",
 };
 
 /** by the end of the article's address, /p/<this> */
@@ -36,4 +38,11 @@ export const shelfOf: Record<string, Shelf> = {
   "machine-learning-from-scratch": "prep",
 
   "do-ai-models-have-feelings": "thoughts",
+};
+
+/** The code link on a card comes from the project on /work or from the article's
+ *  own link to GitHub (lib/technicalPosts.ts). These two older ones have neither. */
+export const repoOf: Record<string, string> = {
+  "data-science-hiding-behind-my-portfolio": "https://github.com/rishika1099/rishika1099",
+  "kv-cache-optimization": "https://github.com/rishika1099/KV-Cache-Optimization",
 };

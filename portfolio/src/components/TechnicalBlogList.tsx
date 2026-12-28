@@ -51,6 +51,8 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
     };
   }, [q]);
 
+  // only what she built shows its code: elsewhere a repo is just mentioned
+  const isBuilt = (p: Doc) => shelves[articleId(p)] === "built";
   const { series, rest } = groupSeries(posts);
   const groups = [
     ...SHELVES.map((id) => ({
@@ -106,7 +108,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
           {results.length === 0 && (
             <p className="mt-3 font-body text-ink-soft">{t(settled ? "blog.search.none" : "blog.search.looking")}</p>
           )}
-          <Grid posts={results} />
+          <Grid isBuilt={isBuilt} posts={results} />
         </section>
       ) : (
         <>
@@ -147,7 +149,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                 <h2 className="font-body text-xl font-bold text-ink">
                   {topic} <span className="font-body text-sm font-normal text-ink-soft">{howMany(counts.get(topic) ?? 0)}</span>
                 </h2>
-                <Grid posts={picked.flatMap((g) => g.items).filter((p) => tagsOf(p).includes(topic))} />
+                <Grid isBuilt={isBuilt} posts={picked.flatMap((g) => g.items).filter((p) => tagsOf(p).includes(topic))} />
               </section>
             )}
             {!topic && picked.map((g) =>
@@ -161,18 +163,19 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                       {howMany(g.items.length)}
                     </span>
                   </h2>
+                  <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
                   {active === ALL ? (
                     <div className="mt-4">
                       <Carousel label="article" still>
                         {g.items.map((p) => (
                           <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
-                            <ArticleCard post={p} />
+                            <ArticleCard post={p} code={isBuilt(p)} />
                           </article>
                         ))}
                       </Carousel>
                     </div>
                   ) : (
-                    <Grid posts={g.items} />
+                    <Grid isBuilt={isBuilt} posts={g.items} />
                   )}
                 </section>
               ),
@@ -184,12 +187,12 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
   );
 }
 
-function Grid({ posts }: { posts: Doc[] }) {
+function Grid({ posts, isBuilt }: { posts: Doc[]; isBuilt: (p: Doc) => boolean }) {
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((p) => (
         <article key={articleId(p)} className="flex">
-          <ArticleCard post={p} />
+          <ArticleCard post={p} code={isBuilt(p)} />
         </article>
       ))}
     </div>
