@@ -21,12 +21,12 @@
    runs down the side on a phone. On anything wider the rows snake (left to
    right, then right to left), so the last dot of a row always sits right
    above the first of the next one and a short arrow down can join them. */
-.path{--d:34px;--r:calc(var(--d) / 2);--x:.75rem;--y:1.75rem;list-style:none;margin:0;padding:0;display:grid;gap:var(--y) var(--x);}
+.path{--d:34px;--r:calc(var(--d) / 2);--x:.75rem;--y:1.5rem;list-style:none;margin:0;padding:0;display:grid;gap:var(--y) var(--x);}
 .step{position:relative;display:flex;flex-direction:column;}
 .link{display:flex;align-items:flex-start;gap:.9rem;border-radius:1rem;}
 .words{min-width:0;padding-top:.4rem;text-wrap:balance;}
 
-.tags{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem;}
+a.link .dot{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
 a.link:hover .dot{transform:translateY(-3px);}
 
 /* the arrow: ::before is the line, ::after its head */
@@ -36,10 +36,9 @@ a.link:hover .dot{transform:translateY(-3px);}
 .step::after{left:calc(var(--r) - 5px);width:10px;height:9px;bottom:calc(4px - var(--y));clip-path:polygon(0 0,100% 0,50% 100%);}
 
 @media (min-width:640px){
-  .path{--y:3.25rem;grid-auto-flow:row dense;}
+  .path{--y:3rem;grid-auto-flow:row dense;}
   .link{flex-direction:column;align-items:center;gap:.35rem;text-align:center;}
   .words{padding-top:0;}
-  .tags{justify-content:center;}
   /* to the right */
   .step::before{left:calc(50% + var(--r) + 6px);right:auto;width:calc(100% + var(--x) - var(--d) - 21px);top:calc(var(--r) - 1px);bottom:auto;height:2px;}
   .step::after{left:calc(150% + var(--x) - var(--r) - 15px);right:auto;width:9px;height:10px;top:calc(var(--r) - 5px);bottom:auto;clip-path:polygon(0 0,100% 50%,0 100%);}

@@ -98,7 +98,8 @@ function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3"
   );
 }
 
-/** The same part on the flow chart, where all of them show at once. */
+/** The same part on the flow chart, where all of them show at once. Its number
+ *  is the link; the words under it open the article too. */
 function ChartPart({ part }: { part: SeriesPart }) {
   const t = useFeatureCopy();
   return (
@@ -108,17 +109,9 @@ function ChartPart({ part }: { part: SeriesPart }) {
         <div className={styles.words}>
           <p className="font-body text-sm font-semibold leading-snug text-ink">{part.name}</p>
           <div className="mt-0.5 font-body text-xs leading-snug text-ink-soft">{part.topics}</div>
-          {part.post && (
-            <>
-              <div className="mt-1 font-body text-xs italic text-ink-soft">{formatDate(part.post.date)}</div>
-              <div className={styles.tags}>
-                <PostTags domains={part.post.domains} tech={part.post.tech} />
-              </div>
-            </>
+          {!part.href && (
+            <div className="mt-0.5 font-body text-xs italic text-ink-soft">{t("blog.series.soon")}</div>
           )}
-          <div className={`mt-1 font-body text-xs ${part.href ? LINK : "italic text-ink-soft"}`}>
-            {t(part.href ? "blog.series.read" : "blog.series.soon")}
-          </div>
         </div>
       </PartLink>
     </li>
@@ -160,7 +153,8 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
 
       <div className="mt-4">
         {chart ? (
-          <div className="rounded-3xl p-6 soft-card sm:p-7">
+          <div className="rounded-3xl p-6 soft-card">
+            <div className="mb-4 font-body text-xs italic text-ink-soft">{t("blog.series.hint")}</div>
             <ol className={styles.path}>
               {parts.map((part) => (
                 <ChartPart key={partLabel(part)} part={part} />

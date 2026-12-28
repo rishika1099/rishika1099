@@ -185,6 +185,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.series.read": { page: "technical", label: "series: link on a published part", text: "read on Substack ↗" },
   "blog.series.map": { page: "technical", label: "series: open the flow chart", text: "see all {total} as a flow chart →" },
   "blog.series.shelf": { page: "technical", label: "series: back from the flow chart", text: "back to a shelf" },
+  "blog.series.hint": { page: "technical", label: "series: line above the flow chart", text: "pick a number to read it on Substack ↗" },
   "blog.series.soon": { page: "technical", label: "series: part not out yet", text: "coming soon" },
   "blog.series.part": { page: "technical", label: "series label on a single post", text: "{series} · part {number}" },
   "blog.art.technical.count": {"page": "blog", "label": "technical scene count", "text": "{count} articles · one koi each, one per series"},
