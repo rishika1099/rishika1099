@@ -19,24 +19,26 @@ const ARTICLE = /^https:\/\/(rishika1099\.substack\.com|rishika-m\.com)\/[\w./-]
 const cell = (text) => String(text ?? "").replace(/\s+/g, " ").trim().replace(/[\\|[\]<>*_`]/g, "\\$&");
 const row = (cells) => `| ${cells.join(" | ")} |`;
 
-function table({ articles }) {
+function table({ articles }, tags = true) {
   const has = (field) => articles.some((a) => a[field]);
   const columns = [
     has("part") && ["Part", (a) => cell(a.part)],
     ["Article", (a) => `[${cell(a.title)}](${a.url})`],
     ["Description", (a) => cell(a.description)],
     has("repo") && ["Code", (a) => (a.repo ? `[${a.repo.match(REPO)[1]}](${a.repo})` : "")],
-    ["Tags", (a) => a.tags.map(badge).filter(Boolean).join(" ")],
+    tags && ["Tags", (a) => a.tags.map(badge).filter(Boolean).join(" ")],
   ].filter(Boolean);
   return [row(columns.map(([name]) => name)), row(columns.map(() => "---")), ...articles.map((a) => row(columns.map(([, of]) => of(a))))];
 }
 
-/** One table, or one under each topic for The A-Z Series, then what comes next. */
+const tag = (name) => badge(name) || cell(name);
+
+/** One table, or for The A-Z Series one under each topic's tag, then what comes next. */
 function section(s) {
   const tables = s.topics?.length
-    ? s.topics.flatMap((topic) => [`### ${cell(topic.name)}`, "", ...table(topic), ""])
+    ? s.topics.flatMap((topic) => [`### ${tag(topic.name)}`, "", ...table(topic, false), ""])
     : [...table(s), ""];
-  const next = s.next?.topics?.length ? [`*${cell(s.next.label)}:* ${s.next.topics.map(cell).join(" · ")}`, ""] : [];
+  const next = s.next?.topics?.length ? [`${s.next.topics.map(tag).join(" ")} *${cell(s.next.label)}*`, ""] : [];
   return [`## ${cell(s.name)}`, "", cell(s.note), "", ...tables, ...next, "---", ""].join("\n");
 }
 

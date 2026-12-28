@@ -5,7 +5,7 @@ import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import { categoryStyle, type Category } from "@/data/projects";
 import { coverThumb } from "@/lib/coverImage";
-import { partLabel, seriesArea, seriesTopic, topicArea, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
+import { partLabel, seriesArea, seriesTopic, areasToCome, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
 
 // the site's pastels, taking turns: pink, lavender, mint, peach, blue
@@ -109,15 +109,15 @@ function ChartPart({ part }: { part: SeriesPart }) {
   );
 }
 
-/** What a series is about, as the tag its articles would have. */
-function TopicTag({ area, children }: { area?: Category; children: string }) {
+/** A technical area, looking just like its filter button at the top of the page. */
+function AreaTag({ area }: { area: Category }) {
   return (
     <span
       data-pastel-label
-      style={{ backgroundColor: area ? categoryStyle[area].color : TINTS[1] }}
-      className="rounded-full px-3.5 py-1 font-body text-base font-semibold text-ink"
+      style={{ backgroundColor: categoryStyle[area].color }}
+      className="rounded-full px-4 py-1.5 font-body text-sm font-semibold text-ink"
     >
-      {area ? categoryStyle[area].emoji : "✦"} {children}
+      {categoryStyle[area].emoji} {area}
     </span>
   );
 }
@@ -133,7 +133,6 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
   const name = inAtoZ ? topic : series.name;
   const Heading = inAtoZ ? "h3" : "h2";
   const area = seriesArea(series);
-  const tag = inAtoZ ? topic : area;
   // the two halves of a split part count as one, like in the list itself
   const numbers = (of: SeriesPart[]) => new Set(of.map((p) => p.number)).size;
   const total = numbers(parts);
@@ -142,8 +141,8 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Heading className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-body text-xl font-bold text-ink">
-            {!inAtoZ && name}
-            {tag && <TopicTag area={area}>{tag}</TopicTag>}
+            {(!inAtoZ || !area) && name}
+            {area && <AreaTag area={area} />}
             <span className="font-body text-sm font-normal text-ink-soft">
               {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
             </span>
@@ -185,7 +184,7 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
  *  unless only some of the topics are being looked at. */
 export function AtoZShelf({ topics, some = false }: { topics: Series[]; some?: boolean }) {
   const t = useFeatureCopy();
-  const next = some ? [] : topicsToCome(t("blog.az.topics"), topics.map((s) => seriesTopic(s.name)));
+  const next = some ? [] : areasToCome(t("blog.az.topics"), topics);
   return (
     <section aria-label={t("blog.az")}>
       <h2 className="font-body text-xl font-bold text-ink">{t("blog.az")}</h2>
@@ -197,10 +196,8 @@ export function AtoZShelf({ topics, some = false }: { topics: Series[]; some?: b
       </div>
       {next.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
-          {next.map((topic) => (
-            <TopicTag key={topic} area={topicArea(topic)}>
-              {topic}
-            </TopicTag>
+          {next.map((area) => (
+            <AreaTag key={area} area={area} />
           ))}
           <p className="font-body text-sm text-ink-soft">{t("blog.az.next")}</p>
         </div>

@@ -145,16 +145,15 @@ const sameTopic = (a: string, b: string) => {
   return forms(a).some((form) => other.includes(form));
 };
 
-/** The technical area with the same name as a topic: "HPML" is High Performance Machine Learning. */
+/** The site's own tag for a topic: "HPML" is High Performance Machine Learning. */
 export const topicArea = (topic: string): Category | undefined =>
   categories.find((area) => sameTopic(topic, area)) ?? (sameTopic(topic, "LLM") ? "Generative AI" : undefined);
 
-/** The topics still to come, from a comma separated list, without the ones already out. */
-export const topicsToCome = (list: string, out: string[]) =>
-  list
-    .split(",")
-    .map((topic) => topic.trim())
-    .filter((topic) => topic && !out.some((name) => sameTopic(topic, name)));
+/** The areas still to come, from a comma separated list, without the ones already out. */
+export function areasToCome(list: string, out: Series[]): Category[] {
+  const areas = list.split(",").flatMap((topic) => topicArea(topic) ?? []);
+  return [...new Set(areas)].filter((area) => !out.some((s) => seriesArea(s) === area));
+}
 
 /** Collects the numbered parts into series; everything else is left as it was. */
 export function groupSeries(posts: Doc[]): { series: Series[]; rest: Doc[] } {

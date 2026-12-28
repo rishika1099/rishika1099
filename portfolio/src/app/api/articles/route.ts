@@ -5,7 +5,7 @@ import { shelveArticles } from "@/lib/articleShelves";
 import type { Doc } from "@/lib/content";
 import { fittedExcerpts, shownCopy } from "@/lib/fitCopy";
 import { richToText } from "@/lib/richHtml";
-import { groupSeries, isAtoZ, partLabel, seriesTopic, topicsToCome, type Series } from "@/lib/series";
+import { groupSeries, isAtoZ, areasToCome, partLabel, seriesArea, seriesTopic, type Series } from "@/lib/series";
 import { getPageCopy } from "@/lib/siteCopy";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 
@@ -43,7 +43,8 @@ export async function GET() {
         const post = posts.find((p) => part.post && p.external === part.href);
         return post ? [card(post, false, partLabel(part))] : [];
       });
-    const topics = series.filter((s) => isAtoZ(s.name)).map((s) => ({ name: seriesTopic(s.name), articles: partsOf(s) }));
+    const aToZ = series.filter((s) => isAtoZ(s.name));
+    const topics = aToZ.map((s) => ({ name: seriesArea(s) ?? seriesTopic(s.name), articles: partsOf(s) }));
     const sections = [
       ...SHELVES.map((id) => ({
         name: text(`blog.shelf.${id}`),
@@ -56,7 +57,7 @@ export async function GET() {
         articles: topics.flatMap((topic) => topic.articles),
         // the same articles, under the headings the page has
         topics,
-        next: { label: text("blog.az.next"), topics: topicsToCome(text("blog.az.topics"), topics.map((topic) => topic.name)) },
+        next: { label: text("blog.az.next"), topics: areasToCome(text("blog.az.topics"), aToZ) },
       },
       ...series
         .filter((s) => !isAtoZ(s.name))
