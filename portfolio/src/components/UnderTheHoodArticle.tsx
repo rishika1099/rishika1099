@@ -296,7 +296,7 @@ export default function UnderTheHoodArticle({
           {slot("tour.galaxy.you")}
         </Section>
 
-        <Section id="tagging" emoji="🏷️" title="Auto-pulled blog with embedding zero-shot tagging">
+        <Section id="tagging" emoji="🏷️" title="Auto-pulled blog with zero-shot tagging">
           <Concept>{slot("tour.tag.concept")}</Concept>
           {slot("tour.tag.body")}
           {slot("tour.tag.pills")}

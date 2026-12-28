@@ -7,6 +7,8 @@
 // and the meanings below (lib/articleShelves.ts). Add an article to the list
 // only to move it.
 
+import type { Category } from "@/data/projects";
+
 export const SHELVES = ["built", "prep", "thoughts"] as const;
 export type Shelf = (typeof SHELVES)[number];
 
@@ -47,6 +49,11 @@ export const repoOf: Record<string, string> = {
   "kv-cache-optimization": "https://github.com/rishika1099/KV-Cache-Optimization",
 };
 
-/** Articles none of the site's topics describe. The automatic tag always picks
- *  the closest one, so it's left off here. Tags she sets in /edit still show. */
-export const noTopic = new Set(["system-design-from-a-to-z"]);
+/** Topics set by hand, for articles without a project. An empty list shows
+ *  none. The rest are picked by lib/articleTags.ts, and /edit still wins. */
+export const topicsOf: Record<string, Category[]> = {
+  "data-science-hiding-behind-my-portfolio": ["Generative AI"],
+  "do-ai-models-have-feelings": ["Generative AI"],
+  "is-rag-dead": ["Agentic AI"],
+  "system-design-from-a-to-z": [],
+};

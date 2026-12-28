@@ -1,6 +1,8 @@
-// Embedding zero-shot classifier for blog posts. Instead of first-match keyword
-// rules (which a stray word can hijack), we embed the post and each label's
-// description with OpenAI, then rank every label by cosine similarity.
+// Embedding zero-shot classifier for blog posts: what tags a new post until a
+// model has read it (lib/articleTags.ts, which also uses the label phrases).
+// Instead of first-match keyword rules (which a stray word can hijack), we embed
+// the post and each label's description, then rank every label by cosine
+// similarity.
 //
 // - tech category: the single closest category (argmax), which is reliably the
 //   real topic in testing.
@@ -17,7 +19,7 @@ type AI = ReturnType<typeof ai>;
 import { type Category, type Domain } from "@/data/projects";
 import { dot, normalize } from "@/lib/vectors";
 
-const CATEGORY_PROTOS: Record<Category, string[]> = {
+export const CATEGORY_PROTOS: Record<Category, string[]> = {
   "Generative AI": [
     "large language models and RAG retrieval",
     "prompting chatbots and text generation",
@@ -90,7 +92,7 @@ const CATEGORY_PROTOS: Record<Category, string[]> = {
   "LLM Alignment": ["LLM Alignment", "RLHF, RLVR"],
 };
 
-const DOMAIN_PROTOS: Record<Domain, string[]> = {
+export const DOMAIN_PROTOS: Record<Domain, string[]> = {
   Healthcare: [
     "medicine and clinical care",
     "cancer trials, patients, and disease diagnosis",

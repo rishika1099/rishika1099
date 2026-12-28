@@ -8,7 +8,7 @@ import { richPostDocs } from "@/lib/richBlogs";
 import { articleId } from "@/lib/articleId";
 import { externalKey, readBlogOverrides } from "@/lib/blogOverrides";
 import { repoSlug } from "@/lib/projectOverrides";
-import { noTopic, repoOf } from "@/data/articleShelves";
+import { repoOf, topicsOf } from "@/data/articleShelves";
 import type { Doc } from "@/lib/content";
 
 const postSlug = (url?: string) => url?.match(/\/p\/([^/?#]+)/)?.[1];
@@ -53,7 +53,7 @@ export async function getTechnicalPosts(): Promise<Doc[]> {
   const localSlugs = new Set(local.map((p) => postSlug(p.external)).filter(Boolean));
   const substack = posts
     .filter((s) => !localSlugs.has(postSlug(s.external)))
-    .map((s) => ({ ...s, ...(noTopic.has(articleId(s)) && { tech: [] }), ...fromProjects.get(articleId(s)) }));
+    .map((s) => ({ ...s, tech: topicsOf[articleId(s)] ?? s.tech, ...fromProjects.get(articleId(s)) }));
   // her edits win over the automatic RSS values; empty = automatic
   const withOverrides = (await codeFor([...local, ...rich, ...substack], fromProjects)).map((p) => {
     const o = overrides[externalKey(p.external)];

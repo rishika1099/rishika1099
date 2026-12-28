@@ -145,19 +145,16 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   than a day after the fork was created. This timing rule is a heuristic.
   Keywords and topics suggest technical areas and domains. For example, "stuttering"
   and "Take Your Time" both match Accessibility. (`src/lib/github-projects.ts`)
-- **Auto-pulled blog with embedding zero-shot tagging.** New Substack posts flow into the
-  Technical Blogs page on their own (RSS, ISR hourly): the title, date, and subtitle (the
-  RSS `<description>`) are parsed out, and each post is **tagged by an embedding zero-shot
-  text classifier** rather than brittle keyword rules. Every technical-area and domain
-  label is described with a few short phrases that are embedded and **averaged into one
-  prototype vector** (multi-prototype denoising); the post is embedded once (title weighted
-  2×, since it's the strongest topic signal) and scored against all labels by **cosine
-  similarity**. The closest area wins (argmax), while a domain is only attached when it
-  **clears a confidence floor *and* clearly beats the runner-up**, so ambiguous or incidental
-  matches get no tag instead of a wrong one. Label vectors are cached per server and posts
-  are embedded in one batched call; if the embeddings API is unavailable it **degrades
-  gracefully to the keyword classifier**. (`src/lib/classify.ts`, `src/lib/substack.ts`,
-  `src/app/blog/technical/page.tsx`)
+- **Auto-pulled blog with zero-shot tagging.** New Substack posts flow into the Technical
+  Blogs page on their own (RSS, ISR hourly). A language model reads each post's title,
+  subtitle and opening once and picks **one topic from the site's list, or none when nothing
+  fits**, plus a domain when the work is for one. The answer is kept until the title,
+  subtitle or series changes, so tags never flip between visits. On 42 test articles (26
+  real, 16 made up) it picked an accepted topic every time; comparing embeddings got 31 at
+  best. Embeddings still tag a post until its answer is ready, and keywords cover for them.
+  A project's own tags win, then topics set by hand in `src/data/articleShelves.ts`, and
+  anything set in `/edit` beats both. (`src/lib/articleTags.ts`, `src/lib/classify.ts`,
+  `src/lib/technicalPosts.ts`)
 - **Skills as a network graph.** The About page renders skills as a force-directed-style
   cluster graph: specialty areas are hubs, tools/methods orbit them, all wired into a
   little mesh you can pan, zoom, and open fullscreen. (`src/components/SkillGraph.tsx`)

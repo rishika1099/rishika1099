@@ -9,8 +9,7 @@ import path from "node:path";
 import { after } from "next/server";
 import { blobsEnabled, saveJson, store } from "@/lib/blobs";
 import type { Doc } from "@/lib/content";
-import { categorize, detectDomains } from "@/lib/tagRules";
-import { classifyTexts } from "@/lib/classify";
+import { tagArticles } from "@/lib/articleTags";
 import { decodeEntities } from "@/lib/htmlText";
 import { readSeries, type SeriesPlace } from "@/lib/series";
 
@@ -159,11 +158,11 @@ export async function articleText(url: string): Promise<string> {
 // Blogs page automatically (cached hourly).
 export async function getSubstackPosts(): Promise<Doc[]> {
   const posts = await loadPosts();
-  // Tag every post by embedding zero-shot classification (one batched call),
-  // falling back to the keyword classifier if OpenAI is unavailable.
-  const tags = await tagPosts(posts.map((p) => p.sample));
+  const tags = await tagArticles(
+    posts.map((p) => ({ ...p, id: p.link.match(/\/p\/([^/?#]+)/)?.[1] ?? p.link, series: p.series?.name })),
+  );
   return posts.map((p, i) => {
-    const { category, domains } = tags[i];
+    const { topic, domain } = tags[i];
     return {
       slug: `substack-${i}`,
       title: p.title,
@@ -175,18 +174,9 @@ export async function getSubstackPosts(): Promise<Doc[]> {
       external: p.link,
       series: p.series,
       repos: p.repos,
-      domains,
-      // skip the tech chip when it just repeats a domain (e.g. Cybersecurity)
-      tech: domains.some((dm) => dm === (category as string)) ? [] : [category],
+      domains: domain ? [domain] : [],
+      // skip the tech chip when it just repeats the domain (e.g. Cybersecurity)
+      tech: topic && topic !== domain ? [topic] : [],
     };
   });
-}
-
-async function tagPosts(samples: string[]) {
-  try {
-    return await classifyTexts(samples);
-  } catch {
-    // embeddings unavailable: degrade to the keyword classifier
-    return samples.map((s) => ({ category: categorize(s), domains: detectDomains(s) }));
-  }
 }
