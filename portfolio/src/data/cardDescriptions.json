@@ -64,8 +64,8 @@
     "text": "A cancer trial and one extra column changed how I think about causality. Adding it to my model made a working treatment look useless."
   },
   "article: system-design-from-a-to-z": {
-    "src": "1d1454e85ecd",
-    "text": "Load balancers, caches, shards and queues, one problem at a time, with an app that finds you a free washing machine. I let the app break as traffic grows, then bring in each piece to repair it with realistic numbers."
+    "src": "4e578c586ed2",
+    "text": "Load balancers, caches, shards and queues, one problem at a time, with an app that finds you a free washing machine. I let the app break as traffic grows, then bring in each piece to repair it with realistic numbers, plus a quiz and glossary at the end."
   },
   "article: turn-medical-papers-into-answers": {
     "src": "ce44dd82e55b",

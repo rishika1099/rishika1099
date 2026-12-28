@@ -46,3 +46,7 @@ export const repoOf: Record<string, string> = {
   "data-science-hiding-behind-my-portfolio": "https://github.com/rishika1099/rishika1099",
   "kv-cache-optimization": "https://github.com/rishika1099/KV-Cache-Optimization",
 };
+
+/** Articles none of the site's topics describe. The automatic tag always picks
+ *  the closest one, so it's left off here. Tags she sets in /edit still show. */
+export const noTopic = new Set(["system-design-from-a-to-z"]);
