@@ -1,8 +1,11 @@
-name: Sync README projects
+name: Sync README projects and articles
 
 # Adds any newly-published repo to the project tables in the profile README.
 # Append-only: rows already there are never rewritten, so hand-written
 # descriptions stay exactly as written. Skip a repo with the topic `no-readme`.
+#
+# Then refreshes the Articles section from the Technical Blogs page, and links
+# each project to the article about it.
 
 on:
   schedule:
@@ -32,6 +35,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync-readme-projects.mjs
 
+      - name: Refresh the articles
+        # the site being down must not hold back a new project
+        continue-on-error: true
+        run: node scripts/sync-readme-articles.mjs
+
       - name: Commit if anything changed
         run: |
           if git diff --quiet -- README.md; then
@@ -41,5 +49,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
-          git commit -m "Add newly published projects to the README [skip ci]"
+          git commit -m "Add new projects and articles to the README [skip ci] [skip netlify]"
           git push
