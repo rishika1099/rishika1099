@@ -1,7 +1,7 @@
 // Articles that belong to a numbered series on Substack.
 //
 // Nothing here is typed in by hand: every part of a series opens with a heading
-// ("The series: <name>") and a numbered list of all the parts, with
+// ("The series: <name>", or "The A-Z series: <topic>") and a numbered list of all the parts, with
 // "(you are here)" on its own line. That list says which part a post is and
 // what is still to come, so a new part files itself as soon as it's published.
 // An item split into "Part A: ... Part B: ..." becomes two parts, 5A and 5B.
@@ -96,8 +96,10 @@ function readItem(item: string, number: number, keepLinks: boolean): { part: Pla
  */
 export function readSeries(body: string, keepLinks = false): SeriesPlace | undefined {
   for (const heading of body.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi)) {
-    const name = plainText(heading[2]).match(/^the series:\s*(.+)$/i)?.[1];
-    if (!name) continue;
+    const [, az, given] = plainText(heading[2]).match(/^the (a\s*(?:-|to|\u2013)\s*z )?series:\s*(.+)$/i) ?? [];
+    if (!given) continue;
+    // "The A-Z series: NLP" is the same series as "The series: NLP from A to Z"
+    const name = az && !isAtoZ(given) ? `${given} from A to Z` : given;
     const list = body.slice(heading.index).match(/<(ol|ul)[^>]*>([\s\S]*?)<\/\1>/i)?.[2];
     const items = [...(list ?? "").matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => m[1]);
     const read = items.flatMap((item, i) => readItem(item, i + 1, keepLinks));
@@ -113,8 +115,32 @@ export function readSeries(body: string, keepLinks = false): SeriesPlace | undef
   return undefined;
 }
 
+const A_TO_Z = /[\s:,(-]*\b(from\s+)?a\s*(-|to|\u2013)\s*z\b\)?$/i;
+
 /** What a series is about: "Agentic AI from A to Z" is about Agentic AI. */
-export const seriesTopic = (name: string) => name.replace(/[\s:,(-]*\b(from\s+)?a\s*(-|to|\u2013)\s*z\b\)?$/i, "").trim() || name;
+export const seriesTopic = (name: string) => name.replace(A_TO_Z, "").trim() || name;
+
+/** One topic of The A-Z Series, which has a shelf for all of them together. */
+export const isAtoZ = (name: string) => A_TO_Z.test(name) && seriesTopic(name) !== name;
+
+// "LLMs", "LLM" and "Large Language Models" are one topic
+const sameTopic = (a: string, b: string) => {
+  const forms = (topic: string) => {
+    const words = topic.match(/[\p{L}\p{N}]+/gu) ?? [];
+    // the ML in "High Performance ML" is already short
+    const initials = words.map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w[0])).join("");
+    return [words.join(" ").replace(/s$/i, ""), ...(words.length > 1 ? [initials] : [])].map((form) => form.toLowerCase());
+  };
+  const other = forms(b);
+  return forms(a).some((form) => other.includes(form));
+};
+
+/** The topics still to come, from a comma separated list, without the ones already out. */
+export const topicsToCome = (list: string, out: string[]) =>
+  list
+    .split(",")
+    .map((topic) => topic.trim())
+    .filter((topic) => topic && !out.some((name) => sameTopic(topic, name)));
 
 /** Collects the numbered parts into series; everything else is left as it was. */
 export function groupSeries(posts: Doc[]): { series: Series[]; rest: Doc[] } {

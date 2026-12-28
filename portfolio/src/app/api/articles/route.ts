@@ -5,7 +5,7 @@ import { shelveArticles } from "@/lib/articleShelves";
 import type { Doc } from "@/lib/content";
 import { fittedExcerpts, shownCopy } from "@/lib/fitCopy";
 import { richToText } from "@/lib/richHtml";
-import { groupSeries, partLabel, seriesTopic } from "@/lib/series";
+import { groupSeries, isAtoZ, partLabel, seriesTopic, topicsToCome, type Series } from "@/lib/series";
 import { getPageCopy } from "@/lib/siteCopy";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 
@@ -38,20 +38,33 @@ export async function GET() {
     const shelves = await shelveArticles(posts);
     const { series, rest } = groupSeries(posts);
     const text = (key: string) => richToText(copy[key], 400);
+    const partsOf = (s: Series) =>
+      s.parts.flatMap((part) => {
+        const post = posts.find((p) => part.post && p.external === part.href);
+        return post ? [card(post, false, partLabel(part))] : [];
+      });
+    const topics = series.filter((s) => isAtoZ(s.name)).map((s) => ({ name: seriesTopic(s.name), articles: partsOf(s) }));
     const sections = [
       ...SHELVES.map((id) => ({
         name: text(`blog.shelf.${id}`),
         note: text(`blog.shelf.${id}.note`),
         articles: rest.filter((p) => (shelves[articleId(p)] ?? "thoughts") === id).map((p) => card(p, id === "built")),
       })),
-      ...series.map((s) => ({
-        name: s.name,
-        note: text("blog.series.note").replace("{topic}", seriesTopic(s.name)),
-        articles: s.parts.flatMap((part) => {
-          const post = posts.find((p) => part.post && p.external === part.href);
-          return post ? [card(post, false, partLabel(part))] : [];
-        }),
-      })),
+      {
+        name: text("blog.az"),
+        note: text("blog.az.note"),
+        articles: topics.flatMap((topic) => topic.articles),
+        // the same articles, under the headings the page has
+        topics,
+        next: { label: text("blog.az.next"), topics: topicsToCome(text("blog.az.topics"), topics.map((topic) => topic.name)) },
+      },
+      ...series
+        .filter((s) => !isAtoZ(s.name))
+        .map((s) => ({
+          name: s.name,
+          note: text("blog.series.note").replace("{topic}", seriesTopic(s.name)),
+          articles: partsOf(s),
+        })),
     ].filter((s) => s.articles.length > 0);
     return NextResponse.json({ sections }, { headers: CDN });
   } catch (err) {

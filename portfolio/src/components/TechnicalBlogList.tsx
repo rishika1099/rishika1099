@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import ArticleCard from "./ArticleCard";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
-import SeriesShelf from "./SeriesShelf";
+import SeriesShelf, { AtoZShelf } from "./SeriesShelf";
 import { SHELVES, type Shelf } from "@/data/articleShelves";
 import { categories, categoryStyle, type Category } from "@/data/projects";
 import { articleId } from "@/lib/articleId";
 import type { Doc } from "@/lib/content";
-import { groupSeries } from "@/lib/series";
+import { groupSeries, isAtoZ } from "@/lib/series";
 
 const ALL = "all";
 
@@ -52,20 +52,12 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
   // only what she built shows its code: elsewhere a repo is just mentioned
   const isBuilt = (p: Doc) => shelves[articleId(p)] === "built";
   const { series, rest } = groupSeries(posts);
-  const groups = [
-    ...SHELVES.map((id) => ({
-      id: id as string,
-      name: t(`blog.shelf.${id}`),
-      series: null,
-      items: rest.filter((p) => (shelves[articleId(p)] ?? "thoughts") === id),
-    })).filter((g) => g.items.length > 0),
-    ...series.map((s) => ({
-      id: `series:${s.name}`,
-      name: s.name,
-      series: s,
-      items: [],
-    })),
-  ];
+  const aToZ = series.filter((s) => isAtoZ(s.name));
+  const groups = SHELVES.map((id) => ({
+    id,
+    name: t(`blog.shelf.${id}`),
+    items: rest.filter((p) => (shelves[articleId(p)] ?? "thoughts") === id),
+  })).filter((g) => g.items.length > 0);
 
   // a button for each technical area, the most written about first. Domains
   // like Healthcare only show on the cards.
@@ -143,30 +135,28 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                 <Grid isBuilt={isBuilt} posts={about(topic)} />
               </section>
             )}
-            {topic === ALL && groups.map((g) =>
-              g.series ? (
-                <SeriesShelf key={g.id} series={g.series} />
-              ) : (
-                <section key={g.id} aria-label={g.name}>
-                  <h2 className="font-body text-xl font-bold text-ink">
-                    {g.name}{" "}
-                    <span className="font-body text-sm font-normal text-ink-soft">
-                      {howMany(g.items.length)}
-                    </span>
-                  </h2>
-                  <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
-                  <div className="mt-4">
-                    <Carousel label="article" still>
-                      {g.items.map((p) => (
-                        <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
-                          <ArticleCard post={p} code={isBuilt(p)} />
-                        </article>
-                      ))}
-                    </Carousel>
-                  </div>
-                </section>
-              ),
-            )}
+            {topic === ALL && groups.map((g) => (
+              <section key={g.id} aria-label={g.name}>
+                <h2 className="font-body text-xl font-bold text-ink">
+                  {g.name}{" "}
+                  <span className="font-body text-sm font-normal text-ink-soft">
+                    {howMany(g.items.length)}
+                  </span>
+                </h2>
+                <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
+                <div className="mt-4">
+                  <Carousel label="article" still>
+                    {g.items.map((p) => (
+                      <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
+                        <ArticleCard post={p} code={isBuilt(p)} />
+                      </article>
+                    ))}
+                  </Carousel>
+                </div>
+              </section>
+            ))}
+            {topic === ALL && aToZ.length > 0 && <AtoZShelf topics={aToZ} />}
+            {topic === ALL && series.filter((s) => !aToZ.includes(s)).map((s) => <SeriesShelf key={s.name} series={s} />)}
           </div>
         </>
       )}

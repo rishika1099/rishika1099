@@ -31,7 +31,14 @@ function table({ articles }) {
   return [row(columns.map(([name]) => name)), row(columns.map(() => "---")), ...articles.map((a) => row(columns.map(([, of]) => of(a))))];
 }
 
-const section = (s) => [`## ${cell(s.name)}`, "", cell(s.note), "", ...table(s), "", "---", ""].join("\n");
+/** One table, or one under each topic for The A-Z Series, then what comes next. */
+function section(s) {
+  const tables = s.topics?.length
+    ? s.topics.flatMap((topic) => [`### ${cell(topic.name)}`, "", ...table(topic), ""])
+    : [...table(s), ""];
+  const next = s.next?.topics?.length ? [`*${cell(s.next.label)}:* ${s.next.topics.map(cell).join(" · ")}`, ""] : [];
+  return [`## ${cell(s.name)}`, "", cell(s.note), "", ...tables, ...next, "---", ""].join("\n");
+}
 
 const LINK = /<br>📖 \[Read the article\]\([^)]*\)/g;
 

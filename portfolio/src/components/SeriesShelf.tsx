@@ -6,7 +6,7 @@ import { useFeatureCopy } from "./FeatureCopy";
 import { PostTags } from "./ProjectChips";
 import { coverThumb } from "@/lib/coverImage";
 import { formatDate } from "@/lib/formatDate";
-import { partLabel, seriesTopic, type Series, type SeriesPart } from "@/lib/series";
+import { partLabel, seriesTopic, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
 
 const LINK = "font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4";
@@ -48,7 +48,7 @@ function PartLink({ part, className, children }: { part: SeriesPart; className: 
 
 /** One part on the shelf: its cover, which says the title, and an arrow to the
  *  next. A part without a cover has its name on a panel of the same size. */
-function ShelfPart({ part }: { part: SeriesPart }) {
+function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3" | "h4" }) {
   const t = useFeatureCopy();
   const { post } = part;
   const title = post?.title ?? part.name;
@@ -59,7 +59,7 @@ function ShelfPart({ part }: { part: SeriesPart }) {
         className={`flex min-w-0 flex-1 flex-col rounded-3xl p-4 soft-card ${part.href ? "transition hover:-translate-y-0.5" : ""}`}
       >
         {post?.image ? (
-          <h3>
+          <Heading>
             {/* Substack already sends it small, so next/image has nothing to add */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -71,14 +71,14 @@ function ShelfPart({ part }: { part: SeriesPart }) {
               decoding="async"
               className={styles.cover}
             />
-          </h3>
+          </Heading>
         ) : (
-          <h3
+          <Heading
             className={`${styles.cover} ${styles.panel} font-display text-lg font-semibold leading-snug`}
             style={tint(part)}
           >
             {title}
-          </h3>
+          </Heading>
         )}
         <div className="mt-3 flex items-center gap-2 px-1">
           <Dot part={part} />
@@ -125,11 +125,15 @@ function ChartPart({ part }: { part: SeriesPart }) {
   );
 }
 
-/** A numbered series, on the same shelf the projects use. */
-export default function SeriesShelf({ series }: { series: Series }) {
+/** A numbered series, on the same shelf the projects use. Inside The A-Z Series
+ *  it goes by its topic, and the caption is said once for all of them. */
+export default function SeriesShelf({ series, inAtoZ = false }: { series: Series; inAtoZ?: boolean }) {
   const t = useFeatureCopy();
   const [chart, setChart] = useState(false);
-  const { name, parts } = series;
+  const { parts } = series;
+  const topic = seriesTopic(series.name);
+  const name = inAtoZ ? topic : series.name;
+  const Heading = inAtoZ ? "h3" : "h2";
   // the two halves of a split part count as one, like in the list itself
   const numbers = (of: SeriesPart[]) => new Set(of.map((p) => p.number)).size;
   const total = numbers(parts);
@@ -137,13 +141,13 @@ export default function SeriesShelf({ series }: { series: Series }) {
     <section aria-label={name}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 className="font-body text-xl font-bold text-ink">
+          <Heading className={`font-body font-bold text-ink ${inAtoZ ? "text-lg" : "text-xl"}`}>
             {name}{" "}
             <span className="font-body text-sm font-normal text-ink-soft">
               {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
             </span>
-          </h2>
-          <p className="mt-1 font-body text-sm text-ink-soft">{t("blog.series.note", { topic: seriesTopic(name) })}</p>
+          </Heading>
+          {!inAtoZ && <p className="mt-1 font-body text-sm text-ink-soft">{t("blog.series.note", { topic })}</p>}
         </div>
         <button
           type="button"
@@ -166,11 +170,43 @@ export default function SeriesShelf({ series }: { series: Series }) {
         ) : (
           <Carousel label="part">
             {parts.map((part) => (
-              <ShelfPart key={partLabel(part)} part={part} />
+              <ShelfPart key={partLabel(part)} part={part} heading={inAtoZ ? "h4" : "h3"} />
             ))}
           </Carousel>
         )}
       </div>
+    </section>
+  );
+}
+
+/** The A-Z Series: one topic under the other, then the ones still to come. */
+export function AtoZShelf({ topics }: { topics: Series[] }) {
+  const t = useFeatureCopy();
+  const next = topicsToCome(t("blog.az.topics"), topics.map((s) => seriesTopic(s.name)));
+  return (
+    <section aria-label={t("blog.az")}>
+      <h2 className="font-body text-xl font-bold text-ink">{t("blog.az")}</h2>
+      <p className="mt-1 font-body text-sm text-ink-soft">{t("blog.az.note")}</p>
+      <div className="mt-5 space-y-8">
+        {topics.map((s) => (
+          <SeriesShelf key={s.name} series={s} inAtoZ />
+        ))}
+      </div>
+      {next.length > 0 && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <p className="font-body text-sm text-ink-soft">{t("blog.az.next")}</p>
+          {next.map((topic, i) => (
+            <span
+              key={topic}
+              data-pastel-label
+              style={{ backgroundColor: TINTS[(topics.length + i) % TINTS.length] }}
+              className="rounded-full px-3 py-0.5 font-body text-sm font-semibold text-ink"
+            >
+              {topic}
+            </span>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
