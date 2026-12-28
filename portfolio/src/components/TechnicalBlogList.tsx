@@ -9,7 +9,7 @@ import { SHELVES, type Shelf } from "@/data/articleShelves";
 import { categories, categoryStyle, type Category } from "@/data/projects";
 import { articleId } from "@/lib/articleId";
 import type { Doc } from "@/lib/content";
-import { groupSeries, isAtoZ } from "@/lib/series";
+import { groupSeries, isAtoZ, seriesArea, type Series } from "@/lib/series";
 
 const ALL = "all";
 
@@ -52,7 +52,6 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
   // only what she built shows its code: elsewhere a repo is just mentioned
   const isBuilt = (p: Doc) => shelves[articleId(p)] === "built";
   const { series, rest } = groupSeries(posts);
-  const aToZ = series.filter((s) => isAtoZ(s.name));
   const groups = SHELVES.map((id) => ({
     id,
     name: t(`blog.shelf.${id}`),
@@ -66,6 +65,10 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
     .map((name) => ({ name, count: about(name).length }))
     .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  // a series about the chosen topic shows whole; its parts aren't listed again
+  const shownSeries = topic === ALL ? series : series.filter((s) => seriesArea(s) === topic);
+  const inShown = new Set(shownSeries.flatMap((s) => s.parts.flatMap((part) => (part.post && part.href) || [])));
+  const alone = topic === ALL ? [] : about(topic).filter((p) => !p.external || !inShown.has(p.external));
   const howMany = (n: number) => t(n === 1 ? "blog.shelf.one" : "blog.shelf.count", { count: n });
 
   const settled = found?.q === q;
@@ -130,9 +133,9 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
             {topic !== ALL && (
               <section aria-label={topic}>
                 <h2 className="font-body text-xl font-bold text-ink">
-                  {topic} <span className="font-body text-sm font-normal text-ink-soft">{howMany(about(topic).length)}</span>
+                  {topic} <span className="font-body text-sm font-normal text-ink-soft">{howMany(alone.length + inShown.size)}</span>
                 </h2>
-                <Grid isBuilt={isBuilt} posts={about(topic)} />
+                {alone.length > 0 && <Grid isBuilt={isBuilt} posts={alone} />}
               </section>
             )}
             {topic === ALL && groups.map((g) => (
@@ -155,11 +158,20 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                 </div>
               </section>
             ))}
-            {topic === ALL && aToZ.length > 0 && <AtoZShelf topics={aToZ} />}
-            {topic === ALL && series.filter((s) => !aToZ.includes(s)).map((s) => <SeriesShelf key={s.name} series={s} />)}
+            <AllSeries series={shownSeries} some={topic !== ALL} />
           </div>
         </>
       )}
+    </>
+  );
+}
+
+function AllSeries({ series, some }: { series: Series[]; some: boolean }) {
+  const aToZ = series.filter((s) => isAtoZ(s.name));
+  return (
+    <>
+      {aToZ.length > 0 && <AtoZShelf topics={aToZ} some={some} />}
+      {series.filter((s) => !aToZ.includes(s)).map((s) => <SeriesShelf key={s.name} series={s} />)}
     </>
   );
 }

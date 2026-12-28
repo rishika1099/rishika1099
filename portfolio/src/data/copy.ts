@@ -182,7 +182,6 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.az.topics": { page: "technical", label: "The A-Z Series: topics to come, with commas between (each one leaves by itself once its first part is out)", text: "NLP, HPML, LLMs" },
   "blog.series.note": { page: "technical", label: "caption: any other series ({topic} is what it covers)", text: "A start to finish series: all you need to know about {topic}, in one place." },
   "blog.series.progress": { page: "technical", label: "series: parts published", text: "{count} of {total} parts out" },
-  "blog.series.read": { page: "technical", label: "series: link on a published part", text: "read on Substack ↗" },
   "blog.series.map": { page: "technical", label: "series: open the flow chart", text: "see all {total} as a flow chart →" },
   "blog.series.shelf": { page: "technical", label: "series: back from the flow chart", text: "back to a shelf" },
   "blog.series.hint": { page: "technical", label: "series: line above the flow chart", text: "pick a number to read it on Substack ↗" },

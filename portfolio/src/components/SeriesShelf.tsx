@@ -3,13 +3,11 @@
 import { useState } from "react";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
-import { PostTags } from "./ProjectChips";
+import { categoryStyle } from "@/data/projects";
 import { coverThumb } from "@/lib/coverImage";
 import { formatDate } from "@/lib/formatDate";
-import { partLabel, seriesTopic, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
+import { partLabel, seriesArea, seriesTopic, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
-
-const LINK = "font-semibold text-[color:var(--paint-text,#873a78)] underline underline-offset-4";
 
 // the site's pastels, taking turns: pink, lavender, mint, peach, blue
 const TINTS = ["#ffd0dd", "#e0d3fb", "#c3ebd6", "#ffdcbd", "#c9e0fc"];
@@ -47,7 +45,7 @@ function PartLink({ part, className, children }: { part: SeriesPart; className: 
 }
 
 /** One part on the shelf: its cover, which says the title, and an arrow to the
- *  next. A part without a cover has its name on a panel of the same size. */
+ *  next. The whole card opens the article. A part without a cover has its name on a panel of the same size. */
 function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3" | "h4" }) {
   const t = useFeatureCopy();
   const { post } = part;
@@ -86,12 +84,6 @@ function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3"
             {post ? formatDate(post.date) : !part.href && t("blog.series.soon")}
           </div>
         </div>
-        {part.href && (
-          <div className="flex flex-wrap items-center gap-1.5 px-1 pt-2">
-            <PostTags domains={post?.domains} tech={post?.tech} />
-            <span className={`font-body text-sm ${LINK}`}>{t("blog.series.read")}</span>
-          </div>
-        )}
         <p className="mt-2 px-1 pb-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
       </PartLink>
     </article>
@@ -119,7 +111,8 @@ function ChartPart({ part }: { part: SeriesPart }) {
 }
 
 /** A numbered series, on the same shelf the projects use. Inside The A-Z Series
- *  it goes by its topic, and the caption is said once for all of them. */
+ *  it goes by its topic, and the caption is said once for all of them. The tag
+ *  in the heading speaks for every part. */
 export default function SeriesShelf({ series, inAtoZ = false }: { series: Series; inAtoZ?: boolean }) {
   const t = useFeatureCopy();
   const [chart, setChart] = useState(false);
@@ -127,15 +120,26 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
   const topic = seriesTopic(series.name);
   const name = inAtoZ ? topic : series.name;
   const Heading = inAtoZ ? "h3" : "h2";
+  const area = seriesArea(series);
+  const tag = inAtoZ ? topic : area;
   // the two halves of a split part count as one, like in the list itself
   const numbers = (of: SeriesPart[]) => new Set(of.map((p) => p.number)).size;
   const total = numbers(parts);
   return (
     <section aria-label={name}>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Heading className={`font-body font-bold text-ink ${inAtoZ ? "text-lg" : "text-xl"}`}>
-            {name}{" "}
+          <Heading className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-body text-xl font-bold text-ink">
+            {!inAtoZ && name}
+            {tag && (
+              <span
+                data-pastel-label
+                style={{ backgroundColor: area ? categoryStyle[area].color : TINTS[1] }}
+                className="rounded-full px-3.5 py-1 text-base font-semibold text-ink"
+              >
+                {area && categoryStyle[area].emoji} {tag}
+              </span>
+            )}
             <span className="font-body text-sm font-normal text-ink-soft">
               {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
             </span>
@@ -173,10 +177,11 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
   );
 }
 
-/** The A-Z Series: one topic under the other, then the ones still to come. */
-export function AtoZShelf({ topics }: { topics: Series[] }) {
+/** The A-Z Series: one topic under the other, then the ones still to come,
+ *  unless only some of the topics are being looked at. */
+export function AtoZShelf({ topics, some = false }: { topics: Series[]; some?: boolean }) {
   const t = useFeatureCopy();
-  const next = topicsToCome(t("blog.az.topics"), topics.map((s) => seriesTopic(s.name)));
+  const next = some ? [] : topicsToCome(t("blog.az.topics"), topics.map((s) => seriesTopic(s.name)));
   return (
     <section aria-label={t("blog.az")}>
       <h2 className="font-body text-xl font-bold text-ink">{t("blog.az")}</h2>
