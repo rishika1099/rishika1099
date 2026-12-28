@@ -6,7 +6,7 @@
 // what is still to come, so a new part files itself as soon as it's published.
 // An item split into "Part A: ... Part B: ..." becomes two parts, 5A and 5B.
 
-import type { Category } from "@/data/projects";
+import { categories, type Category } from "@/data/projects";
 import type { Doc } from "@/lib/content";
 import { decodeEntities } from "@/lib/htmlText";
 
@@ -121,8 +121,10 @@ const A_TO_Z = /[\s:,(-]*\b(from\s+)?a\s*(-|to|\u2013)\s*z\b\)?$/i;
 /** What a series is about: "Agentic AI from A to Z" is about Agentic AI. */
 export const seriesTopic = (name: string) => name.replace(A_TO_Z, "").trim() || name;
 
-/** The technical area a whole series is filed under: the one most of its parts have. */
-export function seriesArea({ parts }: Series): Category | undefined {
+/** The technical area a series is filed under: its own topic's, or the one most of its parts have. */
+export function seriesArea({ name, parts }: Series): Category | undefined {
+  const own = topicArea(seriesTopic(name));
+  if (own) return own;
   const times = new Map<Category, number>();
   for (const area of parts.flatMap((part) => part.post?.tech ?? [])) times.set(area, (times.get(area) ?? 0) + 1);
   return [...times].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -142,6 +144,10 @@ const sameTopic = (a: string, b: string) => {
   const other = forms(b);
   return forms(a).some((form) => other.includes(form));
 };
+
+/** The technical area with the same name as a topic: "HPML" is High Performance Machine Learning. */
+export const topicArea = (topic: string): Category | undefined =>
+  categories.find((area) => sameTopic(topic, area)) ?? (sameTopic(topic, "LLM") ? "Generative AI" : undefined);
 
 /** The topics still to come, from a comma separated list, without the ones already out. */
 export const topicsToCome = (list: string, out: string[]) =>

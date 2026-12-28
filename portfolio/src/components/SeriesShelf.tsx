@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
-import { categoryStyle } from "@/data/projects";
+import { categoryStyle, type Category } from "@/data/projects";
 import { coverThumb } from "@/lib/coverImage";
-import { formatDate } from "@/lib/formatDate";
-import { partLabel, seriesArea, seriesTopic, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
+import { partLabel, seriesArea, seriesTopic, topicArea, topicsToCome, type Series, type SeriesPart } from "@/lib/series";
 import styles from "./SeriesShelf.module.css";
 
 // the site's pastels, taking turns: pink, lavender, mint, peach, blue
@@ -44,8 +43,8 @@ function PartLink({ part, className, children }: { part: SeriesPart; className: 
   );
 }
 
-/** One part on the shelf: its cover, which says the title, and an arrow to the
- *  next. The whole card opens the article. A part without a cover has its name on a panel of the same size. */
+/** One part on the shelf: its cover, which says the title and number, and an arrow to the
+ *  next. The whole card opens the article. A part without a cover has its name on a panel of the same size, and its number below. */
 function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3" | "h4" }) {
   const t = useFeatureCopy();
   const { post } = part;
@@ -78,13 +77,13 @@ function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3"
             {title}
           </Heading>
         )}
-        <div className="mt-3 flex items-center gap-2 px-1">
-          <Dot part={part} />
-          <div className="font-body text-xs italic text-ink-soft">
-            {post ? formatDate(post.date) : !part.href && t("blog.series.soon")}
+        {!post?.image && (
+          <div className="mt-3 flex items-center gap-2 px-1">
+            <Dot part={part} />
+            {!part.href && <div className="font-body text-xs italic text-ink-soft">{t("blog.series.soon")}</div>}
           </div>
-        </div>
-        <p className="mt-2 px-1 pb-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
+        )}
+        <p className="mt-3 px-1 pb-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
       </PartLink>
     </article>
   );
@@ -110,6 +109,19 @@ function ChartPart({ part }: { part: SeriesPart }) {
   );
 }
 
+/** What a series is about, as the tag its articles would have. */
+function TopicTag({ area, children }: { area?: Category; children: string }) {
+  return (
+    <span
+      data-pastel-label
+      style={{ backgroundColor: area ? categoryStyle[area].color : TINTS[1] }}
+      className="rounded-full px-3.5 py-1 font-body text-base font-semibold text-ink"
+    >
+      {area ? categoryStyle[area].emoji : "✦"} {children}
+    </span>
+  );
+}
+
 /** A numbered series, on the same shelf the projects use. Inside The A-Z Series
  *  it goes by its topic, and the caption is said once for all of them. The tag
  *  in the heading speaks for every part. */
@@ -131,15 +143,7 @@ export default function SeriesShelf({ series, inAtoZ = false }: { series: Series
         <div>
           <Heading className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-body text-xl font-bold text-ink">
             {!inAtoZ && name}
-            {tag && (
-              <span
-                data-pastel-label
-                style={{ backgroundColor: area ? categoryStyle[area].color : TINTS[1] }}
-                className="rounded-full px-3.5 py-1 text-base font-semibold text-ink"
-              >
-                {area && categoryStyle[area].emoji} {tag}
-              </span>
-            )}
+            {tag && <TopicTag area={area}>{tag}</TopicTag>}
             <span className="font-body text-sm font-normal text-ink-soft">
               {t("blog.series.progress", { count: numbers(parts.filter((p) => p.href)), total })}
             </span>
@@ -192,18 +196,13 @@ export function AtoZShelf({ topics, some = false }: { topics: Series[]; some?: b
         ))}
       </div>
       {next.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <p className="font-body text-sm text-ink-soft">{t("blog.az.next")}</p>
-          {next.map((topic, i) => (
-            <span
-              key={topic}
-              data-pastel-label
-              style={{ backgroundColor: TINTS[(topics.length + i) % TINTS.length] }}
-              className="rounded-full px-3 py-0.5 font-body text-sm font-semibold text-ink"
-            >
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          {next.map((topic) => (
+            <TopicTag key={topic} area={topicArea(topic)}>
               {topic}
-            </span>
+            </TopicTag>
           ))}
+          <p className="font-body text-sm text-ink-soft">{t("blog.az.next")}</p>
         </div>
       )}
     </section>

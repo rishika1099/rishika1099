@@ -178,7 +178,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.shelf.count": { page: "technical", label: "shelves: number of articles", text: "{count} articles" },
   "blog.az": { page: "technical", label: "shelf: The A-Z Series", text: "📚 The A-Z Series" },
   "blog.az.note": { page: "technical", label: "caption: The A-Z Series", text: "A combination of my notes, papers and articles, turned into blogs to understand each topic better. I use AI to structure the content." },
-  "blog.az.next": { page: "technical", label: "The A-Z Series: line before the topics to come", text: "coming next" },
+  "blog.az.next": { page: "technical", label: "The A-Z Series: line after the topics to come", text: "coming soon" },
   "blog.az.topics": { page: "technical", label: "The A-Z Series: topics to come, with commas between (each one leaves by itself once its first part is out)", text: "NLP, HPML, LLMs" },
   "blog.series.note": { page: "technical", label: "caption: any other series ({topic} is what it covers)", text: "A start to finish series: all you need to know about {topic}, in one place." },
   "blog.series.progress": { page: "technical", label: "series: parts published", text: "{count} of {total} parts out" },
