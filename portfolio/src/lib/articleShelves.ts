@@ -62,7 +62,7 @@ const STORE = "article-shelves-v1";
 /**
  * Which shelf each article is on, by article id. Parts of a series are left
  * out. One that writes up a project is something she built. Any other new article
- * waits under food for thought for the visit that asks a model where it belongs,
+ * waits under "thoughts" for the visit that asks a model where it belongs,
  * and the answer is kept until its title, subtitle or code link changes.
  */
 export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf>> {
