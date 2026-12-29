@@ -25,14 +25,14 @@
 .steps > li:nth-child(3n + 2) { background: #f1ecfa; }
 .steps > li:nth-child(3n) { background: #fbeee3; }
 .steps ul { margin-top: .3rem; }
-.chart { background: #fff; border: 1px solid #dbe1e4; border-radius: 1.2rem; min-width: 0; padding: 1rem; font-size: .84rem; font-variant-numeric: tabular-nums; }
-.chart small { display: block; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #566375; }
-.chart strong { display: block; font-size: .95rem; line-height: 1.35; }
+.chart { background: #fff; border: 1px solid #dbe1e4; border-radius: 1.2rem; min-width: 0; padding: 1rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.chart small { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #566375; }
+.chart strong { display: block; font-size: .85rem; line-height: 1.35; }
 .charts, .beside { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .charts { margin: 1rem 0; }
 .beside { align-items: center; gap: 1.4rem; margin-bottom: .75rem; }
 .charts > :only-child, .charts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.note { margin-top: .5rem; font-size: .8rem; color: #5d6577; }
+.note { margin-top: .5rem; font-size: .72rem; color: #5d6577; }
 .chart { display: flex; flex-direction: column; }
 /* A short chart next to a tall one sits in the middle of its card. */
 .chart > figcaption { margin-bottom: auto; }
@@ -47,11 +47,11 @@
 .cells i { aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #c3ccd3; }
 .cells i[data-on] { background: #397b73; box-shadow: none; }
 .waffles { display: grid; gap: .8rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .9rem; line-height: 1.3; }
-.waffles b { display: block; margin-top: .4rem; font-size: 1.15rem; }
+.waffles b { display: block; margin-top: .4rem; font-size: 1rem; }
 .waffle { display: grid; gap: 2px; grid-template-columns: repeat(10, 1fr); }
 .waffle i { aspect-ratio: 1; border-radius: 2px; background: #e6eaee; }
 .waffle i[data-on] { background: #7862a4; }
-.block { display: grid; gap: .45rem; grid-template-columns: repeat(5, 1fr); max-width: 13rem; margin: .9rem auto; }
+.block { display: grid; gap: .45rem; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 13rem; margin: .9rem auto; }
 .block i { aspect-ratio: 1; border-radius: 28%; }
 .paper .key { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: .6rem; padding: 0; list-style: none; }
 .key li { display: flex; align-items: center; gap: .35rem; }
@@ -69,7 +69,7 @@
 .tip { display: none; position: absolute; bottom: 110%; right: 0; z-index: 1; padding: .3rem .65rem; border-radius: .5rem; background: #30354a; color: white; }
 .row:is(:hover,:focus-visible) .tip { display: block; }
 .axis { position: relative; height: 1.7rem; border-top: 1px solid #768698; font-size: .78rem; }
-.axis span { white-space: nowrap; position: absolute; transform: translateX(-50%); padding-top: .25rem; }
+.axis span { white-space: nowrap; position: absolute; transform: translateX(-50%); padding-top: .25rem; font-size: .68rem; }
 .chart table { width: 100%; margin-top: .5rem; font-size: .88rem; }
 .chart :is(td, th) { text-align: right; padding: .4rem; border-bottom: 1px solid #dbe1e4; }
 .chart td, .chart th:nth-child(2) { white-space: nowrap; }

@@ -73,7 +73,7 @@ export default function BloomStudy({ project, slug }: {
             {points("numbers")}
           </div>
           {plots.length > 0 && <div className={plots.length > 1 ? styles.charts : undefined}>
-            {plots.map((plot, index) => <StudyPlot key={index} plot={plot} index={index} field={field} />)}
+            {plots.map((plot, index) => <StudyPlot key={index} plot={plot} index={index} numbered={plots.length > 1} field={field} />)}
           </div>}
         </div>
         <a href={project.repo + (authored ? "/blob/HEAD/" + (authored.source ?? "README.md") : "#readme")} target="_blank" rel="noreferrer">{t("work.study.evidence")} ↗</a>

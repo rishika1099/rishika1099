@@ -1,6 +1,6 @@
 import type { Plot } from "@/data/studyEvidence";
 import { useFeatureCopy } from "./FeatureCopy";
-import { BlockPlot, DotsPlot, LinePlot, RangePlot, ScatterPlot, SlopePlot, UnitsPlot, WafflePlot, type Row } from "./StudyPlotForms";
+import { BlockPlot, DotsPlot, LinePlot, ScatterPlot, TimePlot, UnitsPlot, WafflePlot, type Row } from "./StudyPlotForms";
 import styles from "./Study.module.css";
 
 /** The authored spec with its editable words and numbers left to `field`. */
@@ -9,13 +9,14 @@ export type PlotSpec = Pick<Plot, "kind" | "x" | "every" | "domain" | "place" | 
 };
 
 const forms = {
-  units: UnitsPlot, waffle: WafflePlot, block: BlockPlot, slope: SlopePlot,
-  line: LinePlot, range: RangePlot, scatter: ScatterPlot, dots: DotsPlot,
+  units: UnitsPlot, waffle: WafflePlot, block: BlockPlot, 
+  line: LinePlot, time: TimePlot, scatter: ScatterPlot, dots: DotsPlot,
 };
 
-export default function StudyPlot({ plot, index, field }: {
+export default function StudyPlot({ plot, index, numbered, field }: {
   plot: PlotSpec;
   index: number;
+  numbered: boolean; // a chart on its own needs no figure number
   field: (key: string) => string;
 }) {
   const t = useFeatureCopy();
@@ -37,13 +38,13 @@ export default function StudyPlot({ plot, index, field }: {
   const Form = plot.kind && plot.kind !== "forest" ? forms[plot.kind] : null;
   const line = plot.kind === "line";
   const columns = forest ? [t("work.study.value"), t("work.study.interval")]
-    : ["slope", "range", "scatter"].includes(plot.kind ?? "") ? names : [t("work.study.value")];
+    : ["time", "scatter"].includes(plot.kind ?? "") ? names : [t("work.study.value")];
   const cells = (r: Row) => forest ? [r.raw[0], r.raw.slice(1).join(", ")]
     : plot.kind === "units" ? [r.raw.join(" / ")] : r.raw;
   return (
     <figure className={styles.chart}>
       <figcaption>
-        <small>{t("work.study.number", { number: index + 1 })}</small>
+        {numbered && <small>{t("work.study.number", { number: index + 1 })}</small>}
         <strong>{title}</strong>
       </figcaption>
       {Form ? <Form rows={rows} names={names} plot={plot} title={title} /> : <Bars rows={rows} plot={plot} />}
