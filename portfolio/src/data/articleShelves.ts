@@ -57,5 +57,5 @@ export const topicsOf: Record<string, Category[]> = {
   "do-ai-models-have-feelings": ["Generative AI"],
   "is-rag-dead": ["Agentic AI"],
   "it-works-on-my-laptop-now-what": ["Data & Cloud"],
-  "system-design-from-a-to-z": [],
+  "system-design-from-a-to-z": ["Data & Cloud"],
 };
