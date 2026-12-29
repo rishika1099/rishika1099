@@ -28,7 +28,7 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
   if (!files) return fallback ?? children;
 
   return (
-    <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3">
+    <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
       {files.map(file => {
         const src = `/study-diagrams/${file}`;
         const dag = file === "trial.svg" ? "trial" : file === "observational.svg" ? "observational" : null;
@@ -54,7 +54,7 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
         const label = t("work.diagram.alt", { name });
         return (
           <a key={file} href={src} target="_blank" rel="noreferrer"
-            className="block min-w-0 rounded-xl text-sm font-semibold text-ink hover:underline">
+            className="block min-w-0 rounded-xl text-sm font-semibold md:col-span-2 text-ink hover:underline">
             {/* Use the same original file for the preview and full resolution view. */}
             {/* Phones scroll sideways so the labels stay readable. */}
             <span className="mb-1 block overflow-x-auto rounded-xl">
@@ -66,10 +66,10 @@ export function ReadmeDiagram({ slug, name, fallback, children }: {
         );
       })}
       {children && (
-        <details>
-          <summary className="mb-2 cursor-pointer text-sm font-semibold text-ink">{t("work.diagram.steps")}</summary>
+        <div className="md:col-span-2">
+          <h4 className="mb-2 mt-1 text-sm text-ink"><strong>{t("work.diagram.steps")}</strong></h4>
           {children}
-        </details>
+        </div>
       )}
     </div>
   );

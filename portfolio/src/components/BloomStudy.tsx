@@ -2,11 +2,10 @@
 
 import { evidence } from "@/data/studyEvidence";
 import { bloomCopy } from "@/data/bloomStudies";
-import { useState } from "react";
 import type { Project } from "@/data/projects";
 import { ReadmeDiagram } from "./ReadmeDiagram";
 import { useFeatureCopy } from "./FeatureCopy";
-import StudyPlot from "./StudyPlot";
+import StudyPlot, { type PlotSpec } from "./StudyPlot";
 import styles from "./Study.module.css";
 
 export default function BloomStudy({ project, slug }: {
@@ -19,12 +18,11 @@ export default function BloomStudy({ project, slug }: {
     const id = `work.study.${slug}.${key}`;
     return t(id) || bloomCopy[id]?.text || "";
   };
-  const plots = authored ? authored.plots.map(plot => ({ ...plot, count: plot.rows.length })) :
+  const plots: PlotSpec[] = authored ? authored.plots.map(plot => ({ ...plot, widths: plot.rows.map(row => row.length - 1) })) :
     [0, 1, 2].filter(i => field("plot" + i)).map(i => ({
-      count: Array.from({ length: 12 }, (_, j) => field(`series${i}_${j}`)).filter(Boolean).length,
+      widths: Array.from({ length: 12 }, (_, j) => field(`series${i}_${j}`)).filter(Boolean).map(() => 1),
     }));
   const steps = [1, 2, 3, 4, 5, 6].filter(i => field("step" + i));
-  const [stage, setStage] = useState(1);
   const title = (key: string) => <h3>{t("work.study." + key)}</h3>;
   // One point per line, the way the editor's text box stores them.
   const points = (key: string) => {
@@ -53,25 +51,31 @@ export default function BloomStudy({ project, slug }: {
       {steps.length > 0 && <section>
         {title("stages")}
         <ReadmeDiagram slug={slug} name={project.name}>
-          <div className={styles.steps}>
+          <ol className={styles.steps}>
             {steps.map(i => (
-              <button key={i} type="button" aria-pressed={stage === i} onClick={() => setStage(i)}>
-                {i}. {field("step" + i)}
-              </button>
+              <li key={i}>
+                <strong>{i}. {field("step" + i)}</strong>
+                {field("detail" + i).includes("\n") ? points("detail" + i) : <p>{field("detail" + i)}</p>}
+              </li>
             ))}
-          </div>
-          <p aria-live="polite" className={styles.detail}>{field("detail" + stage)}</p>
+          </ol>
         </ReadmeDiagram>
-        {points("how")}
       </section>}
       {field("explain") && <section>{title("explain")}{points("explain")}</section>}
       {passage("decision", "choices")}
       {passage("method")}
       <section>
         {(field("results") || plots.length > 0) && title("results")}
-        {field("results") && <p>{field("results")}</p>}
-        {points("numbers")}
-        {plots.map((plot, index) => <StudyPlot key={index} plot={plot} index={index} field={field} />)}
+        {/* One chart sits beside the text. Two sit next to each other below it. */}
+        <div className={plots.length === 1 ? styles.beside : undefined}>
+          <div>
+            {field("results") && <p>{field("results")}</p>}
+            {points("numbers")}
+          </div>
+          {plots.length > 0 && <div className={plots.length > 1 ? styles.charts : undefined}>
+            {plots.map((plot, index) => <StudyPlot key={index} plot={plot} index={index} field={field} />)}
+          </div>}
+        </div>
         <a href={project.repo + (authored ? "/blob/HEAD/" + (authored.source ?? "README.md") : "#readme")} target="_blank" rel="noreferrer">{t("work.study.evidence")} ↗</a>
       </section>
       {passage("reading")}

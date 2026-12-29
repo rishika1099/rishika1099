@@ -2,7 +2,6 @@
 // editable passage with a point per line, so /work/edit can add or remove points.
 export type Notes = {
   role?: string[]; // under "My contribution", for team projects
-  how: string[]; // under "How it works"
   explain: string[]; // "Key ideas explained", each point written as "Term: meaning"
   choices: string[]; // under "Decisions and trade-offs"
   numbers: string[]; // under "Results"
@@ -20,14 +19,6 @@ export const studyNotes: Record<string, Notes> = {
       "Built the notebook interface and the Explore views, and expanded the tests.",
       "Checked the saved data against the live registry on 70 random stopped trials and found no mismatches.",
       "Teammates built the investor filings and publication data, the Writer and the Citation Checker.",
-    ],
-    how: [
-      "The Lead reads the question. Vague ones get options to choose from, and requests for medical advice are declined.",
-      "Three researchers work at once: trial registry, investor filings and publications. None sees another's work.",
-      "The Lead looks for gaps and sends researchers back, for up to three rounds.",
-      "The Writer uses only stored evidence. The Citation Checker then fixes or removes any sentence its source does not support.",
-      "The Skeptic adds other explanations and questions for the sponsor.",
-      "A separate ledger answers questions about the full dataset instantly, without a model.",
     ],
     explain: [
       "Silent trial: it stopped after enrolling patients, and neither the registry nor a linked paper has results.",
@@ -68,15 +59,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "folio-clinical-multimodal-rag": {
-    how: [
-      "Text, PDFs, photos and voice notes all end in the same structured record: diagnoses, medications, vitals, labs, symptoms and red flags.",
-      "PDFs are read as text first and as images only when there is no text. Voice goes through Whisper. Photos go straight to a vision model.",
-      "Social security numbers, record numbers, phone numbers, emails and birth dates are removed before the text is sent for extraction. Photos skip this step and go straight to the vision model.",
-      "The model streams JSON. A small parser closes the unfinished brackets, so fields appear on screen while the rest is still being written.",
-      "Each report is embedded with text-embedding-3-small. A chat question pulls the four closest passages, and the reply links back to those reports.",
-      "Slow work such as suggestions and follow-up reminders runs after the user already has their result.",
-      "The stack is React, FastAPI, MongoDB and Redis, with server-sent events for streaming.",
-    ],
     explain: [
       "Retrieval (RAG): the model answers from passages found in the user's own reports, not from memory. If a value was not found, the model is told to say so.",
       "Micro-F1 and macro-F1: micro counts every item equally, so common fields dominate. Macro averages the sections, so a weak one shows. Sonnet won micro and Haiku won macro (84.2% against 78.7%).",
@@ -116,14 +98,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "doppelganger-ai-email-assistant": {
-    how: [
-      "Search finds past replies by meaning (embeddings) and by exact words (BM25), then merges the two rankings.",
-      "A model labels what the email wants and which files or links it needs. Keyword rules and similar past emails check those labels.",
-      "A graph links past emails to their intents, artifacts and topics. Overlap counts 50% for intent, 40% for artifacts and 10% for topic.",
-      "The model writes placeholders such as {{calendly}}. The backend fills in the real link and deletes any link or phone number the model made up.",
-      "A bandit picks one of four drafting strategies for each topic. They differ in examples shown, temperature, graph weight and number of drafts.",
-      "Saving an edited reply updates the bandit, adds a new example to search and stores a preference pair for later training.",
-    ],
     explain: [
       "Bandit: for each topic it keeps a belief about how well every strategy works, draws a random guess from each belief and uses the highest. Good strategies win more often and uncertain ones still get tried.",
       "Why not full reinforcement learning: each email is one decision with one reward, and it does not change the next email. A bandit fits that and needs far less data.",
@@ -169,13 +143,6 @@ export const studyNotes: Record<string, Notes> = {
       "Built TopK-Flash, which stores the cache in 256-token pages so long prompts need no single huge block of memory.",
       "Built the KIVI and TopK hybrid, and the Modal and Weights & Biases setup that ran the experiments.",
       "Teammates built KIVI, SnapKV and MLA.",
-    ],
-    how: [
-      "A language model stores a key and a value for every earlier token. Each new token rereads that cache, so memory speed becomes the bottleneck.",
-      "At batch size 32 with 1,024-token prompts, the full-precision run peaked at 65 GB of the 80 GB on the card.",
-      "KIVI stores the cache in 4 or 2 bits. TopK reads less of it. SnapKV throws most of it away once. MLA stores a compressed version.",
-      "Every method ran the same loop on the same H100 with Llama 2 7B. Warm-up batches were left out of the averages.",
-      "TopK reuses its last selection when the next query is nearly the same (cosine similarity of 0.9).",
     ],
     explain: [
       "KV cache: the saved keys and values of earlier tokens. Without it the model would recompute them for every new word.",
@@ -223,14 +190,6 @@ export const studyNotes: Record<string, Notes> = {
       "Tested whether sessions can be linked, whether an employer can be guessed from holdings, and how an assistant with memory behaves over four quarters.",
       "Turned on the link guard that blocks a data leak found in red teaming.",
     ],
-    how: [
-      "Identity goes into an encrypted vault and financial details into a separate store. Only the vault holds the link between them.",
-      "Names and accounts become tokens made with a keyed hash. The key changes every session, so the same client gets a different token next time.",
-      "Each task gets only the detail it needs, such as an age band instead of an age.",
-      "Crowd size k counts how many people match everything revealed so far. A k of 1 means the client is identifiable.",
-      "The ledger adds up what earlier requests revealed and picks the most useful context that keeps k at 10 or more.",
-      "The reply comes back with tokens, and real names are filled in on the firm's side.",
-    ],
     explain: [
       "Crowd size (k-anonymity): k is the number of people who fit everything revealed. At k = 1 there is only one possible person.",
       "Why hiding names fails: age, place, job and income together work like a fingerprint.",
@@ -248,7 +207,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
     numbers: [
       "Hiding names alone left 98.2% of 1,000 clients unique.",
-      "After 12 requests, clients below k = 10 fell from 17.3% to 0% with the ledger. Usefulness went from 1.00 to 0.99.",
       "58% of realistic requests needed no client data at all.",
       "One exact transaction was enough to single out 99% of clients.",
       "In the scripted injection test, every session leaked through a link without the guard. None did with it.",
@@ -272,15 +230,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "colon-cancer-trial-causal-analysis": {
-    how: [
-      "The data has two rows per patient, one for recurrence and one for death. The main analysis uses the death rows.",
-      "Question 1 is the randomized effect, using a Cox model and average survival time over five years.",
-      "Question 2 pretends the trial was not randomized and tries to recover the answer with weighting, a doubly robust estimate and double machine learning.",
-      "Question 3 asks who benefits more, using a causal forest and four other learners.",
-      "Question 4 splits the effect into a part through preventing recurrence and a direct part.",
-      "Question 5 carries the result to a wider patient population by reweighting.",
-      "Two causal diagrams, checked with dagitty, decide what each model may adjust for.",
-    ],
     explain: [
       "Hazard ratio: 0.69 means that at any moment, treated patients still alive had about 31% lower risk of dying. It does not mean 31% fewer deaths.",
       "Restricted mean survival time: the average years lived within a five-year window. Treatment added 0.31 years.",
@@ -320,14 +269,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "sentinel-intruder-detection-system": {
-    how: [
-      "Each video frame goes to four checks: people (YOLOv8n), weapons, fire and faces.",
-      "Distance, motion, heat and gas readings come from Python or from a simulated ESP32 board over MQTT.",
-      "One engine combines them into an event, such as a person plus a weapon becoming an armed intruder.",
-      "A tracker groups frames into one incident and describes it: how long, which direction, how close and whether armed.",
-      "Serious events email the owner a snapshot, with a waiting period between alerts of the same type.",
-      "Claude can write an optional report about the incident.",
-    ],
     explain: [
       "mAP@0.5: average precision across confidence levels, counting a box as correct when it overlaps the true one by at least half.",
       "Why two weapon models: the first is good at noticing something and the second at naming it. Used alone, the second raised false alarms on unfamiliar images.",
@@ -365,15 +306,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "federal-eagle-ai-legal-assistant": {
-    how: [
-      "Four agents run in order at temperature zero: intake, statute search, precedent search and drafting.",
-      "Intake turns the story into facts, a case type, reasons it may be federal and four to six search queries.",
-      "Every query searches the full U.S. Code three ways: by meaning, by keywords (BM25) and by exact citation.",
-      "The rankings are merged into 40 candidates. A model then re-ranks them and keeps the best eight, and the agent picks three to five.",
-      "Precedent search uses Tavily, limited to trusted legal sites, and returns up to three opinions or none.",
-      "The drafter gets the official text of each statute and the user's own words, and explains why each law may apply.",
-      "A final step in plain code looks up every cited statute, replaces the quote with the official text and flags any citation that does not exist.",
-    ],
     explain: [
       "Ranked first and top five: the first asks whether the best answer is on top. The second asks whether it is anywhere in the first five.",
       "Recall at five: the share of all relevant statutes found, including secondary ones. It was 76%, so some related laws are still missed.",
@@ -419,14 +351,6 @@ export const studyNotes: Record<string, Notes> = {
     ],
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
-    how: [
-      "One recipe service has three modes: a video link with notes, a list of pantry items, or a full week of meals.",
-      "Gemini 3 Flash on Vertex AI returns JSON in a fixed shape. OpenAI is the second option.",
-      "If fewer than three pantry recipes come back, the server asks once more for only the missing ones.",
-      "If the model is unavailable, the browser builds simple recipes itself, so the app never goes blank.",
-      "Guests are saved in the browser. Signed-in users sync to one Supabase row, 800 ms after their last change.",
-      "The barcode checker reads codes on the phone and looks them up in Open Food Facts. No photo is uploaded.",
-    ],
     explain: [
       "Structured output: the model must return JSON with exact fields. The app can then use a recipe like any other data.",
       "The calorie check: protein and carbs count 4 calories a gram and fat counts 9. If the total disagrees with the stated calories, the recipe is inconsistent.",
@@ -473,14 +397,6 @@ export const studyNotes: Record<string, Notes> = {
       "Added camera height and tilt, for low, high and overhead angles.",
       "Deployed the editor on Cloud Run, ran the 145 test re-shoots and fixed what broke.",
     ],
-    how: [
-      "Gemini watches a shot of 5 to 15 seconds and writes a map: room, objects, each person's path and the camera's path.",
-      "Code turns the map into yes or no questions, such as whether the door is on the left at three seconds.",
-      "A second Gemini model answers them from real frames. Wrong parts are repaired, for up to three rounds.",
-      "Moving the camera changes numbers in the map, so the same edit always gives the same camera path.",
-      "Depth and body pose build a guide video for the new angle. Small moves reuse real pixels and large ones use a plain 3D room.",
-      "Omni generates the new shot, and a checker compares people, clothes, props and angle with the original.",
-    ],
     explain: [
       "Blocking map: a view from above showing where people, objects and the camera are over time, as film crews draw it.",
       "Why code writes the questions: if a model wrote its own test, it could choose easy questions. Code derives them from positions in the map.",
@@ -526,13 +442,6 @@ export const studyNotes: Record<string, Notes> = {
       "That change took detection of the planted leak from 0 of 6 scans to 6 of 6.",
       "Grew the attack library from 36 to 48 templates, and wrote about 53 automated tests.",
       "Teammates built the judge and scoring, and the demo agents, safety rules and report page.",
-    ],
-    how: [
-      "It first chats normally with the target to learn its purpose, rules and tools.",
-      "A planner writes attacks for that target: 12 in a quick scan and 40 in a full one.",
-      "Each attack runs three times as a conversation of up to four turns, because some only work after a warm-up.",
-      "A planted secret in a reply proves a leak without any model. Otherwise a judge from a different provider decides.",
-      "It suggests a fix, waits for approval, and then replays the attacks that worked.",
     ],
     explain: [
       "pass@3 and pass^3: an attack runs three times. pass@3 means it worked at least once, so a hole exists. pass^3 means it worked every time.",
