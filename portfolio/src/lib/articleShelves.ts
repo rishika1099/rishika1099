@@ -90,7 +90,7 @@ export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf
 export const SHELF_PROMPT = [
   "Choose the shelf a blog article goes on. The writer builds AI projects and also explains ideas.",
   ...SHELVES.map((s) => `${s}: ${SHELF_MEANING[s]}`),
-  "A guide that teaches a whole subject is prep, even when an example app runs through it. An article about one project of hers, or what she learned from it, is built.",
+  "A guide that teaches a whole subject is prep, even when it is told as a story, with a made-up character or an example app running through it. An article about one project of hers, or what she learned from it, is built.",
   `Answer as JSON: {"shelf": "${SHELVES.join('" | "')}"}`,
 ].join("\n");
 

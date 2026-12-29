@@ -15,7 +15,7 @@ export type Shelf = (typeof SHELVES)[number];
 /** what belongs on each, for the model that files a new article */
 export const SHELF_MEANING: Record<Shelf, string> = {
   built: "she tells how something she made or ran herself works: an app, a project, an experiment, a study with her own results",
-  prep: "a guide for learning or revising a subject, the kind you would study before an interview: system design, coding, machine learning basics",
+  prep: "a guide for learning or revising a subject, the kind you would study before an interview: system design, coding, machine learning basics, or how to use tools like Docker, Linux and SQL",
   thoughts: "something interesting in technology, AI or not: ideas, news, research or opinions about it",
 };
 
@@ -38,6 +38,7 @@ export const shelfOf: Record<string, Shelf> = {
 
   "system-design-from-a-to-z": "prep",
   "machine-learning-from-scratch": "prep",
+  "it-works-on-my-laptop-now-what": "prep",
 
   "do-ai-models-have-feelings": "thoughts",
 };
@@ -55,5 +56,6 @@ export const topicsOf: Record<string, Category[]> = {
   "data-science-hiding-behind-my-portfolio": ["Generative AI"],
   "do-ai-models-have-feelings": ["Generative AI"],
   "is-rag-dead": ["Agentic AI"],
+  "it-works-on-my-laptop-now-what": ["Data & Cloud"],
   "system-design-from-a-to-z": [],
 };
