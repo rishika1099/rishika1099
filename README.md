@@ -790,6 +790,8 @@ A combination of my notes, papers and articles, turned into blogs to understand 
   </a>
 </p>
 
+<img width="100%" src="./images/pixels/ocean.svg" alt="pixel fish swimming over a coral garden">
+
 ---
 
 ### 📄 Looking to hire?
