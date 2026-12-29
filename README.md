@@ -633,6 +633,7 @@ Guides I write while preparing for interviews, so the basics really stick.
 
 | Article | Description | Tags |
 | --- | --- | --- |
+| [It works on my laptop. Now what?](https://rishika1099.substack.com/p/it-works-on-my-laptop-now-what) | Mia's water reminder app faces challenges when shared: Python version issues, laptop sleep mode, and crashes. Part 1 covers moving it to a Linux server using Docker and Kubernetes to keep it running reliably. | ![Data & Cloud](https://img.shields.io/badge/Data_%26_Cloud-546E7A?style=flat-square) |
 | [System Design from A to Z](https://rishika1099.substack.com/p/system-design-from-a-to-z) | Load balancers, caches, shards and queues, one problem at a time, with an app that finds you a free washing machine. I let the app break as traffic grows, then bring in each piece to repair it with realistic numbers, plus a quiz and glossary at the end. |  |
 | [Machine Learning from Scratch: A Full Lab Walkthrough](https://rishika1099.substack.com/p/machine-learning-from-scratch) | My machine learning code 101 covers the whole pipeline in one place. Follow copy-paste ready steps to load data, clean it, train models, check results, and run grid search. | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 
