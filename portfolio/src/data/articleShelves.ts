@@ -39,6 +39,7 @@ export const shelfOf: Record<string, Shelf> = {
   "system-design-from-a-to-z": "prep",
   "machine-learning-from-scratch": "prep",
   "it-works-on-my-laptop-now-what": "prep",
+  "your-app-just-went-viral-now-what": "prep",
 
   "do-ai-models-have-feelings": "thoughts",
 };
@@ -57,5 +58,6 @@ export const topicsOf: Record<string, Category[]> = {
   "do-ai-models-have-feelings": ["Generative AI"],
   "is-rag-dead": ["Agentic AI"],
   "it-works-on-my-laptop-now-what": ["Data & Cloud"],
+  "your-app-just-went-viral-now-what": ["Data & Cloud"],
   "system-design-from-a-to-z": ["Data & Cloud"],
 };

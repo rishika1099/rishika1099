@@ -24,12 +24,16 @@ export function Carousel({
   still?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState(0);
+  // the cards fully in view, first and last, out of how many
+  const [first, setFirst] = useState(0);
+  const [last, setLast] = useState(0);
   const [count, setCount] = useState(0);
+  const [fits, setFits] = useState(true);
   const goTo = (index: number) => {
     const el = ref.current;
-    if (!el || count < 2) return;
-    const target = (index + count) % count;
+    if (!el || fits) return;
+    // past either end goes round to the other
+    const target = index < 0 ? count - 1 : index >= count ? 0 : index;
     el.scrollTo({
       left: target === count - 1 ? el.scrollWidth - el.clientWidth : target * cardStep(el),
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -70,15 +74,22 @@ export function Carousel({
     // keep the dots in step with wherever the shelf actually is, however it got
     // there: an advance, an arrow, a swipe, or a dot
     const sync = () => {
-      // Several desktop cards share the final scroll position.
+      const total = el.querySelectorAll("[data-carousel-item]").length;
       const max = Math.max(0, el.scrollWidth - el.clientWidth);
       const step = cardStep(el);
-      const last = Math.max(0, Math.ceil((max - 2) / step));
-      setCount(last + 1);
-      setAt(el.scrollLeft >= max - 2 ? last : Math.max(0, Math.round(el.scrollLeft / step)));
+      // whole cards that fit, the last one without its gap
+      const across = Math.min(total, Math.max(1, Math.floor((el.clientWidth + 20) / step)));
+      const start = Math.max(0, Math.min(total - across, el.scrollLeft >= max - 2 ? total : Math.round(el.scrollLeft / step)));
+      setCount(total);
+      setFits(max <= 2);
+      setFirst(start);
+      setLast(Math.max(0, start + across - 1));
     };
     const resize = new ResizeObserver(sync);
     resize.observe(el);
+    // a card added or taken away doesn't change the shelf's own size
+    const cardsChange = new MutationObserver(sync);
+    cardsChange.observe(el, { childList: true });
     sync();
     el.addEventListener("scroll", sync, { passive: true });
 
@@ -94,6 +105,7 @@ export function Carousel({
       clearInterval(id);
       io.disconnect();
       resize.disconnect();
+      cardsChange.disconnect();
       el.removeEventListener("scroll", sync);
       el.removeEventListener("pointerenter", hold);
       el.removeEventListener("pointerleave", release);
@@ -117,39 +129,39 @@ export function Carousel({
       </div>
       <button
         type="button"
-        hidden={count < 2}
+        hidden={fits}
         aria-label="scroll left"
-        onClick={() => goTo(at - 1)}
+        onClick={() => goTo(first - 1)}
         className="absolute -left-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink-soft shadow-md transition hover:text-ink lg:block"
       >
         ‹
       </button>
       <button
         type="button"
-        hidden={count < 2}
+        hidden={fits}
         aria-label="scroll right"
-        onClick={() => goTo(at + 1)}
+        onClick={() => goTo(last === count - 1 ? count : first + 1)}
         className="absolute -right-3 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/90 p-2 text-ink-soft shadow-md transition hover:text-ink lg:block"
       >
         ›
       </button>
 
-      {count > 1 && (
+      {!fits && (
         <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
           {Array.from({ length: count }, (_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`go to ${label} ${i + 1} of ${count}`}
-              aria-current={i === at ? "true" : undefined}
+              aria-current={i >= first && i <= last ? "true" : undefined}
               onClick={() => goTo(i)}
               className={`h-1.5 rounded-full transition-all ${
-                i === at ? "w-5 bg-ink/70" : "w-1.5 bg-ink/20 hover:bg-ink/40"
+                i >= first && i <= last ? "w-5 bg-ink/70" : "w-1.5 bg-ink/20 hover:bg-ink/40"
               }`}
             />
           ))}
           <span className="ml-2 font-body text-xs text-ink-soft/70">
-            {Math.min(at + 1, count)} / {count}
+            {first === last ? first + 1 : `${first + 1}-${last + 1}`} / {count}
           </span>
         </div>
       )}
@@ -157,9 +169,9 @@ export function Carousel({
   );
 }
 
-/** One card plus the flex gap, so a step lands cleanly on the next card. */
+/** From one card to the next, so a step lands cleanly. */
 export function cardStep(el: HTMLElement): number {
-  const card = el.querySelector("[data-carousel-item]");
-  return card ? card.getBoundingClientRect().width + 16 : Math.max(300, el.clientWidth * 0.8);
+  const [card, next] = [...el.querySelectorAll("[data-carousel-item]")].slice(0, 2).map((c) => c.getBoundingClientRect());
+  if (next) return next.left - card.left;
+  return card ? card.width + 16 : Math.max(300, el.clientWidth * 0.8);
 }
-

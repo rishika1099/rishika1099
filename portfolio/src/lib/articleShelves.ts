@@ -62,7 +62,7 @@ const STORE = "article-shelves-v1";
 /**
  * Which shelf each article is on, by article id. Parts of a series are left
  * out. One that writes up a project is something she built. Any other new article
- * waits under "thoughts" for the visit that asks a model where it belongs,
+ * waits under "prep", where most of them belong, for the visit that asks a model where it belongs,
  * and the answer is kept until its title, subtitle or code link changes.
  */
 export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf>> {
@@ -84,13 +84,13 @@ export async function shelveArticles(posts: Doc[]): Promise<Record<string, Shelf
       }
     });
   }
-  return Object.fromEntries(single.map((p) => [articleId(p), known(p) ?? pickOf(p) ?? "thoughts"]));
+  return Object.fromEntries(single.map((p) => [articleId(p), known(p) ?? pickOf(p) ?? "prep"]));
 }
 
 export const SHELF_PROMPT = [
   "Choose the shelf a blog article goes on. The writer builds AI projects and also explains ideas.",
   ...SHELVES.map((s) => `${s}: ${SHELF_MEANING[s]}`),
-  "A guide that teaches a whole subject is prep, even when it is told as a story, with a made-up character or an example app running through it. An article about one project of hers, or what she learned from it, is built.",
+  "A guide that teaches a whole subject or a set of tools is prep, even when it is told as a story: an app that belongs to a made-up character (Mia's app, a dorm's laundry app) is an example, not something she built. An article about one project of hers, or what she learned from it, is built.",
   `Answer as JSON: {"shelf": "${SHELVES.join('" | "')}"}`,
 ].join("\n");
 
