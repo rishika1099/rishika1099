@@ -23,8 +23,7 @@ export default function ContactClient({
   copy?: Record<string, string>;
 }) {
   const neighbor = copy?.["contact.neighbor"]?.trim();
-  // The picture opens whatever site the editable line links to.
-  const neighborHref = neighbor?.match(/href="(https?:\/\/[^"]+)"/)?.[1];
+  const neighborUrl = copy?.["contact.neighbor.url"]?.trim();
 
   return (
     <PageShell vibe="rose" className={`${styles.page} flex flex-col items-center text-center`}>
@@ -72,15 +71,15 @@ export default function ContactClient({
           className="mx-auto mt-12 max-w-xl text-center"
         >
           <p
-            className="rich-passage font-body text-base text-ink-soft [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-ink"
+            className="rich-passage font-body text-base text-ink-soft"
             dangerouslySetInnerHTML={{ __html: neighbor }}
           />
-          {neighborHref && (
+          {neighborUrl && (
             <a
-              href={neighborHref}
+              href={neighborUrl}
               target="_blank"
               rel="noreferrer"
-              className="mx-auto mt-5 block max-w-sm overflow-hidden rounded-3xl soft-card transition-transform hover:-translate-y-1"
+              className="group mx-auto mt-5 block max-w-sm"
             >
               <Image
                 src="/neighbors/prajesh.webp"
@@ -88,8 +87,11 @@ export default function ContactClient({
                 width={2000}
                 height={1034}
                 sizes="(max-width: 420px) 90vw, 384px"
-                className="block h-auto w-full"
+                className="block h-auto w-full rounded-3xl soft-card transition-transform group-hover:-translate-y-1"
               />
+              <span className="mt-3 inline-block font-body text-base font-semibold text-ink-soft underline group-hover:text-ink">
+                {neighborUrl.replace(/^https?:\/\/(www\.)?|\/$/g, "")}
+              </span>
             </a>
           )}
         </m.div>
