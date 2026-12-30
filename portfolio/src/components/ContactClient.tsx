@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { m } from "framer-motion";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
@@ -22,9 +21,6 @@ export default function ContactClient({
   links: ContactLink[];
   copy?: Record<string, string>;
 }) {
-  const neighbor = copy?.["contact.neighbor"]?.trim();
-  const neighborUrl = copy?.["contact.neighbor.url"]?.trim();
-
   return (
     <PageShell vibe="rose" className={`${styles.page} flex flex-col items-center text-center`}>
       <m.span
@@ -62,40 +58,6 @@ export default function ContactClient({
       </div>
 
       <Guestbook copy={copy} contactForm={<ContactForm copy={copy} />} companion={<AnimalVisitor />} />
-
-      {neighbor && (
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mx-auto mt-12 max-w-xl text-center"
-        >
-          <p
-            className="rich-passage font-body text-base text-ink-soft"
-            dangerouslySetInnerHTML={{ __html: neighbor }}
-          />
-          {neighborUrl && (
-            <a
-              href={neighborUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="group mx-auto mt-5 block max-w-sm"
-            >
-              <Image
-                src="/neighbors/prajesh.webp"
-                alt={copy?.["contact.neighbor.alt"] ?? ""}
-                width={2000}
-                height={1034}
-                sizes="(max-width: 420px) 90vw, 384px"
-                className="block h-auto w-full rounded-3xl soft-card transition-transform group-hover:-translate-y-1"
-              />
-              <span className="mt-3 inline-block font-body text-base font-semibold text-ink-soft underline group-hover:text-ink">
-                {neighborUrl.replace(/^https?:\/\/(www\.)?|\/$/g, "")}
-              </span>
-            </a>
-          )}
-        </m.div>
-      )}
     </PageShell>
   );
 }

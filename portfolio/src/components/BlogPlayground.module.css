@@ -6,6 +6,7 @@
 .randomVisitor .dogPhoto>a{position:absolute;inset:0;display:block;}
 .randomVisitor .dogPhoto img{width:100%;height:100%;object-fit:cover;object-position:center;}
 .randomVisitor h2{font-size:22px;margin:0;padding:0 4px 4px;}
+.petUrge{margin:-8px 0 0;padding:0 4px 4px;font-size:14px;line-height:1.45;}.petUrge a{font-weight:600;text-decoration:underline;text-underline-offset:3px;}
 .refreshPhoto{position:absolute;z-index:1;top:9px;right:9px;display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffffb3;border-radius:50%;background:#fff8eeeb;color:#65565b;box-shadow:0 2px 8px #40303222;font-size:27px;cursor:pointer;line-height:1;}
 .refreshPhoto:disabled{opacity:.55;cursor:wait;}.photoError{font-size:12px;}
 @media(max-width:767px){.randomVisitor .dogPhoto{flex:none;height:260px;min-height:260px;}}

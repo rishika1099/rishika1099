@@ -10,6 +10,7 @@ export default function AnimalVisitor({ animal }: { animal?: "cat" | "dog" }) {
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const urgeUrl = t("contact.animal.urge.url").trim();
   const advance = useRef<() => void>(() => {});
   useEffect(() => {
     const controller = new AbortController();
@@ -65,6 +66,7 @@ export default function AnimalVisitor({ animal }: { animal?: "cat" | "dog" }) {
       <button className={styles.refreshPhoto} type="button" disabled={busy} aria-label={busy ? t("contact.animal.busy") : t("contact.animal.next")} title={t("contact.animal.next")} onClick={() => advance.current()}><span aria-hidden="true">↻</span></button>
     </div>
     <h2 id="animal-visitor-title">{t("contact.animal.title")} <em>{t("contact.animal.hello")}</em></h2>
+    {urgeUrl && <p className={styles.petUrge}>{t("contact.animal.urge")} <a href={urgeUrl} target="_blank" rel="noreferrer">{urgeUrl.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a>. {t("contact.animal.urge.after")}</p>}
     {error && <p className={styles.photoError} role="status">{t(error)}</p>}
   </section>;
 }

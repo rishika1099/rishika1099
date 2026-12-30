@@ -489,6 +489,21 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
     "label": "hello",
     "text": "hello."
   },
+  "contact.animal.urge": {
+    "page": "contact",
+    "label": "line under the pet photo, before the site link",
+    "text": "They urge you to check out"
+  },
+  "contact.animal.urge.url": {
+    "page": "contact",
+    "label": "site the pet recommends",
+    "text": "https://prajesh.tech/"
+  },
+  "contact.animal.urge.after": {
+    "page": "contact",
+    "label": "line under the pet photo, after the site link",
+    "text": "(Totally unbiased. Paid in treats.)"
+  },
   "contact.animal.alt": {
     "page": "contact",
     "label": "alt",
@@ -1342,9 +1357,6 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "contact.form.placeholder.message": { page: "contact", label: "message box placeholder", text: "share an idea or a poem you love…" },
   "contact.form.send": { page: "contact", label: "message send button", text: "send ✦" },
   "contact.form.sent": { page: "contact", label: "message sent confirmation", text: "thank you, your note is on its way ✦" },
-  "contact.neighbor": { page: "contact", label: "neighbouring site shout-out", text: "And while you're here, check out this neighboring corner of the internet.<br />(A totally unbiased recommendation, of course. 😌✨)" },
-  "contact.neighbor.url": { page: "contact", label: "neighbouring site address (picture and link)", text: "https://prajesh.tech/" },
-  "contact.neighbor.alt": { page: "contact", label: "neighbouring site picture description", text: "Homepage of prajesh.tech: Prajesh Kumar's name in large letters beside pixel planets on a starry dark sky" },
   "contact.guestbook.title": { page: "contact", label: "guestbook heading", text: "📖 sign the guestbook" },
   "contact.guestbook.public": { page: "contact", label: "guestbook public-wall badge", text: "🌸 public · anyone can read your note" },
   "contact.guestbook.hint": { page: "contact", label: "guestbook sub-note", text: "a model tags the mood of your note, not you." },
