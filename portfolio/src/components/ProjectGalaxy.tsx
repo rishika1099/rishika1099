@@ -9,6 +9,7 @@ import { m } from "framer-motion";
 interface Point {
   name: string;
   emoji: string;
+  icon?: string;
   category: string;
   domains: string[];
   repo: string;
@@ -22,6 +23,7 @@ interface You {
   query: string;
   nearest: string;
   nearestEmoji: string;
+  nearestIcon?: string;
   score: number;
 }
 interface GalaxyData {
@@ -342,7 +344,7 @@ export default function ProjectGalaxy({ copy }: { copy?: Record<string, string> 
             <p className="mt-3 font-body text-sm text-ink">
               <span className="text-ink-soft">&ldquo;{you.query}&rdquo; lands closest to</span>{" "}
               <span className="font-bold">
-                {you.nearestEmoji} {you.nearest}
+                <ProjectIcon project={{ icon: you.nearestIcon, emoji: you.nearestEmoji }} size={18} /> {you.nearest}
               </span>{" "}
               <span className="text-ink-soft">({Math.round(you.score * 100)}% by meaning)</span>
               <button

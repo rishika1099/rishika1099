@@ -12,7 +12,7 @@ import type { Pipeline } from "@/lib/pipeline";
 /**
  * The work page's project card, on the recruiter page.
  *
- * The card itself is unchanged: same emoji, chips, blurb, links and the two
+ * The card itself is unchanged: same icon, chips, blurb, links and the two
  * small actions. What hangs under it is the way into the deep dive, where the
  * screenshot and the architecture diagram live. They were on the card and made
  * it very tall for something a recruiter is scanning; behind the click they are

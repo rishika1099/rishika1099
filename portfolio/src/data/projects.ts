@@ -25,6 +25,8 @@ export type Domain = string;
 export interface Project {
   name: string;
   emoji: string;
+  /** its pixel picture, by name (data/projectIcons.ts); without one the card shows the emoji */
+  icon?: string;
   blurb: string;
   // a project can live in more than one category (they overlap)
   categories: Category[];

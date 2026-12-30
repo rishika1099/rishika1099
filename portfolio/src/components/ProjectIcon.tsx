@@ -1,22 +1,22 @@
 import Image from "next/image";
-import { projectIcons } from "@/data/projectIcons";
-import type { Project } from "@/data/projects";
+import { pixelSrc } from "@/data/projectIcons";
 
 export function ProjectIcon({ project, size = 40 }: {
-  project: Pick<Project, "repo" | "emoji">;
+  project: { icon?: string; emoji: string };
   size?: number;
 }) {
-  const slug = project.repo.split("/").filter(Boolean).pop()?.toLowerCase() ?? "";
-  const icon = projectIcons[slug];
-  if (!icon) return <span aria-hidden="true" style={{ fontSize: size * 0.8 }}>{project.emoji}</span>;
+  if (!project.icon) return <span aria-hidden="true" style={{ fontSize: size * 0.8 }}>{project.emoji}</span>;
+  const src = pixelSrc(project.icon);
 
   return (
     <Image
-      src={`/project-icons/${icon}.png`}
+      src={src}
       width={size}
       height={size}
       alt=""
-      unoptimized
+      // our own files are already tiny; the rest go through our image server,
+      // so a visitor's browser never has to call Icons8
+      unoptimized={src.startsWith("/")}
       className="inline-block shrink-0 align-middle"
       style={{ imageRendering: "pixelated" }}
     />

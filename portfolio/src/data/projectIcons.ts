@@ -1,4 +1,6 @@
-// Icons8 Color Pixels PNGs from https://img.icons8.com/color-pixels/96/{name}.png
+// Icons8 Color Pixels, https://img.icons8.com/color-pixels/96/{name}.png. The
+// ones in public/project-icons are served from here, the rest straight from Icons8.
+// A repo missing from this list gets one picked for it (lib/projectPixels.ts).
 // Key by repository so editing a display title does not change its icon.
 export const projectIcons: Record<string, string> = {
   "agent-behavior-replay-diff": "rewind",
@@ -28,6 +30,7 @@ export const projectIcons: Record<string, string> = {
   "colorectal-cancer-risk-analysis": "broccoli",
   "controller-disturbance-recovery-benchmark": "switch",
   "cost-aware-feature-selection": "money-bag",
+  "crisis-signal-ai-aided-emergency-detection-and-triage": "ambulance",
   "customer-churn-prediction": "shopping-cart",
   "data-ordering-vs-shuffling-test": "change",
   "diabetes-risk-prediction": "diabetes",
@@ -42,6 +45,7 @@ export const projectIcons: Record<string, string> = {
   "fake-news-detection": "magazine",
   "federal-eagle-ai-legal-assistant": "law",
   "folio-clinical-multimodal-rag": "health-book",
+  "find-that-thread": "chat",
   "gauntlet-llm-agent-red-teaming": "bot",
   "ghost-trials-autopsy": "microscope",
   "ghost-writer-ai-blog-assistant": "quill-with-ink",
@@ -60,7 +64,8 @@ export const projectIcons: Record<string, string> = {
   "keyword-rules-vs-labeled-data": "price-tag",
   "kidney-disorder-detection": "stethoscope",
   "kv-cache-optimization": "processor",
-  "layer-lab": "t-shirt",
+  "layer-lab-ai-wardrobe-stylist": "t-shirt",
+  "llm-control-plane": "lighthouse",
   "llm-failure-minimizer": "scissors",
   "llm-gateway": "server",
   "llm-inference-profiler": "bar-chart",
@@ -114,3 +119,20 @@ export const projectIcons: Record<string, string> = {
   "underspecified-question-detector": "question-mark",
   "validation-set-early-stopping-cost": "stop",
 };
+
+/** Pictures in the same set that are not in public/project-icons. */
+const fromIcons8 = new Set([
+  "ambulance", "anchor", "apple", "baby", "banana", "bandage", "basketball", "battery",
+  "bee", "bicycle", "bird", "butterfly", "cactus", "calendar", "campfire", "chat",
+  "cherry", "clock", "cloud", "crown", "crystal-ball", "diamond", "factory", "flower",
+  "football", "gift", "guitar", "hammer", "headphones", "hourglass", "laptop", "lighthouse",
+  "magnet", "megaphone", "microphone", "mushroom", "paint-brush", "pill", "pizza", "rocket",
+  "siren", "snail", "star", "suitcase", "sun", "sword", "tennis", "thermometer",
+  "ticket", "tooth", "train", "treasure-chest", "turtle", "umbrella", "virus", "windmill",
+]);
+
+/** Every picture a project can wear. */
+export const pixelNames = [...new Set([...Object.values(projectIcons), "running", ...fromIcons8])];
+
+export const pixelSrc = (name: string) =>
+  fromIcons8.has(name) ? `https://img.icons8.com/color-pixels/96/${name}.png` : `/project-icons/${name}.png`;

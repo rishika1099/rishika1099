@@ -20,7 +20,7 @@ export const AI_FEATURES = [
   { id: "cards", label: "Card descriptions", note: "fitting each description to its card, and explain-like levels" },
   { id: "recruiter", label: "Recruiter page", note: "reading a pasted posting, picking résumé lines and angles per role" },
   { id: "caseStudies", label: "Case studies", note: "drafted case studies and pipeline diagrams" },
-  { id: "emoji", label: "Project emojis", note: "the icon for each repo without a hand-picked one" },
+  { id: "emoji", label: "Project icons", note: "the pixel icon and emoji for each repo without a hand-picked one" },
   { id: "photos", label: "Photo groups", note: "naming the photo groups" },
   { id: "poemText", label: "Poem extras", note: "the words around a poem, not its art" },
   { id: "guestbook", label: "Guestbook", note: "checking guestbook notes" },

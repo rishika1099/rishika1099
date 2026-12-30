@@ -2,6 +2,8 @@ import { byFeaturedOrder, projects as curated, type Project } from "@/data/proje
 import { categorizeAll, detectDomains, repoText, reviewedAreas, workedOn } from "@/lib/tagRules";
 import { getProjectOverrides, repoSlug } from "@/lib/projectOverrides";
 import { pickEmojisLater, readEmojiPicks, type EmojiAsk } from "@/lib/projectEmoji";
+import { guessPixel, pickPixelsLater, readPixelPicks } from "@/lib/projectPixels";
+import { projectIcons } from "@/data/projectIcons";
 
 const GH_USER = "rishika1099";
 
@@ -306,7 +308,19 @@ export async function getAllProjects(): Promise<Project[]> {
       (themed[0] ?? fallback[0] ?? "🌸");
     used.add(p.emoji);
   }
+
+  // The pixel picture on the card: hers first, then a model's pick, then a
+  // guess. A face she typed in the edit room is kept as she typed it.
+  const needPixel = asks.filter((a) => !projectIcons[a.slug]);
+  const pixels = needPixel.length ? await readPixelPicks() : new Map<string, string>();
+  const icons = new Map(needPixel.map((a) => [a.slug, pixels.get(a.slug) ?? guessPixel(a)]));
+  const withIcon = (p: Project): Project => {
+    const slug = repoSlug(p.repo);
+    return { ...p, icon: projectIcons[slug] ?? icons.get(slug) };
+  };
+
   if (reposComplete) {
+    pickPixelsLater(needPixel.filter((a) => !pixels.has(a.slug)));
     pickEmojisLater(
       asks.filter((a) => !picks.has(a.slug)),
       [...fixed, ...picks.values()],
@@ -317,7 +331,7 @@ export async function getAllProjects(): Promise<Project[]> {
     [
       ...mergedCurated.map((p) => ({ ...p, curated: true })),
       ...extra.map((p) => ({ ...p, curated: false })),
-    ].map(applyOverride).map(p => {
+    ].map(applyOverride).map(withIcon).map(p => {
       // GitHub also uses the homepage field for published write-ups.
       if (!p.demo || !/^https?:\/\/(?:[\w-]+\.)*substack\.com\//i.test(p.demo)) return p;
       return { ...p, article: p.article ?? p.demo, demo: undefined };

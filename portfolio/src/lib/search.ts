@@ -11,6 +11,7 @@ export interface SearchHit {
   name: string;
   blurb: string;
   emoji: string;
+  icon?: string;
   repo: string;
   demo?: string;
   article?: string;
@@ -67,6 +68,7 @@ function toHit(p: Project, score: number): SearchHit {
     name: p.name,
     blurb: p.blurb,
     emoji: p.emoji,
+    icon: p.icon,
     repo: p.repo,
     demo: p.demo,
     article: p.article,
@@ -114,6 +116,7 @@ export async function relatedProjects(name: string, k = 3): Promise<SearchHit[]>
 export interface GalaxyPoint {
   name: string;
   emoji: string;
+  icon?: string;
   category: string;
   domains: string[];
   repo: string;
@@ -128,6 +131,7 @@ export interface GalaxyYou {
   query: string;
   nearest: string; // name of the closest project by cosine
   nearestEmoji: string;
+  nearestIcon?: string;
   score: number; // cosine similarity to the nearest project, 0..1
 }
 
@@ -244,6 +248,7 @@ export async function projectMap(query?: string): Promise<GalaxyData> {
   const points: GalaxyPoint[] = projects.map((p, i) => ({
     name: p.name,
     emoji: p.emoji,
+    icon: p.icon,
     category: p.categories[0] ?? "Machine Learning",
     domains: p.domains ?? [],
     repo: p.repo,
@@ -277,6 +282,7 @@ export async function projectMap(query?: string): Promise<GalaxyData> {
         query: q,
         nearest: projects[bi].name,
         nearestEmoji: projects[bi].emoji,
+        nearestIcon: projects[bi].icon,
         score: Number(best.toFixed(3)),
       };
     }

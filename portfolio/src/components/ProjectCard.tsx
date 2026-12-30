@@ -114,6 +114,7 @@ export interface SearchHit {
   name: string;
   blurb: string;
   emoji: string;
+  icon?: string;
   repo: string;
   demo?: string;
   categories: Category[];
@@ -182,7 +183,7 @@ export function CardActions({ name, onSimilar, children }: { name: string; onSim
   );
 }
 
-export function ProjectHeading({ project, featured = false }: { project: Pick<Project, "repo" | "emoji" | "name">; featured?: boolean }) {
+export function ProjectHeading({ project, featured = false }: { project: Pick<Project, "icon" | "emoji" | "name">; featured?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span className={featured ? "shrink-0 animate-float-med" : "shrink-0"}>

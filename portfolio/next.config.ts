@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.dog.ceo" },
       { protocol: "https", hostname: "cataas.com" },
+      { protocol: "https", hostname: "img.icons8.com", pathname: "/color-pixels/**" },
     ],
     minimumCacheTTL: 86400,
     formats: ["image/webp"],
