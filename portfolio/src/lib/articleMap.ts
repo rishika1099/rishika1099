@@ -5,7 +5,7 @@
 // An AI describes each article twice, tech without subject and subject without
 // tech, once per article. New articles join by themselves.
 
-import { ai, embedVia } from "@/lib/ai";
+import { ai, embedVia, geminiOn, type EmbedVia } from "@/lib/ai";
 import { articleId } from "@/lib/articleId";
 import { embed, openings } from "@/lib/articleShelves";
 import { along, spreadOut } from "@/lib/flatten";
@@ -15,6 +15,7 @@ import { getAllProjects } from "@/lib/github-projects";
 import { guessPixel, pickPixelsLater, readPixelPicks } from "@/lib/projectPixels";
 import { repoSlug } from "@/lib/projectOverrides";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
+import { articleSides, type Sides } from "@/data/articleSides";
 import { articleIcons } from "@/data/projectIcons";
 
 /** The room for icons is this many times wider than it is tall. */
@@ -35,13 +36,16 @@ const ENDS = {
 };
 
 const STORE = "article-axes-v1";
-type Sides = { tech: string; subject: string };
+const PLACES = "article-map-v1";
 
-const DESCRIBE = [
+const EXAMPLES = ["how-to-keep-an-ai-from-inventing", "turn-medical-papers-into-answers", "how-ai-agents-use-tools", "your-app-just-went-viral-now-what"];
+
+export const DESCRIBE = [
   "Describe each blog article twice, in 4 to 10 plain words each time.",
   '"tech": the techniques and tools it uses or teaches, without saying what they are for.',
   '"subject": who it helps and with what in the real world, without naming any technique: "patients, medical records and hospital scans", "lawyers checking cases", "people cooking at home".',
   "Many articles are guides that explain computing itself and use a made-up character or example (an app for a dorm, a trip, a dinner booking). The example is not the subject: for those, the subject is what a reader learns to understand, such as \"learning how AI assistants work\" or \"keeping a busy website running\". Only an article about a real project or real data gets a subject outside computing.",
+  `Good answers look like these: ${EXAMPLES.map((id) => JSON.stringify(articleSides[id])).join(" ")}`,
   'Return JSON: {"articles": [{"n": 0, "tech": "...", "subject": "..."}]}, one per article.',
 ].join(" ");
 
@@ -59,6 +63,7 @@ function parseSides(text: string | undefined): Sides | undefined {
 async function describe(posts: Doc[]): Promise<Sides[]> {
   const kept = await readStore(STORE).catch(() => ({}) as Record<string, Cached>);
   const known = posts.map((p) => {
+    if (articleSides[articleId(p)]) return articleSides[articleId(p)];
     const entry = kept[articleId(p)];
     return entry?.src === sourceOf(p) ? parseSides(entry.text) : undefined;
   });
@@ -103,22 +108,33 @@ export async function withIcons(posts: Doc[]): Promise<Doc[]> {
   return posts.map((p, i) => ({ ...p, icon: fixed[i] || guessPixel(asks[i]) }));
 }
 
-export async function articleMap(): Promise<{ articles: MappedArticle[] }> {
-  const posts = await getTechnicalPosts();
-  if (posts.length < 6) return { articles: [] };
-  const [sides, via] = await Promise.all([describe(posts), embedVia("search")]);
-  const texts = [...sides.map((s) => s.tech), ...sides.map((s) => s.subject), ...ENDS.tech, ...ENDS.subject];
-  const of = await embed(texts, via);
-  const n = posts.length;
+async function placeAll(sides: Sides[], via: EmbedVia): Promise<[number, number][]> {
+  const n = sides.length;
+  const of = await embed([...sides.map((s) => s.tech), ...sides.map((s) => s.subject), ...ENDS.tech, ...ENDS.subject], via);
   const [techFrom, techTo, subjectFrom, subjectTo] = of.slice(2 * n);
   const tech = along(of.slice(0, n), techTo.map((x, j) => x - techFrom[j]));
   const subject = along(of.slice(n, 2 * n), subjectTo.map((x, j) => x - subjectFrom[j]));
-  const places = spreadOut(tech.map((x, i) => [x, 1 - subject[i]]), 0.105, MAP_RATIO);
-  return {
-    articles: posts.map((p, i) => ({
-      id: articleId(p),
-      x: Number(places[i][0].toFixed(3)),
-      y: Number(places[i][1].toFixed(3)),
-    })),
-  };
+  return spreadOut(tech.map((x, i) => [x, 1 - subject[i]]), 0.105, MAP_RATIO);
+}
+
+/**
+ * The map is worked out once for each set of articles and then kept, so nothing
+ * on it moves until something is published. Google's vectors and OpenAI's lay the
+ * tech out differently, so only a map made with Google's, the one the labels
+ * were checked on, is kept. OpenAI's stands in while Google's can't be had.
+ */
+export async function articleMap(): Promise<{ articles: MappedArticle[] }> {
+  // always in the same order, whatever is pinned to the top of the page
+  const posts = (await getTechnicalPosts()).sort((a, b) => (articleId(a) < articleId(b) ? -1 : 1));
+  if (posts.length < 6) return { articles: [] };
+  const sides = await describe(posts);
+  const src = srcHash(JSON.stringify([MAP_RATIO, ENDS, posts.map(articleId), sides]));
+  const kept = (await readStore(PLACES).catch(() => ({}) as Record<string, Cached>))["map"];
+  if (kept?.src === src) return { articles: JSON.parse(kept.text) as MappedArticle[] };
+
+  const google = geminiOn() ? await placeAll(sides, "gemini").catch(() => null) : null;
+  const places = google ?? (await placeAll(sides, await embedVia("search")));
+  const articles = posts.map((p, i) => ({ id: articleId(p), x: Number(places[i][0].toFixed(3)), y: Number(places[i][1].toFixed(3)) }));
+  if (google) await writeStore(PLACES, { map: { src, text: JSON.stringify(articles) } }).catch(() => {});
+  return { articles };
 }
