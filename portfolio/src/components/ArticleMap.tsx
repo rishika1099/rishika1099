@@ -36,15 +36,17 @@ export default function ArticleMap({ posts, topic, children }: { posts: Doc[]; t
 
   const end = "font-body text-xs font-semibold text-ink-soft";
   return (
-    <section aria-label={t("blog.map.title")} className="mt-8 grid items-center gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-[3fr_2fr]">
-      <div>
+    <section aria-label={t("blog.map.title")} className="mt-8 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-[3fr_2fr]">
+      {/* its last line ends level with the square: the space below is the labels' under it */}
+      <div className="flex flex-col md:pb-5">
         <h2 className="font-body text-xl font-bold text-ink">{t("blog.map.title")}</h2>
         <p className="mt-1 font-body text-sm text-ink-soft">{t("blog.map.note")}</p>
         {children}
-        <p className="mt-4 font-body text-xs text-ink-soft">{t("blog.map.how")}</p>
+        <p className="mt-auto pt-4 font-body text-xs text-ink-soft">{t("blog.map.how")}</p>
       </div>
 
-      <div>
+      {/* level with the top of the emoji in the heading, not of its line */}
+      <div className="md:mt-1">
         <div
           className="relative aspect-square w-full rounded-3xl border border-white/50 bg-white/45 shadow-[0_10px_30px_-12px_rgba(74,74,94,0.28)]"
           onClick={() => setActive(null)}
