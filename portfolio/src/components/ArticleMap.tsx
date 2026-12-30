@@ -78,14 +78,15 @@ export default function ArticleMap({ posts, topic, children }: { posts: Doc[]; t
                     aria-expanded={open}
                     onClick={() => setActive(id)}
                     onFocus={() => setActive(id)}
-                    // small to look at, but still easy to tap
-                    className={`grid h-8 w-8 place-items-center text-lg leading-none transition-transform ${open ? "scale-125" : ""}`}
+                    // the colour of its topic, the same as on the filters beside it
+                    style={{ backgroundColor: tagColor(topic && tags.includes(topic) ? topic : tags[0]) ?? "#ffffff" }}
+                    className={`grid h-7 w-7 place-items-center rounded-full text-sm leading-none shadow-sm ring-2 ring-white/80 transition-transform ${open ? "scale-[1.6]" : ""}`}
                   >
                     <ArticleIcon post={post} />
                   </button>
                   {open && (
                     <div
-                      className={`absolute w-52 ${y < 0.5 ? "top-full pt-2" : "bottom-full pb-2"} ${
+                      className={`absolute w-52 ${y < 0.5 ? "top-full pt-3" : "bottom-full pb-3"} ${
                         x < 0.33 ? "left-0" : x > 0.67 ? "right-0" : "left-1/2 -translate-x-1/2"
                       }`}
                     >
