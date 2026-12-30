@@ -1,4 +1,4 @@
-name: Draw the contribution snake
+name: Draw the contribution snake and stats cards
 
 # The snake on the profile README eats its way across the contribution graph.
 # Once a day this redraws it from the latest graph, in GitHub's colours, which
@@ -7,6 +7,9 @@ name: Draw the contribution snake
 # The pictures are committed to main, in images/snake/, rather than kept on a
 # branch of their own, so the repository stays a single branch. A day with no
 # new contributions draws the same picture, and then nothing is committed.
+#
+# The two pink stats cards under it are drawn on the same run, by
+# scripts/draw-readme-stats.mjs, into images/stats/.
 
 on:
   schedule:
@@ -41,19 +44,27 @@ jobs:
             dist/snake.svg?palette=github-light&color_snake=#d1588f&color_dots=#f8eef3,#f6d3e3,#eba6c6,#d9709f,#a83d72
             dist/snake-dark.svg?palette=github-dark&color_snake=#f593c1&color_dots=#1f1a22,#4a2238,#7a3a5f,#b5577f,#f593c1
 
+      # if the numbers cannot be read today, yesterday's cards stay and the
+      # snake is still committed
+      - name: Draw the stats cards
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/draw-readme-stats.mjs
+
       - name: Commit if it changed
         run: |
           mkdir -p images/snake
           cp dist/snake.svg dist/snake-dark.svg images/snake/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add images/snake
+          git add images/snake images/stats
           if git diff --cached --quiet; then
-            echo "The snake is the same as yesterday's; nothing to commit."
+            echo "Nothing changed since yesterday; nothing to commit."
             exit 0
           fi
           # [skip ci] and [skip netlify]: a new picture for the README is no
           # reason to rebuild the website
-          git commit -m "Redraw the contribution snake [skip ci] [skip netlify]"
+          git commit -m "Redraw the contribution snake and stats [skip ci] [skip netlify]"
           git pull --rebase --autostash
           git push
