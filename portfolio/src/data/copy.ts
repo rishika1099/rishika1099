@@ -492,7 +492,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "contact.animal.urge": {
     "page": "contact",
     "label": "line under the pet photo, before the site link",
-    "text": "They urge you to check out"
+    "text": "Legally, you can't pet them until you've visited"
   },
   "contact.animal.urge.url": {
     "page": "contact",
@@ -502,7 +502,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "contact.animal.urge.after": {
     "page": "contact",
     "label": "line under the pet photo, after the site link",
-    "text": "(Totally unbiased. Paid in treats.)"
+    "text": ""
   },
   "contact.animal.alt": {
     "page": "contact",
