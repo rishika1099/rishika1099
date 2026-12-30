@@ -181,7 +181,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.map.top": { page: "technical", label: "article map: top end (subject)", text: "people and their work" },
   "blog.map.bottom": { page: "technical", label: "article map: bottom end (subject)", text: "how AI itself works" },
   "blog.map.read": { page: "technical", label: "article map: link on an article", text: "read it ↗" },
-  "blog.map.how": { page: "technical", label: "article map: how it works, under the map", text: "AI sums up each article's tech and subject, embeddings turn both into numbers, and one PCA for each finds the direction." },
+  "blog.map.how": { page: "technical", label: "article map: how it works, under the map", text: "AI sums up each article's tech and subject, then embeddings and PCA find its place." },
   "blog.shelf.one": { page: "technical", label: "shelves: a single article", text: "1 article" },
   "blog.shelf.count": { page: "technical", label: "shelves: number of articles", text: "{count} articles" },
   "blog.az": { page: "technical", label: "shelf: The A-Z Series", text: "📚 The A-Z Series" },

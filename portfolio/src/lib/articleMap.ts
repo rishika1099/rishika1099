@@ -18,7 +18,7 @@ import { getTechnicalPosts } from "@/lib/technicalPosts";
 import { articleIcons } from "@/data/projectIcons";
 
 /** The room for icons is this many times wider than it is tall. */
-const MAP_RATIO = 1.15;
+const MAP_RATIO = 1.6;
 
 export interface MappedArticle {
   id: string;

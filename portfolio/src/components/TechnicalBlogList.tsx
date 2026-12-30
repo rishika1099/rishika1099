@@ -108,7 +108,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
         <>
           <ArticleMap posts={posts} topic={topic === ALL ? undefined : topic}>
             {topics.length > 1 && (
-              <div className="mt-4">
+              <div className="mt-3">
                 <p className="font-body text-sm font-semibold text-ink-soft">{t("blog.topic.label")}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {[ALL, ...topics.map((c) => c.name)].map((name) => {
@@ -121,7 +121,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                         aria-pressed={topic === name}
                         data-pastel-label
                         style={{ backgroundColor: style?.color }}
-                        className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
+                        className="rounded-full bg-white/80 px-3 py-1 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
                       >
                         {name === ALL ? t("blog.shelf.all") : `${style.emoji} ${name}`}
                       </button>
