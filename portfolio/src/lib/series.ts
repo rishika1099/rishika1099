@@ -28,7 +28,7 @@ export interface SeriesPlace {
 }
 
 export interface SeriesPart extends PlannedPart {
-  post?: Pick<Doc, "title" | "excerpt" | "date" | "image" | "domains" | "tech">;
+  post?: Pick<Doc, "title" | "excerpt" | "date" | "image" | "domains" | "tech" | "icon">;
 }
 
 export interface Series {

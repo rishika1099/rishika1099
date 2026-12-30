@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
 import TechnicalBlogList from "@/components/TechnicalBlogList";
+import { withIcons } from "@/lib/articleMap";
 import { shelveArticles } from "@/lib/articleShelves";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 import { getPageCopy } from "@/lib/siteCopy";
@@ -15,7 +16,7 @@ export const metadata = { title: "Technical Blogs" };
 export const dynamic = "force-dynamic";
 
 export default async function TechnicalIndex() {
-  const [copy, posts] = await Promise.all([getPageCopy("blog.").then(shownCopy), getTechnicalPosts().then(fittedExcerpts)]);
+  const [copy, posts] = await Promise.all([getPageCopy("blog.").then(shownCopy), getTechnicalPosts().then(fittedExcerpts).then(withIcons)]);
   const shelves = await shelveArticles(posts);
   return (
     <PageShell vibe="azure">

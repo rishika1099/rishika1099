@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArticleIcon } from "./ArticleIcon";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import { categoryStyle, type Category } from "@/data/projects";
@@ -83,7 +84,9 @@ function ShelfPart({ part, heading: Heading }: { part: SeriesPart; heading: "h3"
             {!part.href && <div className="font-body text-xs italic text-ink-soft">{t("blog.series.soon")}</div>}
           </div>
         )}
-        <p className="mt-3 px-1 pb-1 font-body text-sm text-ink-soft">{post?.excerpt || part.topics}</p>
+        <p className="mt-3 px-1 pb-1 font-body text-sm text-ink-soft">
+          {post && <ArticleIcon post={post} />} {post?.excerpt || part.topics}
+        </p>
       </PartLink>
     </article>
   );

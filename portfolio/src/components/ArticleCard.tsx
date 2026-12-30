@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArticleIcon } from "./ArticleIcon";
 import { PostTags } from "./ProjectChips";
 import { useFeatureCopy } from "./FeatureCopy";
 import { articleHref } from "@/lib/articleId";
@@ -41,6 +42,7 @@ export default function ArticleCard({ post, code = false }: { post: Doc; code?: 
         )}
       </div>
       <h3 className="mt-0.5 text-balance px-1 font-display text-base font-semibold leading-snug text-ink">
+        <ArticleIcon post={post} />{" "}
         {post.external ? (
           <a href={post.external} target="_blank" rel="noreferrer" className={COVERS_CARD}>
             {post.title}

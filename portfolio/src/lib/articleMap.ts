@@ -6,7 +6,7 @@
 // tech, once per article. New articles join by themselves.
 
 import { ai, embedVia } from "@/lib/ai";
-import { articleHref, articleId } from "@/lib/articleId";
+import { articleId } from "@/lib/articleId";
 import { embed, openings } from "@/lib/articleShelves";
 import { along, spreadOut } from "@/lib/flatten";
 import type { Doc } from "@/lib/content";
@@ -17,15 +17,11 @@ import { repoSlug } from "@/lib/projectOverrides";
 import { getTechnicalPosts } from "@/lib/technicalPosts";
 import { articleIcons } from "@/data/projectIcons";
 
-/** The map is this many times wider than it is tall. */
-const MAP_RATIO = 16 / 9;
+/** The room for icons is this many times wider than it is tall. */
+const MAP_RATIO = 1.15;
 
 export interface MappedArticle {
   id: string;
-  title: string;
-  href: string;
-  icon: string;
-  tags: string[];
   /** 0 to 1, from the left and from the top */
   x: number;
   y: number;
@@ -96,20 +92,21 @@ async function describe(posts: Doc[]): Promise<Sides[]> {
   return posts.map((p, i) => known[i] ?? { tech: [...(p.tech ?? []), p.title].join(", "), subject: [...(p.domains ?? []), p.excerpt].join(", ") });
 }
 
-/** Chosen by hand, else the icon of the project it writes up, else one picked for it. */
-async function iconsFor(posts: Doc[]): Promise<string[]> {
+/** Gives each article its pixel icon: chosen by hand, else the one of the project
+ *  it writes up, else one picked for it. */
+export async function withIcons(posts: Doc[]): Promise<Doc[]> {
   const [projects, picks] = await Promise.all([getAllProjects().catch(() => []), readPixelPicks()]);
   const worn = new Map(projects.map((p) => [repoSlug(p.repo), p.icon]));
   const asks = posts.map((p) => ({ slug: `article/${articleId(p)}`, name: p.title, text: p.excerpt }));
   const fixed = posts.map((p, i) => articleIcons[articleId(p)] ?? (p.repo && worn.get(repoSlug(p.repo))) ?? picks.get(asks[i].slug));
   pickPixelsLater(asks.filter((_, i) => !fixed[i]));
-  return fixed.map((icon, i) => icon || guessPixel(asks[i]));
+  return posts.map((p, i) => ({ ...p, icon: fixed[i] || guessPixel(asks[i]) }));
 }
 
 export async function articleMap(): Promise<{ articles: MappedArticle[] }> {
   const posts = await getTechnicalPosts();
   if (posts.length < 6) return { articles: [] };
-  const [sides, icons, via] = await Promise.all([describe(posts), iconsFor(posts), embedVia("search")]);
+  const [sides, via] = await Promise.all([describe(posts), embedVia("search")]);
   const texts = [...sides.map((s) => s.tech), ...sides.map((s) => s.subject), ...ENDS.tech, ...ENDS.subject];
   const of = await embed(texts, via);
   const n = posts.length;
@@ -120,10 +117,6 @@ export async function articleMap(): Promise<{ articles: MappedArticle[] }> {
   return {
     articles: posts.map((p, i) => ({
       id: articleId(p),
-      title: p.title,
-      href: articleHref(p),
-      icon: icons[i],
-      tags: [...new Set<string>([...(p.tech ?? []), ...(p.domains ?? [])])],
       x: Number(places[i][0].toFixed(3)),
       y: Number(places[i][1].toFixed(3)),
     })),

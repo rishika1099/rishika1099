@@ -27,6 +27,8 @@ export interface Doc {
   repo?: string;
   /** her repos the article links to, the most linked first */
   repos?: string[];
+  /** pixel icon worn on the article map and beside the title (lib/articleMap.ts) */
+  icon?: string;
 }
 
 function readDir(dir: string): Doc[] {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import ArticleCard from "./ArticleCard";
 import ArticleMap from "./ArticleMap";
 import { Carousel } from "./Carousel";
@@ -106,29 +106,31 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
         </section>
       ) : (
         <>
-          {topics.length > 1 && (
-            <div className="mt-5">
-              <p className="font-body text-sm font-semibold text-ink-soft">{t("blog.topic.label")}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {[ALL, ...topics.map((c) => c.name)].map((name) => {
-                  const style = categoryStyle[name as Category];
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      onClick={() => setTopic(name)}
-                      aria-pressed={topic === name}
-                      data-pastel-label
-                      style={{ backgroundColor: style?.color }}
-                      className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
-                    >
-                      {name === ALL ? t("blog.shelf.all") : `${style.emoji} ${name}`}
-                    </button>
-                  );
-                })}
+          <ArticleMap posts={posts} topic={topic === ALL ? undefined : topic}>
+            {topics.length > 1 && (
+              <div className="mt-4">
+                <p className="font-body text-sm font-semibold text-ink-soft">{t("blog.topic.label")}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {[ALL, ...topics.map((c) => c.name)].map((name) => {
+                    const style = categoryStyle[name as Category];
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => setTopic(name)}
+                        aria-pressed={topic === name}
+                        data-pastel-label
+                        style={{ backgroundColor: style?.color }}
+                        className="rounded-full bg-white/80 px-4 py-1.5 font-body text-sm font-semibold text-ink transition aria-pressed:ring-2 aria-pressed:ring-ink"
+                      >
+                        {name === ALL ? t("blog.shelf.all") : `${style.emoji} ${name}`}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </ArticleMap>
 
           <div className="mt-8 space-y-10">
             {topic !== ALL && (
@@ -139,29 +141,25 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                 {alone.length > 0 && <Grid isBuilt={isBuilt} posts={alone} />}
               </section>
             )}
-            {topic === ALL && groups.map((g, i) => (
-              <Fragment key={g.id}>
-                <section aria-label={g.name}>
-                  <h2 className="font-body text-xl font-bold text-ink">
-                    {g.name}{" "}
-                    <span className="font-body text-sm font-normal text-ink-soft">
-                      {howMany(g.items.length)}
-                    </span>
-                  </h2>
-                  <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
-                  <div className="mt-4">
-                    <Carousel label="article" still>
-                      {g.items.map((p) => (
-                        <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
-                          <ArticleCard post={p} code={isBuilt(p)} />
-                        </article>
-                      ))}
-                    </Carousel>
-                  </div>
-                </section>
-                {/* after the first shelf, where most visits still get to */}
-                {i === 0 && <ArticleMap />}
-              </Fragment>
+            {topic === ALL && groups.map((g) => (
+              <section key={g.id} aria-label={g.name}>
+                <h2 className="font-body text-xl font-bold text-ink">
+                  {g.name}{" "}
+                  <span className="font-body text-sm font-normal text-ink-soft">
+                    {howMany(g.items.length)}
+                  </span>
+                </h2>
+                <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
+                <div className="mt-4">
+                  <Carousel label="article" still>
+                    {g.items.map((p) => (
+                      <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
+                        <ArticleCard post={p} code={isBuilt(p)} />
+                      </article>
+                    ))}
+                  </Carousel>
+                </div>
+              </section>
             ))}
             <AllSeries series={shownSeries} some={topic !== ALL} />
           </div>
