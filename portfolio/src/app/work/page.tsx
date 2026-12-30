@@ -23,7 +23,7 @@ export default async function Work() {
   // card-length descriptions from the first paint, not after a fetch
   const [projects, copy] = await Promise.all([
     getAllProjects().then(projects => withFittedBlurbs(projects)),
-    getProjectCopy("work.intro", "work.title", "work.galaxy.", "work.domains.", "work.action.", "work.diagram.").then(shownCopy),
+    getProjectCopy("work.intro", "work.title", "work.galaxy.", "work.domains.", "work.action.", "work.diagram.", "work.icons.").then(shownCopy),
   ]);
   const intro = copyToHtml(copy["work.intro"]).replace("{count}", String(projects.length));
 
@@ -55,6 +55,12 @@ export default async function Work() {
           afterFeatured={<ProjectGalaxy key="galaxy" copy={copy} />}
         />
       </FeatureCopy>
+      {/* Icons8 asks for a visible link wherever its free icons are used */}
+      <p className="mt-10 text-center font-body text-xs text-ink-soft">
+        <a href="https://icons8.com" target="_blank" rel="noreferrer" className="underline underline-offset-2 transition hover:text-ink">
+          <RichText html={copyToHtml(copy["work.icons.credit"])} />
+        </a>
+      </p>
     </PageShell>
   );
 }

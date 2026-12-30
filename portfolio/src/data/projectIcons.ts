@@ -120,7 +120,7 @@ export const projectIcons: Record<string, string> = {
   "validation-set-early-stopping-cost": "stop",
 };
 
-/** Pictures in the same set that are not in public/project-icons. */
+/** Pictures known by name that are not in public/project-icons. */
 const fromIcons8 = new Set([
   "ambulance", "anchor", "apple", "baby", "banana", "bandage", "basketball", "battery",
   "bee", "bicycle", "bird", "butterfly", "cactus", "calendar", "campfire", "chat",
@@ -131,8 +131,10 @@ const fromIcons8 = new Set([
   "ticket", "tooth", "train", "treasure-chest", "turtle", "umbrella", "virus", "windmill",
 ]);
 
-/** Every picture a project can wear. */
+/** Every picture known by name. A pick can also be one Icons8's search found. */
 export const pixelNames = [...new Set([...Object.values(projectIcons), "running", ...fromIcons8])];
 
+const saved = new Set(pixelNames.filter((name) => !fromIcons8.has(name)));
+
 export const pixelSrc = (name: string) =>
-  fromIcons8.has(name) ? `https://img.icons8.com/color-pixels/96/${name}.png` : `/project-icons/${name}.png`;
+  saved.has(name) ? `/project-icons/${name}.png` : `https://img.icons8.com/color-pixels/96/${name}.png`;

@@ -1118,6 +1118,7 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "about.heading.teaching": { page: "about", label: "teaching heading (the courses she has TA'd)", text: "where curiosity got passed on 🍎" },
   "about.heading.volunteering": { page: "about", label: "volunteering heading (councils, networks and causes)", text: "where curiosity gave back 🤝" },
   "resume.subtitle": { page: "about", label: "printable resume subtitle line", text: "Data Scientist & ML Engineer · New York City" },
+  "work.icons.credit": { page: "work", label: "pixel icon credit (their free plan asks for it)", text: "pixel icons by Icons8" },
   "work.title": { page: "work", label: "page title", text: "my little meadow of projects 🌱" },
   "blog.title": { page: "blog", label: "writing room title", text: "the writing room 📖" },
   "blog.technical.title": { page: "blog", label: "technical blogs title", text: "technical blogs 📓" },
