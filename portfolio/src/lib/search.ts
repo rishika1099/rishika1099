@@ -5,7 +5,7 @@ import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { richToText } from "@/lib/richHtml";
 import type { Project } from "@/data/projects";
-import { dot, normalize } from "@/lib/vectors";
+import { dot, normalize, topEigen } from "@/lib/vectors";
 
 export interface SearchHit {
   name: string;
@@ -170,24 +170,6 @@ function pcaModel(vectors: number[][]): PcaModel {
       G[i][k] = s;
       G[k][i] = s;
     }
-  }
-
-  function topEigen(M: number[][]) {
-    let v = Array.from({ length: n }, (_, i) => Math.sin(i + 1)); // deterministic seed
-    const norm0 = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1;
-    v = v.map((x) => x / norm0);
-    let val = 0;
-    for (let it = 0; it < 300; it++) {
-      const Mv = M.map((row) => row.reduce((s, mij, j) => s + mij * v[j], 0));
-      const nrm = Math.sqrt(Mv.reduce((s, x) => s + x * x, 0)) || 1;
-      const nv = Mv.map((x) => x / nrm);
-      val = nrm;
-      let diff = 0;
-      for (let i = 0; i < n; i++) diff += Math.abs(nv[i] - v[i]);
-      v = nv;
-      if (diff < 1e-8) break;
-    }
-    return { val, vec: v };
   }
 
   const e1 = topEigen(G);

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import ArticleCard from "./ArticleCard";
+import ArticleGarden from "./ArticleGarden";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import SeriesShelf, { AtoZShelf } from "./SeriesShelf";
@@ -138,25 +139,29 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                 {alone.length > 0 && <Grid isBuilt={isBuilt} posts={alone} />}
               </section>
             )}
-            {topic === ALL && groups.map((g) => (
-              <section key={g.id} aria-label={g.name}>
-                <h2 className="font-body text-xl font-bold text-ink">
-                  {g.name}{" "}
-                  <span className="font-body text-sm font-normal text-ink-soft">
-                    {howMany(g.items.length)}
-                  </span>
-                </h2>
-                <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
-                <div className="mt-4">
-                  <Carousel label="article" still>
-                    {g.items.map((p) => (
-                      <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
-                        <ArticleCard post={p} code={isBuilt(p)} />
-                      </article>
-                    ))}
-                  </Carousel>
-                </div>
-              </section>
+            {topic === ALL && groups.map((g, i) => (
+              <Fragment key={g.id}>
+                <section aria-label={g.name}>
+                  <h2 className="font-body text-xl font-bold text-ink">
+                    {g.name}{" "}
+                    <span className="font-body text-sm font-normal text-ink-soft">
+                      {howMany(g.items.length)}
+                    </span>
+                  </h2>
+                  <p className="mt-1 font-body text-sm text-ink-soft">{t(`blog.shelf.${g.id}.note`)}</p>
+                  <div className="mt-4">
+                    <Carousel label="article" still>
+                      {g.items.map((p) => (
+                        <article key={articleId(p)} data-carousel-item className="flex w-[19rem] max-w-full shrink-0 snap-start">
+                          <ArticleCard post={p} code={isBuilt(p)} />
+                        </article>
+                      ))}
+                    </Carousel>
+                  </div>
+                </section>
+                {/* after the first shelf, where most visits still get to */}
+                {i === 0 && <ArticleGarden />}
+              </Fragment>
             ))}
             <AllSeries series={shownSeries} some={topic !== ALL} />
           </div>

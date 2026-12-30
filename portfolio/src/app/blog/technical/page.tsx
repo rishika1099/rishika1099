@@ -28,6 +28,11 @@ export default async function TechnicalIndex() {
       <p className="mt-3 max-w-2xl font-body text-lg text-ink-soft">
         <span className="rich-passage" dangerouslySetInnerHTML={{ __html: copyToHtml(copy["blog.technical.intro"]) }} />
       </p>
+      {copy["blog.technical.substack"]?.trim() && (
+        <p className="mt-2 font-body text-base text-ink-soft [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-ink">
+          <RichText html={copyToHtml(copy["blog.technical.substack"])} />
+        </p>
+      )}
 
       <FeatureCopy copy={copy}>
         <TechnicalBlogList posts={posts} shelves={shelves} />

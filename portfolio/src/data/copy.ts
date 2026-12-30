@@ -174,6 +174,10 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "blog.shelf.thoughts.note": { page: "technical", label: "caption: interesting things in tech", text: "Ideas in tech that made me stop and look closer, not necessarily about AI." },
   "blog.card.code": { page: "technical", label: "article card: link to its code on GitHub", text: "code on GitHub ↗" },
   "blog.topic.label": { page: "technical", label: "topic buttons: line above them", text: "🔖 filter by topic" },
+  "blog.map.title": { page: "technical", label: "article garden: heading", text: "🌷 My article garden" },
+  "blog.map.note": { page: "technical", label: "article garden: line under the heading", text: "Every article is a flower, and articles about similar things grow close together. Pick one to see what it is." },
+  "blog.map.read": { page: "technical", label: "article garden: link on a flower", text: "read it ↗" },
+  "blog.map.how": { page: "technical", label: "article garden: how it works, under the map", text: "Each article is turned into numbers that hold its meaning (an embedding). K-means finds the groups, and PCA flattens them so I can plant them here." },
   "blog.shelf.one": { page: "technical", label: "shelves: a single article", text: "1 article" },
   "blog.shelf.count": { page: "technical", label: "shelves: number of articles", text: "{count} articles" },
   "blog.az": { page: "technical", label: "shelf: The A-Z Series", text: "📚 The A-Z Series" },
@@ -1121,6 +1125,7 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "work.icons.credit": { page: "work", label: "pixel icon credit (their free plan asks for it)", text: "pixel icons by Icons8" },
   "work.title": { page: "work", label: "page title", text: "my little meadow of projects 🌱" },
   "blog.title": { page: "blog", label: "writing room title", text: "the writing room 📖" },
+  "blog.technical.substack": { page: "technical", label: "line at the top, with the link to Substack", text: "All my articles are on <a href=\"https://rishika1099.substack.com\" target=\"_blank\" rel=\"noreferrer\">my Substack ↗</a>" },
   "blog.technical.title": { page: "blog", label: "technical blogs title", text: "technical blogs 📓" },
   "photography.title": { page: "photography", label: "page title", text: "photography 📷" },
   // Recruiter mode: a plain, one-scroll reading of the same material for

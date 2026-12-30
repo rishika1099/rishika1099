@@ -36,15 +36,20 @@ async function embed(texts: string[]) {
 
 const summary = (p: Doc) => `${p.title}. ${p.excerpt}${p.repo ? ` It links to her own code: ${repoSlug(p.repo)}.` : ""}`;
 
-/** The articles that match a phrase, closest first, as article ids. */
-export async function searchArticles(query: string): Promise<string[]> {
+/** Every article with the vector of what it says. */
+export async function articleVectors() {
   const [posts, chunks] = await Promise.all([getTechnicalPosts(), getSubstackChunks()]);
   const opening = new Map(chunks.map((c) => [c.href, c.text]));
   const texts = posts.map((p) =>
     [p.title, p.excerpt, ...(p.domains ?? []), ...(p.tech ?? []), (opening.get(p.external ?? "") ?? richToText(p.content)).slice(0, 1200)].join(". "),
   );
-  const [{ of, via }, asked] = await Promise.all([
-    embed(texts),
+  return { posts, ...(await embed(texts)) };
+}
+
+/** The articles that match a phrase, closest first, as article ids. */
+export async function searchArticles(query: string): Promise<string[]> {
+  const [{ posts, of, via }, asked] = await Promise.all([
+    articleVectors(),
     embedVia("search").then((v) => ai("search").embeddings.create({ model: MODEL, input: query, via: v })),
   ]);
   const q = normalize(asked.data[0].embedding);
