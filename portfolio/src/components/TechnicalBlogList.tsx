@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import ArticleCard from "./ArticleCard";
-import ArticleGarden from "./ArticleGarden";
+import ArticleMap from "./ArticleMap";
 import { Carousel } from "./Carousel";
 import { useFeatureCopy } from "./FeatureCopy";
 import SeriesShelf, { AtoZShelf } from "./SeriesShelf";
@@ -160,7 +160,7 @@ export default function TechnicalBlogList({ posts, shelves }: { posts: Doc[]; sh
                   </div>
                 </section>
                 {/* after the first shelf, where most visits still get to */}
-                {i === 0 && <ArticleGarden />}
+                {i === 0 && <ArticleMap />}
               </Fragment>
             ))}
             <AllSeries series={shownSeries} some={topic !== ALL} />

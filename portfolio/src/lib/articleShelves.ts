@@ -23,34 +23,33 @@ const CLOSE_TO_BEST = 0.7;
 // article is embedded again. Keyed by provider: the two don't compare.
 const vectors = new Map<string, number[]>();
 
-async function embed(texts: string[]) {
-  const via = await embedVia("search");
+export async function embed(texts: string[], via: Awaited<ReturnType<typeof embedVia>>) {
   const key = (text: string) => `${via}\n${text}`;
   const missing = [...new Set(texts)].filter((text) => !vectors.has(key(text)));
   if (missing.length) {
     const { data } = await ai("search").embeddings.create({ model: MODEL, input: missing, via });
     missing.forEach((text, i) => vectors.set(key(text), normalize(data[i].embedding)));
   }
-  return { via, of: texts.map((text) => vectors.get(key(text))!) };
+  return texts.map((text) => vectors.get(key(text))!);
+}
+
+/** Looks up how an article starts, from Substack or from its own page. */
+export async function openings() {
+  const text = new Map((await getSubstackChunks()).map((c) => [c.href, c.text]));
+  return (p: Doc) => text.get(p.external ?? "") ?? richToText(p.content);
 }
 
 const summary = (p: Doc) => `${p.title}. ${p.excerpt}${p.repo ? ` It links to her own code: ${repoSlug(p.repo)}.` : ""}`;
 
-/** Every article with the vector of what it says. */
-export async function articleVectors() {
-  const [posts, chunks] = await Promise.all([getTechnicalPosts(), getSubstackChunks()]);
-  const opening = new Map(chunks.map((c) => [c.href, c.text]));
-  const texts = posts.map((p) =>
-    [p.title, p.excerpt, ...(p.domains ?? []), ...(p.tech ?? []), (opening.get(p.external ?? "") ?? richToText(p.content)).slice(0, 1200)].join(". "),
-  );
-  return { posts, ...(await embed(texts)) };
-}
-
 /** The articles that match a phrase, closest first, as article ids. */
 export async function searchArticles(query: string): Promise<string[]> {
-  const [{ posts, of, via }, asked] = await Promise.all([
-    articleVectors(),
-    embedVia("search").then((v) => ai("search").embeddings.create({ model: MODEL, input: query, via: v })),
+  const [posts, opening, via] = await Promise.all([getTechnicalPosts(), openings(), embedVia("search")]);
+  const texts = posts.map((p) =>
+    [p.title, p.excerpt, ...(p.domains ?? []), ...(p.tech ?? []), opening(p).slice(0, 1200)].join(". "),
+  );
+  const [of, asked] = await Promise.all([
+    embed(texts, via),
+    ai("search").embeddings.create({ model: MODEL, input: query, via }),
   ]);
   const q = normalize(asked.data[0].embedding);
   const hits = posts

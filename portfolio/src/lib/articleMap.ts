@@ -1,116 +1,131 @@
-// The article garden on Technical Blogs: where each article grows, and in which
-// group. New articles join by themselves the next time the map is asked for.
+// The article map on Technical Blogs. Left to right is the tech an article uses,
+// bottom to top is what it is about, and each has a PCA of its own. One PCA over
+// whole articles gave two directions nobody could name.
+//
+// An AI describes each article twice, tech without subject and subject without
+// tech, once per article. New articles join by themselves.
 
-import { ai } from "@/lib/ai";
+import { ai, embedVia } from "@/lib/ai";
 import { articleHref, articleId } from "@/lib/articleId";
-import { articleVectors } from "@/lib/articleShelves";
-import { kmeans, layOut, spreadOut, trim } from "@/lib/cluster";
+import { embed, openings } from "@/lib/articleShelves";
+import { along, spreadOut } from "@/lib/flatten";
 import type { Doc } from "@/lib/content";
 import { readStore, srcHash, writeStore, type Cached } from "@/lib/genCache";
-import { categories, type Category } from "@/data/projects";
+import { getAllProjects } from "@/lib/github-projects";
+import { guessPixel, pickPixelsLater, readPixelPicks } from "@/lib/projectPixels";
+import { repoSlug } from "@/lib/projectOverrides";
+import { getTechnicalPosts } from "@/lib/technicalPosts";
+import { articleIcons } from "@/data/projectIcons";
 
 /** The map is this many times wider than it is tall. */
-export const MAP_RATIO = 16 / 9;
+const MAP_RATIO = 16 / 9;
 
-export interface ArticleMap {
-  /** named after one of the site's own technical tags */
-  groups: { tag: Category; count: number }[];
-  articles: { id: string; title: string; href: string; group: number; x: number; y: number }[];
+export interface MappedArticle {
+  id: string;
+  title: string;
+  href: string;
+  icon: string;
+  tags: string[];
+  /** 0 to 1, from the left and from the top */
+  x: number;
+  y: number;
 }
 
-const tagsOf = (p: Doc) => categories.filter((c) => [...(p.tech ?? []), ...((p.domains ?? []) as string[])].includes(c));
+// The two ends of each direction. The labels beside the map (blog.map.* in
+// data/copy.ts) say the same in fewer words, so change them together.
+const ENDS = {
+  tech: ["servers, containers, message queues and scaling", "neural networks, computer vision, statistics and model evaluation"],
+  subject: ["learning how AI models and assistants work", "patients, lawyers, cooks, filmmakers and other people at work"],
+};
 
-/**
- * The tag most of a group shares and the others don't, no tag used twice. A
- * group with no such tag is a mix of older, hands-on pieces: Machine Learning,
- * the area all the others sit inside.
- */
-export function countedNames(posts: Doc[], group: number[]): Category[] {
-  const tags = posts.map(tagsOf);
-  const options = [...new Set(group)].flatMap((g) => {
-    const inside = tags.filter((_, i) => group[i] === g);
-    return categories.map((tag) => {
-      const share = inside.filter((t) => t.includes(tag)).length / inside.length;
-      const everywhere = tags.filter((t) => t.includes(tag)).length;
-      return { g, tag, share, score: everywhere ? (share * share * inside.length) / everywhere : 0 };
-    });
-  });
-  const names: Category[] = [];
-  for (const { g, tag, share } of options.sort((a, b) => b.score - a.score))
-    if (share >= 0.5 && !names[g] && !names.includes(tag)) names[g] = tag;
-  for (const g of new Set(group)) names[g] ??= "Machine Learning";
-  return names;
-}
+const STORE = "article-axes-v1";
+type Sides = { tech: string; subject: string };
 
-const STORE = "article-groups-v1";
+const DESCRIBE = [
+  "Describe each blog article twice, in 4 to 10 plain words each time.",
+  '"tech": the techniques and tools it uses or teaches, without saying what they are for.',
+  '"subject": who it helps and with what in the real world, without naming any technique: "patients, medical records and hospital scans", "lawyers checking cases", "people cooking at home".',
+  "Many articles are guides that explain computing itself and use a made-up character or example (an app for a dorm, a trip, a dinner booking). The example is not the subject: for those, the subject is what a reader learns to understand, such as \"learning how AI assistants work\" or \"keeping a busy website running\". Only an article about a real project or real data gets a subject outside computing.",
+  'Return JSON: {"articles": [{"n": 0, "tech": "...", "subject": "..."}]}, one per article.',
+].join(" ");
 
-/**
- * A name for each group, from the site's own tags. A model reads the titles,
- * because counting tags called a group about trusting AI "Cybersecurity": half of
- * it is. It is asked once for each set of groups, and the count stands in for it.
- */
-async function nameGroups(posts: Doc[], group: number[]): Promise<Category[]> {
-  const counted = countedNames(posts, group);
-  const groups = counted.map((_, g) => posts.filter((_, i) => group[i] === g).map((p) => `${p.title}: ${p.excerpt}`));
-  const src = srcHash(JSON.stringify(groups.map((titles) => [...titles].sort())));
-  const valid = (names: unknown): names is Category[] =>
-    Array.isArray(names) &&
-    names.length === groups.length &&
-    new Set(names).size === names.length &&
-    names.every((name) => (categories as readonly string[]).includes(name));
+const sourceOf = (p: Doc) => srcHash(`${p.title}|${p.excerpt}`);
+
+function parseSides(text: string | undefined): Sides | undefined {
   try {
-    const kept = (await readStore(STORE))["groups"];
-    const names: unknown = kept?.src === src ? JSON.parse(kept.text) : null;
-    if (valid(names)) return names;
-    const res = await ai("emoji").chat.completions.create({
-      model: "gpt-4o",
-      temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            'Each group holds blog articles that are about similar things. Give each group the one tag from the list that says what most of its articles share, seen as a whole. Copy tags exactly and never use one twice. Return JSON: {"tags": ["tag of the first group", "tag of the second group"]}, one per group, in order.',
-        },
-        { role: "user", content: JSON.stringify({ tags: categories, groups }) },
-      ],
-    });
-    const { tags } = JSON.parse(res.choices[0]?.message?.content ?? "{}") as { tags?: unknown };
-    if (!valid(tags)) return counted;
-    await writeStore(STORE, { groups: { src, text: JSON.stringify(tags) } satisfies Cached });
-    return tags;
+    const { tech, subject } = JSON.parse(text ?? "") as Partial<Sides>;
+    if (typeof tech === "string" && typeof subject === "string" && tech && subject) return { tech, subject };
   } catch {
-    return counted;
+    // not described yet
   }
 }
 
-let last: { key: string; map: ArticleMap } | null = null;
+async function describe(posts: Doc[]): Promise<Sides[]> {
+  const kept = await readStore(STORE).catch(() => ({}) as Record<string, Cached>);
+  const known = posts.map((p) => {
+    const entry = kept[articleId(p)];
+    return entry?.src === sourceOf(p) ? parseSides(entry.text) : undefined;
+  });
+  const missing = posts.flatMap((_, i) => (known[i] ? [] : [i]));
+  if (missing.length) {
+    try {
+      const opening = await openings();
+      const res = await ai("emoji").chat.completions.create({
+        model: "gpt-4o",
+        temperature: 0,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: DESCRIBE },
+          { role: "user", content: JSON.stringify(missing.map((i) => ({ n: i, title: posts[i].title, subtitle: posts[i].excerpt, opening: opening(posts[i]).slice(0, 1500) }))) },
+        ],
+      });
+      const { articles } = JSON.parse(res.choices[0]?.message?.content ?? "{}") as { articles?: ({ n: number } & Sides)[] };
+      const got: Record<string, Cached> = {};
+      for (const { n, tech, subject } of articles ?? []) {
+        const sides = missing.includes(n) ? parseSides(JSON.stringify({ tech, subject })) : undefined;
+        if (!sides) continue;
+        known[n] = sides;
+        got[articleId(posts[n])] = { src: sourceOf(posts[n]), text: JSON.stringify(sides) };
+      }
+      if (Object.keys(got).length) await writeStore(STORE, { ...(await readStore(STORE, { fresh: true })), ...got });
+    } catch (err) {
+      console.error("article descriptions failed", err);
+    }
+  }
+  // until it is described, an article goes by its own tags and subtitle
+  return posts.map((p, i) => known[i] ?? { tech: [...(p.tech ?? []), p.title].join(", "), subject: [...(p.domains ?? []), p.excerpt].join(", ") });
+}
 
-export async function articleMap(): Promise<ArticleMap> {
-  const { posts, of, via } = await articleVectors();
-  const key = JSON.stringify([via, posts.map((p, i) => [articleHref(p), p.title, tagsOf(p), of[i][0]])]);
-  if (last?.key === key) return last.map;
-  if (posts.length < 6) return { groups: [], articles: [] };
+/** Chosen by hand, else the icon of the project it writes up, else one picked for it. */
+async function iconsFor(posts: Doc[]): Promise<string[]> {
+  const [projects, picks] = await Promise.all([getAllProjects().catch(() => []), readPixelPicks()]);
+  const worn = new Map(projects.map((p) => [repoSlug(p.repo), p.icon]));
+  const asks = posts.map((p) => ({ slug: `article/${articleId(p)}`, name: p.title, text: p.excerpt }));
+  const fixed = posts.map((p, i) => articleIcons[articleId(p)] ?? (p.repo && worn.get(repoSlug(p.repo))) ?? picks.get(asks[i].slug));
+  pickPixelsLater(asks.filter((_, i) => !fixed[i]));
+  return fixed.map((icon, i) => icon || guessPixel(asks[i]));
+}
 
-  // about as many groups as there are articles in each
-  const many = Math.min(8, Math.round(Math.sqrt(posts.length)));
-  const points = trim(of, many);
-  const found = kmeans(points, many);
-  const names = await nameGroups(posts, found);
-  const places = spreadOut(layOut(points, found), 0.085, MAP_RATIO);
-  const map: ArticleMap = {
-    groups: [...new Set(found)]
-      .sort((a, b) => a - b)
-      .map((g) => ({ tag: names[g], count: found.filter((x) => x === g).length })),
+export async function articleMap(): Promise<{ articles: MappedArticle[] }> {
+  const posts = await getTechnicalPosts();
+  if (posts.length < 6) return { articles: [] };
+  const [sides, icons, via] = await Promise.all([describe(posts), iconsFor(posts), embedVia("search")]);
+  const texts = [...sides.map((s) => s.tech), ...sides.map((s) => s.subject), ...ENDS.tech, ...ENDS.subject];
+  const of = await embed(texts, via);
+  const n = posts.length;
+  const [techFrom, techTo, subjectFrom, subjectTo] = of.slice(2 * n);
+  const tech = along(of.slice(0, n), techTo.map((x, j) => x - techFrom[j]));
+  const subject = along(of.slice(n, 2 * n), subjectTo.map((x, j) => x - subjectFrom[j]));
+  const places = spreadOut(tech.map((x, i) => [x, 1 - subject[i]]), 0.105, MAP_RATIO);
+  return {
     articles: posts.map((p, i) => ({
       id: articleId(p),
       title: p.title,
       href: articleHref(p),
-      group: found[i],
+      icon: icons[i],
+      tags: [...new Set<string>([...(p.tech ?? []), ...(p.domains ?? [])])],
       x: Number(places[i][0].toFixed(3)),
       y: Number(places[i][1].toFixed(3)),
     })),
   };
-  last = { key, map };
-  return map;
 }

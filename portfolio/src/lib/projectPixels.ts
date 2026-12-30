@@ -1,4 +1,5 @@
-// A pixel icon for each repo that has no hand-picked one in data/projectIcons.
+// A pixel icon for each repo, or article on the map, that has no hand-picked one
+// in data/projectIcons.
 //
 // New repos used to fall back to an emoji beside a wall of pixel art. Now a
 // model reads what the repo is and names a few things to draw, Icons8's search
@@ -13,7 +14,7 @@
 
 import { ai, aiConfigured } from "@/lib/ai";
 import { after } from "next/server";
-import { pixelNames, pixelSrc, projectIcons } from "@/data/projectIcons";
+import { articleIcons, pixelNames, pixelSrc, projectIcons } from "@/data/projectIcons";
 import { readStore, srcHash, writeStore, type Cached } from "@/lib/genCache";
 
 const PIXEL_STORE = "pixels-v1";
@@ -129,7 +130,7 @@ export async function pickPixels(missing: PixelAsk[]) {
   const current = await readStore(PIXEL_STORE, { fresh: true }).catch(empty);
   const left = missing.filter((ask) => !isName(current[ask.slug]?.text)).slice(0, PER_RUN);
   if (!left.length) return;
-  const used = new Set([...Object.values(projectIcons), ...Object.values(current).map((pick) => pick.text)]);
+  const used = new Set([...Object.values(projectIcons), ...Object.values(articleIcons), ...Object.values(current).map((pick) => pick.text)]);
   const about = left.map((ask, id) => ({ id, name: ask.name, about: ask.text.slice(0, 600) }));
   const got: Record<string, Cached> = {};
   try {

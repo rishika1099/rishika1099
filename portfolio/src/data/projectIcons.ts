@@ -120,6 +120,27 @@ export const projectIcons: Record<string, string> = {
   "validation-set-early-stopping-cost": "stop",
 };
 
+/** The same for articles on the map in Technical Blogs, by the end of their
+ *  Substack address. An article about a project wears the project's icon. */
+export const articleIcons: Record<string, string> = {
+  "when-ai-agents-work-together": "collaborating-in-circle",
+  "your-app-just-went-viral-now-what": "rocket",
+  "it-works-on-my-laptop-now-what": "laptop",
+  "how-ai-agents-work-while-you-sleep": "full-moon",
+  "how-ai-agents-know-before-you-ask": "crystal-ball",
+  "do-ai-models-have-feelings": "like",
+  "system-design-from-a-to-z": "flow-chart",
+  "how-ai-agents-remember-and-forget": "elephant",
+  "is-rag-dead": "jack-o-lantern",
+  "how-ai-agents-look-things-up": "binoculars",
+  "what-ai-agents-pay-attention-to": "visible",
+  "how-ai-agents-think-and-plan": "queen",
+  "how-ai-agents-use-tools": "toolbox",
+  "what-an-ai-agent-actually-is": "robot",
+  "data-science-hiding-behind-my-portfolio": "chat",
+  "machine-learning-from-scratch": "test-tube",
+};
+
 /** Pictures known by name that are not in public/project-icons. */
 const fromIcons8 = new Set([
   "ambulance", "anchor", "apple", "baby", "banana", "bandage", "basketball", "battery",
