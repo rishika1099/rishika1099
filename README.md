@@ -553,6 +553,7 @@ Serving infrastructure, inference efficiency, and the measurement harnesses that
 | [Diet-Coke-Cancer-Risk](https://github.com/rishika1099/Diet-Coke-Cancer-Risk) | A little experiment on GitHub | Python | ![Healthcare](https://img.shields.io/badge/Healthcare-E91E63?style=flat-square) ![Food & Nutrition](https://img.shields.io/badge/Food_%26_Nutrition-FF7043?style=flat-square) ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 | [Take-Your-Time](https://github.com/rishika1099/Take-Your-Time) | A little support when words take time. Tools for people who stutter to hold their turn, share their thoughts, and speak at their own pace. | HTML | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 | [Find-That-Thread](https://github.com/rishika1099/Find-That-Thread) | Ask where a conversation happened and get a cited answer across Slack, Gmail and iMessage. Hybrid BM25 + dense retrieval, cross-encoder reranking, NER identity resolution, permission-aware search. | Python | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
+| [Crisis-Signal-AI-Aided-Emergency-Detection-and-Triage](https://github.com/rishika1099/Crisis-Signal-AI-Aided-Emergency-Detection-and-Triage) | Offline research on US emergency requests, offers of assistance and social networks | Python | ![Machine Learning](https://img.shields.io/badge/Machine_Learning-F57C00?style=flat-square) |
 
 ---
 
