@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { m } from "framer-motion";
 import PageShell from "@/components/PageShell";
 import PageTitle from "@/components/PageTitle";
@@ -21,6 +22,10 @@ export default function ContactClient({
   links: ContactLink[];
   copy?: Record<string, string>;
 }) {
+  const neighbor = copy?.["contact.neighbor"]?.trim();
+  // The picture opens whatever site the editable line links to.
+  const neighborHref = neighbor?.match(/href="(https?:\/\/[^"]+)"/)?.[1];
+
   return (
     <PageShell vibe="rose" className={`${styles.page} flex flex-col items-center text-center`}>
       <m.span
@@ -59,17 +64,36 @@ export default function ContactClient({
 
       <Guestbook copy={copy} contactForm={<ContactForm copy={copy} />} companion={<AnimalVisitor />} />
 
-      {copy?.["contact.neighbor"]?.trim() && (
-        <m.p
+      {neighbor && (
+        <m.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="rich-passage mx-auto mt-12 max-w-xl text-center font-body text-base text-ink-soft [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-ink"
-          dangerouslySetInnerHTML={{ __html: copy["contact.neighbor"] }}
-        />
+          className="mx-auto mt-12 max-w-xl text-center"
+        >
+          <p
+            className="rich-passage font-body text-base text-ink-soft [&_a]:font-semibold [&_a]:underline hover:[&_a]:text-ink"
+            dangerouslySetInnerHTML={{ __html: neighbor }}
+          />
+          {neighborHref && (
+            <a
+              href={neighborHref}
+              target="_blank"
+              rel="noreferrer"
+              className="mx-auto mt-5 block max-w-sm overflow-hidden rounded-3xl soft-card transition-transform hover:-translate-y-1"
+            >
+              <Image
+                src="/neighbors/prajesh.webp"
+                alt={copy?.["contact.neighbor.alt"] ?? ""}
+                width={2000}
+                height={1034}
+                sizes="(max-width: 420px) 90vw, 384px"
+                className="block h-auto w-full"
+              />
+            </a>
+          )}
+        </m.div>
       )}
-
-
     </PageShell>
   );
 }

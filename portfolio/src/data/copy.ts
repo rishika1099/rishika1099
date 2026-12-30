@@ -1343,6 +1343,7 @@ export const copyDefaults: Record<string, CopyBlock> = {
   "contact.form.send": { page: "contact", label: "message send button", text: "send ✦" },
   "contact.form.sent": { page: "contact", label: "message sent confirmation", text: "thank you, your note is on its way ✦" },
   "contact.neighbor": { page: "contact", label: "neighbouring site shout-out", text: "And while you're here, check out <a href=\"https://prajesh.tech/\" target=\"_blank\" rel=\"noreferrer\">this neighboring corner of the internet</a>.<br />(A totally unbiased recommendation, of course. 😌✨)" },
+  "contact.neighbor.alt": { page: "contact", label: "neighbouring site picture description", text: "Homepage of prajesh.tech: Prajesh Kumar's name in large letters beside pixel planets on a starry dark sky" },
   "contact.guestbook.title": { page: "contact", label: "guestbook heading", text: "📖 sign the guestbook" },
   "contact.guestbook.public": { page: "contact", label: "guestbook public-wall badge", text: "🌸 public · anyone can read your note" },
   "contact.guestbook.hint": { page: "contact", label: "guestbook sub-note", text: "a model tags the mood of your note, not you." },
