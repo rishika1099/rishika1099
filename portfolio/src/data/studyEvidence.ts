@@ -98,11 +98,11 @@ export const evidence: Record<string, Evidence> = {
   },
   "federal-eagle-ai-legal-assistant": {
     headline: "Searching all of federal law works when the results are ranked twice.",
-    facts: [["50", "Held-out cases"], ["92%", "Right statute first"], ["50,819", "Sections searched"]],
-    method: "The main test uses 50 scenarios that were written before the search was changed and never used for tuning. A case counts only when a main statute is found. The same cases were then run with parts of the search switched off, to see what each part adds.",
-    reading: "Meaning and keyword search each miss many cases on their own, but the right law is almost always among the 40 candidates. Reranking moves it to the top. The explanations took a second fix: giving the drafter the official text raised the supported share from 55% to 89%.",
+    facts: [["96", "Real cases"], ["94%", "Right statute in the top five"], ["51,015", "Sections searched"]],
+    method: "The main test uses 96 Justice Department press releases. Each story was rewritten without names, charges or citations, and the right answers are the statutes the release cites. The same cases were then run with parts of the search switched off, to see what each part adds.",
+    reading: "Meaning and keyword search each miss about half of the cases on their own, but the right law is almost always among the 40 candidates. Reranking moves it into the top five. Putting it first is still hard: that happens in 56% of cases. A press release may not cite every law that applies, so some of the misses may be fair answers.",
     plots: [
-      { title: "Cases with the right statute ranked first", kind: "units", rows: [["Full system", 46, 50], ["Without reranking", 32, 50], ["Keyword search only", 25, 50], ["Meaning search only", 19, 50], ["No LLM", 4, 50]] },
+      { title: "Real cases with a cited statute in the top five", kind: "units", rows: [["Full system", 90, 96], ["Without reranking", 70, 96], ["Keyword search only", 49, 96], ["Meaning search only", 45, 96], ["No LLM", 29, 96]] },
     ],
   },
   "ruchi-pantry-to-plate-intelligence-platform": {

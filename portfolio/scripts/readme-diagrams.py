@@ -274,24 +274,25 @@ def sentinel():
 
 def federal_eagle():
     d = Diagram("federal-eagle-ai-legal-assistant", "Federal Eagle architecture",
-                "Four agents run in order. Intake turns the story into facts and four to six search queries. Statute search looks through the full U.S. Code "
-                "by meaning, keywords and citation, then reranks the results. Precedent search uses Tavily on trusted legal sites. The drafter writes the "
-                "analysis. Plain code then looks up every citation and replaces each quote with the official text before the Streamlit app shows it.", "THE CITATION CHECK", 3)
-    d.zone(1, 0, 4, 0, "CREWAI · FOUR AGENTS IN ORDER")
-    d.node("user", 0, 0, "USER", "Describe the case", "free text", "io")
-    d.node("intake", 1, 0, "AGENT 1", "Intake", "facts + queries")
-    d.node("law", 2, 0, "AGENT 2", "Find statutes", "search, then rerank")
-    d.node("cases", 3, 0, "AGENT 3", "Find precedents", "up to 3 cases")
-    d.node("draft", 4, 0, "AGENT 4", "Draft the analysis", "elements + document")
-    d.node("db", 2, 1.7, "CHROMADB + SQLITE", "U.S. Code sections", "53 titles + keywords", "store")
-    d.node("web", 3, 1.7, "TAVILY", "Legal websites", "trusted sites only", "ext")
-    d.node("fix", 4, 1.7, "PLAIN CODE", "Check citations", "official text only", "focal")
-    d.node("app", 0, 1.7, "STREAMLIT", "Report + draft", "Word or text export", "io")
-    for a, b in (("user", "intake"), ("intake", "law"), ("law", "cases"), ("cases", "draft")):
-        d.link(a, b)
+                "Intake turns the story into facts and five to ten search queries. Statute search looks through the full U.S. Code by meaning, keywords "
+                "and citation, then reranks the results. Three jobs then run at the same time: a legal analysis, a draft document, and an optional "
+                "precedent search in saved court opinions and on trusted legal sites. A claim check requires an exact quote for every statement in the "
+                "analysis, and plain code confirms each quote. The Streamlit app shows the finished report.", "THE CLAIM CHECK", 4.2, top=48)
+    d.zone(3, 0, 3, 2, "AT THE SAME TIME")
+    d.node("user", 0, 1, "USER", "Describe the case", "free text", "io")
+    d.node("intake", 1, 1, "AGENT 1", "Intake", "facts + queries")
+    d.node("law", 2, 1, "SEARCH", "Find statutes", "search, then rerank")
+    d.node("why", 3, 0, "AGENT 2", "Analyze each law", "elements + fit")
+    d.node("draft", 3, 1, "AGENT 3", "Draft document", "memo or letter")
+    d.node("cases", 3, 2, "SEARCH", "Find precedents", "quotes confirmed")
+    d.node("check", 4, 0, "LLM + PLAIN CODE", "Check every claim", "exact quotes only", "focal")
+    d.node("app", 4, 1, "STREAMLIT", "Report + draft", "Word or text export", "io")
+    d.node("db", 2, 3.2, "CHROMADB + SQLITE", "U.S. Code sections", "53 titles + keywords", "store")
+    d.node("web", 3, 3.2, "SQLITE + TAVILY", "Court opinions", "saved + trusted web", "ext")
+    d.link("user", "intake"); d.link("intake", "law")
+    d.link("law", "why"); d.link("law", "draft"); d.link("law", "cases")
+    d.link("why", "check"); d.link("draft", "app"); d.link("check", "app", "bt"); d.link("cases", "app", "rb")
     d.link("law", "db", "bt", "SEARCH"); d.link("cases", "web", "bt", "SEARCH", style="ext")
-    d.link("draft", "fix", "bt")
-    d.link("fix", "app", "bb", "CHECKED REPORT", via=294)
     return d
 
 

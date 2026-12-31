@@ -289,7 +289,7 @@ A few of the projects showcased on the Work tab:
   ([code](https://github.com/rishika1099/Colon-Cancer-Trial-Causal-Analysis) ·
   [writeup](https://open.substack.com/pub/rishika1099/p/prediction-vs-causation))
 - **Federal Eagle: AI Legal Assistant**. A multi-agent CrewAI system for U.S. federal legal
-  analysis: semantic USC retrieval, precedent search, elements analysis, draft generation.
+  analysis: search over the full U.S. Code, court precedents, checked claims, draft generation.
   ([code](https://github.com/rishika1099/Federal-Eagle-AI-Legal-Assistant) ·
   [demo](https://federal-eagle.streamlit.app/))
 - **This portfolio**. The site itself: RAG chatbot with a knowledge graph, semantic search, embeddings galaxy,

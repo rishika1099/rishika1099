@@ -217,32 +217,33 @@ const studies: Record<string, Study> = {
   },
   "federal-eagle-ai-legal-assistant": {
     problem: "A plain-language scenario rarely names the statute a reader needs to look up.",
-    contribution: "I built a CrewAI workflow that separates intake, statute retrieval, precedent search and drafting.",
+    contribution: "I built a legal research app where three agents handle intake, analysis and drafting, and regular code does the searching and quoting.",
     stages: [
       ["Intake", [
         "The first agent turns the story into facts, a case type and reasons it may be federal.",
-        "It also writes four to six search queries, because a plain story rarely uses the law's own words.",
+        "It also writes five to ten search queries, because a plain story rarely uses the law's own words.",
+        "If the problem is local or too vague, the report says so.",
       ]],
-      ["Research", [
+      ["Find the law", [
         "Every query searches the full U.S. Code three ways: by meaning, by keywords (BM25) and by exact citation.",
-        "The rankings are merged into 40 candidates. A model then re-ranks them and keeps the best eight, and the agent picks three to five.",
-        "A separate agent looks for precedent through Tavily, limited to trusted legal sites, and returns up to three opinions or none.",
+        "The rankings are merged into 40 candidates. Gemini then re-ranks them and keeps the best five.",
+        "No agent sits in this step, so the search always runs the same way.",
       ]],
-      ["Draft", [
-        "The drafter gets the official text of each statute and the user's own words.",
-        "It explains why each law may apply and writes an educational summary.",
-        "All four agents run in order at temperature zero.",
+      ["Analyze, draft and find cases", [
+        "Three jobs run at the same time. One agent explains why each law may apply and which facts are missing.",
+        "Another agent writes the memo, letter or outline.",
+        "Code looks for up to three court decisions in 38,698 saved federal opinions and on trusted legal sites. A decision is dropped unless its quote is found word for word in the opinion.",
       ]],
-      ["Check citations", [
-        "A final step in plain code looks up every cited statute.",
-        "It replaces the quote with the official text and flags any citation that does not exist.",
+      ["Check every claim", [
+        "A second model call looks for mistakes in each explanation, corrects them and backs each statement with a quote.",
+        "Code confirms every quote, and copies citations, titles and excerpts straight from the U.S. Code.",
         "The report can then be exported to Word or text.",
       ]],
     ],
-    decision: "Separate agents make each stage easier to evaluate, at the cost of more calls and handoffs.",
-    results: "On 50 held-out cases, search put the right statute first 92% of the time and always in the top five. Every cited statute exists in the U.S. Code, and 89% of explanations were fully supported.",
-    lesson: "Finding the right law is not the same as explaining it. At first only 55% of explanations were supported, because the drafter saw just the start of each law.",
-    next: "I’d have a lawyer review the test cases, then make the explanations more specific.",
+    decision: "Search and precedents are fixed steps, so code runs them. Agents are kept for the parts that need judgment.",
+    results: "On 96 real Justice Department cases, a statute the prosecutors cited was in the top five 94% of the time and ranked first 56% of the time. A typical case takes about 25 seconds and costs about five cents.",
+    lesson: "Finding the right law is not the same as explaining it. Every statute the app cites is real, but 85% of its explanations were fully supported by the facts.",
+    next: "I’d have a lawyer review the answers, test the full app on real cases, and warn when a precedent was later overruled.",
   },
   "ruchi-pantry-to-plate-intelligence-platform": {
     problem: "Picking a recipe is easy until the pantry, dietary goals and the rest of the week all need to line up.",

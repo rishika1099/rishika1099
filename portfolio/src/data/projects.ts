@@ -171,7 +171,7 @@ export const projects: Project[] = [
     name: "Federal Eagle: AI Legal Assistant",
     emoji: "🦅",
     blurb:
-      "A multi-agent CrewAI system for U.S. federal legal analysis: semantic USC retrieval, precedent search, elements analysis, and draft generation.",
+      "Describe a situation in plain English and it finds the U.S. federal laws that may apply, explains why, looks for related court cases and drafts a memo. Every quote is checked word for word.",
     categories: ["Agentic AI", "Generative AI"],
     domains: ["Legal"],
     repo: gh("Federal-Eagle-AI-Legal-Assistant"),
