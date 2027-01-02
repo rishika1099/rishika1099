@@ -9,8 +9,11 @@ import { putStore, readStore, srcHash, type Cached } from "@/lib/genCache";
 import { richToText } from "@/lib/richHtml";
 import { getSubstackChunks } from "@/lib/substack";
 import { repoSlug } from "@/lib/projectOverrides";
+import { embedHere } from "@/lib/minilm";
+import { OWN_MIN, ownVectors, paid, WORDS_ADD } from "@/lib/ownVectors";
 import { getTechnicalPosts, projectArticles } from "@/lib/technicalPosts";
 import { dot, normalize } from "@/lib/vectors";
+import { wordMatch } from "@/lib/wordSearch";
 import { SHELF_MEANING, SHELVES, shelfOf, type Shelf } from "@/data/articleShelves";
 
 const MODEL = "text-embedding-3-small";
@@ -43,20 +46,27 @@ const summary = (p: Doc) => `${p.title}. ${p.excerpt}${p.repo ? ` It links to he
 
 /** The articles that match a phrase, closest first, as article ids. */
 export async function searchArticles(query: string): Promise<string[]> {
-  const [posts, opening, via] = await Promise.all([getTechnicalPosts(), openings(), embedVia("search")]);
-  const texts = posts.map((p) =>
-    [p.title, p.excerpt, ...(p.domains ?? []), ...(p.tech ?? []), opening(p).slice(0, 1200)].join(". "),
-  );
-  const [of, asked] = await Promise.all([
-    embed(texts, via),
-    ai("search").embeddings.create({ model: MODEL, input: query, via }),
-  ]);
-  const q = normalize(asked.data[0].embedding);
-  const hits = posts
-    .map((p, i) => ({ id: articleId(p), score: comparableScore(dot(q, of[i]), via) }))
-    .sort((a, b) => b.score - a.score);
+  const [posts, opening] = await Promise.all([getTechnicalPosts(), openings()]);
+  const tags = (p: Doc) => [...(p.domains ?? []), ...(p.tech ?? [])];
+  const texts = posts.map((p) => [p.title, p.excerpt, ...tags(p), opening(p).slice(0, 1200)].join(". "));
+
+  const byPaid = async () => {
+    const via = await embedVia("search");
+    const asked = await ai("search").embeddings.create({ model: MODEL, input: query, via });
+    const q = normalize(asked.data[0].embedding);
+    return { min: MIN_SCORE, scores: (await embed(texts, via)).map((v) => comparableScore(dot(q, v), via)) };
+  };
+  const byOwn = async () => {
+    const items = posts.map((p, i) => ({ id: articleId(p), text: texts[i] }));
+    const [[q], of] = await Promise.all([embedHere([query]), ownVectors("own-vectors-articles", items)]);
+    const words = wordMatch(query, posts.map((p) => ({ title: [p.title, ...tags(p)].join(". "), text: `${p.excerpt} ${opening(p).slice(0, 1200)}` })));
+    return { min: OWN_MIN, scores: of.map((v, i) => (v ? dot(q, v) : 0) + WORDS_ADD * words[i]) };
+  };
+  const { min, scores } = (await paid(byPaid)) ?? (await byOwn());
+
+  const hits = posts.map((p, i) => ({ id: articleId(p), score: scores[i] })).sort((a, b) => b.score - a.score);
   return hits
-    .filter((hit) => hit.score >= Math.max(MIN_SCORE, hits[0].score * CLOSE_TO_BEST))
+    .filter((hit) => hit.score >= Math.max(min, hits[0].score * CLOSE_TO_BEST))
     .slice(0, 8)
     .map((hit) => hit.id);
 }

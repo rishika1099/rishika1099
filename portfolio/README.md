@@ -140,6 +140,10 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   failed call goes to OpenAI. Vectors from the two are never mixed, and Google's similarity
   scores are mapped onto OpenAI's scale, so one set of cutoffs works for both. Poem art always
   uses OpenAI's image model. (`src/lib/ai.ts`, `src/lib/aiRoutes.ts`)
+- **Search that stays up.** When neither provider can be reached, search, "find similar" and the
+  galaxy use a small model that runs on the site itself (**MiniLM** in WebAssembly), plus word
+  matching for exact terms like "java". On 26 test phrases it put a right project first for 23,
+  Gemini for all 26, and words alone for 18, so it is the backup and not the default.
 - **GitHub project discovery.** The Work page checks public repositories hourly.
   To surface team projects, it includes forks with a description and a push more
   than a day after the fork was created. This timing rule is a heuristic.

@@ -371,7 +371,11 @@ function embedFor(feature?: AiFeature) {
         throw e;
       }
     }
-    const res = await oa().embeddings.create({ model: "text-embedding-3-small", input });
+    // search has a model of its own to turn to, so it doesn't wait for a second try
+    const res = await oa().embeddings.create(
+      { model: "text-embedding-3-small", input },
+      feature === "search" ? { maxRetries: 0, timeout: 15_000 } : undefined,
+    );
     return { data: res.data.map((d) => ({ embedding: d.embedding })) };
   };
 }

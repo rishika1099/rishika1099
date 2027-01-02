@@ -61,6 +61,21 @@ const nextConfig: NextConfig = {
   // no "X-Powered-By: Next.js", which only helps someone matching the site to
   // a published vulnerability
   poweredByHeader: false,
+  // The embedding model (lib/minilm.ts) finds its WebAssembly file beside its own
+  // code, so it stays a package, and that file and the model go along with every
+  // route that can search.
+  serverExternalPackages: ["onnxruntime-web"],
+  outputFileTracingIncludes: Object.fromEntries(
+    ["/api/search-projects", "/api/related-projects", "/api/project-map", "/api/search-articles", "/api/tailor"].map((route) => [
+      route,
+      [
+        "./models/minilm/*",
+        "./node_modules/onnxruntime-web/dist/ort.node.min.mjs",
+        "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+        "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+      ],
+    ]),
+  ),
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.dog.ceo" },
