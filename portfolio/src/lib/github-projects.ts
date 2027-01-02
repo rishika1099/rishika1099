@@ -1,5 +1,5 @@
 import { byFeaturedOrder, projects as curated, type Project } from "@/data/projects";
-import { categorizeAll, unsaidArea, detectDomains, repoText, reviewedAreas, workedOn } from "@/lib/tagRules";
+import { categorizeAll, markCoauthored, unsaidArea, detectDomains, repoText, reviewedAreas, workedOn } from "@/lib/tagRules";
 import { getProjectOverrides, repoSlug } from "@/lib/projectOverrides";
 import { pickEmojisLater, readEmojiPicks, type EmojiAsk } from "@/lib/projectEmoji";
 import { guessPixel, pickPixelsLater, readPixelPicks } from "@/lib/projectPixels";
@@ -137,6 +137,7 @@ interface GhRepo {
   fork: boolean;
   created_at?: string;
   pushed_at?: string;
+  coauthored?: boolean;
 }
 
 /**
@@ -170,15 +171,16 @@ async function fetchRepos(): Promise<GhRepo[]> {
     // quietly serves an older one: a cache twelve days stale was how this was
     // noticed, with new repositories missing from the roles that pin them.
     const token = process.env.GITHUB_TOKEN;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
     const byName = new Map<string, GhRepo>();
     for (let page = 1; ; page++) {
       const res = await fetch(
         `https://api.github.com/users/${GH_USER}/repos?per_page=100&sort=updated&page=${page}`,
         {
-          headers: {
-            Accept: "application/vnd.github+json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
+          headers,
           next: { revalidate: 3600 },
         },
       );
@@ -188,6 +190,11 @@ async function fetchRepos(): Promise<GhRepo[]> {
       if (!res.headers.get("link")?.includes('rel="next"')) break;
     }
     const repos = [...byName.values()];
+    await markCoauthored(repos, GH_USER, async (path) => {
+      const res = await fetch(`https://api.github.com/${path}`, { headers, next: { revalidate: 86400 } });
+      if (!res.ok) throw new Error(`GitHub ${path}: ${res.status}`);
+      return res.json();
+    });
     repoCache = { at: Date.now(), repos };
     reposComplete = true;
     return repos;

@@ -145,8 +145,9 @@ Latest results live in [`docs/EVALUATIONS.md`](docs/EVALUATIONS.md).
   matching for exact terms like "java". On 26 test phrases it put a right project first for 23,
   Gemini for all 26, and words alone for 18, so it is the backup and not the default.
 - **GitHub project discovery.** The Work page checks public repositories hourly.
-  To surface team projects, it includes forks with a description and a push more
-  than a day after the fork was created. This timing rule is a heuristic.
+  To surface team projects, it includes forks with a description that she worked on:
+  either a push more than a day after the fork was created, or at least a tenth of the
+  commits on the original. Both are heuristics.
   Keywords and topics suggest technical areas and domains. For example, "stuttering"
   and "Take Your Time" both match Accessibility. (`src/lib/github-projects.ts`)
 - **Auto-pulled blog with zero-shot tagging.** New Substack posts flow into the Technical

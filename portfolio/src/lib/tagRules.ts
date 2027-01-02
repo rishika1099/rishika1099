@@ -119,6 +119,8 @@ interface Repo {
   fork?: boolean;
   created_at?: string;
   pushed_at?: string;
+  /** a fork whose original she helped build (markCoauthored) */
+  coauthored?: boolean;
 }
 
 /** What a repo is tagged from. */
@@ -132,14 +134,47 @@ const replaced = new Set([
   "prescribed-motion-exercise-recommendation-llm", // Athlete-Training-Assistant
 ]);
 
-// A fork counts as her project once she has done work in it: team projects
-// live in a teammate's account and are forked here, then pushed to for weeks.
-// A fork she never pushed to (a tutorial, a library she starred the hard way)
-// stays out.
+// A fork counts as her project once she has done work in it. Some team projects
+// are forked here and then pushed to for weeks; others are built in a lab's or a
+// teammate's account and only forked to keep a copy. A fork she did neither with
+// (a tutorial, a library she wanted to read) stays out.
 const DAY_MS = 24 * 60 * 60 * 1000;
+const pushedTo = (r: Repo): boolean =>
+  !!r.created_at && !!r.pushed_at && Date.parse(r.pushed_at) - Date.parse(r.created_at) > DAY_MS;
+
 export function workedOn(r: Repo): boolean {
   if (replaced.has(r.name.toLowerCase())) return false;
   if (!r.fork) return true;
-  if (!r.description || !r.created_at || !r.pushed_at) return false;
-  return Date.parse(r.pushed_at) - Date.parse(r.created_at) > DAY_MS;
+  return !!r.description && (pushedTo(r) || !!r.coauthored);
+}
+
+// Her share of the original's commits that makes it hers too. One small fix to
+// a big library is a contribution, and not a project of hers.
+const SHARE = 0.1;
+const lastKnown = new Map<string, boolean>();
+
+/**
+ * Marks the forks whose original she helped build. `get` reads a GitHub API
+ * path; when it fails, the fork keeps the last answer there was.
+ */
+export async function markCoauthored(repos: Repo[], user: string, get: (path: string) => Promise<unknown>): Promise<void> {
+  await Promise.all(
+    repos
+      .filter((r) => r.fork && r.description && !pushedTo(r))
+      .map(async (r) => {
+        try {
+          const { parent } = (await get(`repos/${user}/${r.name}`)) as { parent?: { full_name: string } };
+          const people = (parent ? await get(`repos/${parent.full_name}/contributors?per_page=100`) : []) as {
+            login?: string;
+            contributions: number;
+          }[];
+          const all = people.reduce((n, p) => n + p.contributions, 0);
+          const hers = people.find((p) => p.login?.toLowerCase() === user.toLowerCase())?.contributions ?? 0;
+          lastKnown.set(r.name, hers > 0 && hers >= all * SHARE);
+        } catch {
+          // GitHub didn't answer
+        }
+        r.coauthored = lastKnown.get(r.name) ?? false;
+      }),
+  );
 }

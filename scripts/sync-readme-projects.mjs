@@ -8,6 +8,7 @@
 // Skip a repo by giving it the topic `no-readme`, or by archiving it.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { markCoauthored, workedOn } from "../portfolio/src/lib/tagRules.ts";
 import { ARTICLES_BLOCK, badge } from "./readme-tags.mjs";
 
 const USER = process.env.GH_USER || "rishika1099";
@@ -55,6 +56,7 @@ const DOMAIN_RULES = [
   ["Agriculture", /\b(plant|crop|agricultur|farm|soil)/i],
   ["Food & Nutrition", /\b(food|recipe|nutrition|diet|meal|cook|pantry|wine)/i],
   ["Public Sector", /\b(public|government|policy|civic|municipal)/i],
+  ["Climate", /\b(climat|ocean|carbon emission|greenhouse)/i],
   ["Internet of Things", /\b(iot|sensor|arduino|esp32|raspberry ?pi|mqtt|embedded)/i],
 ];
 
@@ -171,10 +173,17 @@ async function main() {
     [...md.replace(ARTICLES_BLOCK, "").matchAll(/github\.com\/rishika1099\/([A-Za-z0-9_.-]+)/g)].map((m) => m[1].replace(/\)$/, "")),
   );
 
-  const repos = (await fetchRepos()).filter(
+  const all = await fetchRepos();
+  await markCoauthored(all, USER, async (path) => {
+    const res = await fetch(`https://api.github.com/${path}`, {
+      headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    if (!res.ok) throw new Error(`GitHub ${path}: ${res.status}`);
+    return res.json();
+  });
+  const repos = all.filter(
     (r) =>
-      // a fork counts once she has pushed work to it (team projects are forked here)
-      (!r.fork || (r.description && Date.parse(r.pushed_at) - Date.parse(r.created_at) > 864e5)) &&
+      workedOn(r) && // the site's own rule for team projects, which are forks here
       !r.archived &&
       !r.private &&
       r.name.toLowerCase() !== USER.toLowerCase() &&

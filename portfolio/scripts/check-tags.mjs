@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { projects as curated } from "../src/data/projects.ts";
 import { toolsIn } from "../src/lib/projectGraph.ts";
-import { areasIn, repoText, reviewedAreas, tagCounts, workedOn } from "../src/lib/tagRules.ts";
+import { areasIn, markCoauthored, repoText, reviewedAreas, tagCounts, workedOn } from "../src/lib/tagRules.ts";
 
 const USER = "rishika1099";
 const REPO = process.env.GITHUB_REPOSITORY ?? `${USER}/${USER}`;
@@ -70,7 +70,9 @@ const overrides = JSON.parse(
 );
 const written = new Set(curated.map((p) => p.repo.split("/").pop().toLowerCase()));
 
-const repos = (await allPages(`users/${USER}/repos?sort=created`)).filter((r) => {
+const all = await allPages(`users/${USER}/repos?sort=created`);
+await markCoauthored(all, USER, github);
+const repos = all.filter((r) => {
   const s = r.name.toLowerCase();
   return workedOn(r) && s !== USER && !written.has(s);
 });
