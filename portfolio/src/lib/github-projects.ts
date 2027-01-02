@@ -218,7 +218,7 @@ export async function getAllProjects(): Promise<Project[]> {
     .map((r) => {
       const text = repoText(r);
       const slug = r.name.toLowerCase();
-      const categories = reviewedAreas[slug] ?? categorizeAll(text);
+      const categories = reviewedAreas[slug] ?? categorizeAll(text, 3, "Software Engineering");
       // The declaration is a multilingual test corpus, not the project domain.
       const domains = slug === "tokenizer-cost-across-languages" ? [] : detectDomains(text);
       const tags = (r.topics?.length ? r.topics.slice(0, 4) : [r.language])

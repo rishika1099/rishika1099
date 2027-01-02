@@ -1,7 +1,7 @@
 name: Check project tags
 
 # A new repo is tagged from its name, description and topics. When those say too
-# little it is filed under Machine Learning without a word, and goes missing from
+# little it is filed under Software Engineering without a word, and goes missing from
 # the Work filters and the chatbot's lists. This finds those once a week and
 # keeps one issue open with topics to paste. It never edits a repo itself.
 

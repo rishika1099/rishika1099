@@ -294,6 +294,9 @@ export default function WorkGallery({
               something wilted while searching. try again in a moment? ✦
             </p>
           )}
+          {hits[0]?.byWords && (
+            <p className="mt-2 font-body text-sm text-ink-soft">{t("work.action.searchWords")}</p>
+          )}
           {status === "done" && hits.length === 0 && (
             <p className="mt-4 font-body text-ink-soft">
               nothing bloomed for that phrase ✦
@@ -315,7 +318,7 @@ export default function WorkGallery({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <ProjectHeading project={p} />
-                    <ScoreBadge score={p.score} />
+                    {!p.byWords && <ScoreBadge score={p.score} />}
                   </div>
                   <CardBody p={p} blurb={blurbFor(p)} />
                 </m.article>

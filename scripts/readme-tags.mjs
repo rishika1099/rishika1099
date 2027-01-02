@@ -30,6 +30,7 @@ const BADGE = {
   "Responsible AI": "Responsible_AI-00897B",
   "Reinforcement Learning": "Reinforcement_Learning-C0CA33",
   "Web Development": "Web_Development-26A69A",
+  "Software Engineering": "Software_Engineering-689F38",
   "Data & Cloud": "Data_%26_Cloud-546E7A",
   Sports: "Sports-EF6C00",
 };

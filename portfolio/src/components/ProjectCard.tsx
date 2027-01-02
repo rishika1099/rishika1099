@@ -120,6 +120,8 @@ export interface SearchHit {
   categories: Category[];
   domains?: Domain[];
   score: number;
+  /** found by its words, while search by meaning is unavailable */
+  byWords?: boolean;
 }
 
 export type SearchStatus = "idle" | "loading" | "done" | "error" | "off";

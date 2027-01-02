@@ -61,6 +61,7 @@ export const featureCopyDefaults: Record<string, CopyBlock> = {
   "work.action.relatedError": { page: "work", label: "Similar projects unavailable", text: "Couldn’t load similar projects. Please try again." },
   "work.action.rewriteError": { page: "work", label: "Rewrite unavailable", text: "Couldn’t load this version. Showing the default description." },
   "work.action.searchNote": { page: "work", label: "Search explanation", text: "semantic search · projects are ranked by how closely their meaning matches your phrase ✦" },
+  "work.action.searchWords": { page: "work", label: "Search by words (shown while the AI is unavailable)", text: "matching your words for now, not their meaning ✦" },
   "work.action.similar": { page: "work", label: "Similar projects action", text: "find similar" },
   "work.action.ask": { page: "work", label: "Project chat action", text: "ask about this" },
   "work.action.short.similar": { page: "work", label: "Similar projects on narrow cards", text: "similar" },

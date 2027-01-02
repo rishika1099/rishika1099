@@ -1,11 +1,14 @@
 import { ai, comparableScore, embedVia } from "@/lib/ai";
 type AI = ReturnType<typeof ai>;
-import { getAllProjects } from "@/lib/github-projects";
+import { readStore, srcHash, writeStore } from "@/lib/genCache";
+import { getAllProjects, reposAreComplete } from "@/lib/github-projects";
 import { withFittedBlurbs } from "@/lib/fittedBlurbs";
 import { getReadmeSnippet } from "@/lib/github-readme";
 import { richToText } from "@/lib/richHtml";
+import { repoSlug } from "@/lib/projectOverrides";
 import type { Project } from "@/data/projects";
 import { dot, normalize, topEigen } from "@/lib/vectors";
+import { wordMatch } from "@/lib/wordSearch";
 
 export interface SearchHit {
   name: string;
@@ -21,6 +24,8 @@ export interface SearchHit {
   score: number; // cosine similarity, 0..1
   /** whether she wrote this project up, for callers that rank on more than cosine */
   curated?: boolean;
+  /** found by its words, so the score is not a cosine */
+  byWords?: boolean;
 }
 
 function projectText(p: Project, readme = ""): string {
@@ -63,6 +68,55 @@ async function ensureCache(openai: AI) {
   return { projects, via, vectors: projects.map(p => next.get(p.repo)!.vector) };
 }
 
+// When the embeddings can't be had (the account is out of credit, the provider is
+// down), search goes by words instead of failing, and tries again after a while
+// rather than making every visitor wait for the same refusal.
+const RETRY_MS = 2 * 60 * 1000;
+let wordsUntil = 0;
+
+async function byMeaning<T>(find: () => Promise<T>): Promise<T | null> {
+  if (Date.now() < wordsUntil) return null;
+  const via = await embedVia("search");
+  try {
+    return await find();
+  } catch (err) {
+    // a failed Gemini call hands the next one to OpenAI, which may well answer
+    if ((await embedVia("search")) !== via) {
+      try {
+        return await find();
+      } catch {
+        // neither
+      }
+    }
+    console.error("embeddings unavailable, going by words", err);
+    wordsUntil = Date.now() + RETRY_MS;
+    return null;
+  }
+}
+
+/** The projects that mention most of a phrase, best first. */
+async function byWords(phrase: string, topN: number, except?: string): Promise<SearchHit[]> {
+  const projects = await getAllProjects();
+  const readmes = await Promise.all(projects.map((p) => getReadmeSnippet(p.repo)));
+  const scores = wordMatch(
+    phrase,
+    projects.map((p, i) => ({
+      title: [p.name, ...(p.categories ?? []), ...(p.domains ?? []), ...(p.tags ?? [])].join(" . "),
+      text: `${richToText(p.blurb)} . ${readmes[i]}`,
+    })),
+  );
+  const ranked = projects
+    .map((p, i) => ({ p, score: scores[i] }))
+    .filter((r) => r.score > 0 && r.p.name !== except)
+    .sort((a, b) => b.score - a.score);
+  return withFittedBlurbs(
+    ranked
+      .filter((r) => r.score >= ranked[0].score / 2)
+      .slice(0, topN)
+      .map(({ p, score }) => ({ ...toHit(p, score), byWords: true })),
+  );
+}
+
 function toHit(p: Project, score: number): SearchHit {
   return {
     name: p.name,
@@ -81,6 +135,10 @@ function toHit(p: Project, score: number): SearchHit {
 }
 
 export async function searchProjects(query: string, topN = 8): Promise<SearchHit[]> {
+  return (await byMeaning(() => searchByMeaning(query, topN))) ?? byWords(query, topN);
+}
+
+async function searchByMeaning(query: string, topN: number): Promise<SearchHit[]> {
   const openai = ai("search");
   const { projects, vectors, via } = await ensureCache(openai);
 
@@ -99,6 +157,13 @@ export async function searchProjects(query: string, topN = 8): Promise<SearchHit
 // Projects most similar to a given one (by name), excluding itself. No query
 // embedding needed, it reuses the cached project vectors.
 export async function relatedProjects(name: string, k = 3): Promise<SearchHit[]> {
+  const near = await byMeaning(() => relatedByMeaning(name, k));
+  if (near) return near;
+  const p = (await getAllProjects()).find((p) => p.name === name);
+  return p ? byWords(projectText(p), k, name) : [];
+}
+
+async function relatedByMeaning(name: string, k: number): Promise<SearchHit[]> {
   const openai = ai("search");
   const { projects, vectors, via } = await ensureCache(openai);
   const idx = projects.findIndex((p) => p.name === name);
@@ -217,27 +282,63 @@ function pcaModel(vectors: number[][]): PcaModel {
   return { coords, place };
 }
 
+// The last map that could be worked out, by repo. It stands in while the
+// embeddings can't be had, and a project newer than it joins once they can.
+const PLACES = "project-map-v1";
+type Places = Record<string, [number, number]>;
+
+async function keepPlaces(points: GalaxyPoint[]) {
+  const places: Places = Object.fromEntries(
+    points.map((p) => [repoSlug(p.repo), [Number(p.x.toFixed(3)), Number(p.y.toFixed(3))]]),
+  );
+  const text = JSON.stringify(places);
+  const src = srcHash(text);
+  if ((await readStore(PLACES)).map?.src !== src) await writeStore(PLACES, { map: { src, text } });
+}
+
+async function keptMap(): Promise<GalaxyData | null> {
+  const kept = (await readStore(PLACES)).map;
+  if (!kept) return null;
+  const places = JSON.parse(kept.text) as Places;
+  const points = (await getAllProjects()).flatMap((p) => {
+    const at = places[repoSlug(p.repo)];
+    return at ? [toPoint(p, at)] : [];
+  });
+  return { points, areas: [...new Set(points.map((p) => p.category))] };
+}
+
+const toPoint = (p: Project, at?: [number, number]): GalaxyPoint => ({
+  name: p.name,
+  emoji: p.emoji,
+  icon: p.icon,
+  category: p.categories[0] ?? "Machine Learning",
+  domains: p.domains ?? [],
+  repo: p.repo,
+  demo: p.demo,
+  x: at?.[0] ?? 0.5,
+  y: at?.[1] ?? 0.5,
+});
+
+/** The map, or the last good one when it can't be worked out. Placing a visitor's own phrase needs the real thing. */
+export async function projectMap(query?: string): Promise<GalaxyData> {
+  const data = (await byMeaning(() => mapByMeaning(query))) ?? (query?.trim() ? null : await keptMap());
+  if (!data) throw new Error("no embeddings and no map kept");
+  return data;
+}
+
 // 2D map of every project from its embedding (PCA), colored by its real
 // technical area so nothing is mislabeled by fuzzy clustering. When `query` is
 // given, its embedding is projected into the same frame as a "you are here"
 // star, with the single nearest project (by cosine) called out.
-export async function projectMap(query?: string): Promise<GalaxyData> {
+async function mapByMeaning(query?: string): Promise<GalaxyData> {
   const openai = ai("search");
   const { projects, vectors, via } = await ensureCache(openai);
   const model = pcaModel(vectors);
   const coords = model.coords;
 
-  const points: GalaxyPoint[] = projects.map((p, i) => ({
-    name: p.name,
-    emoji: p.emoji,
-    icon: p.icon,
-    category: p.categories[0] ?? "Machine Learning",
-    domains: p.domains ?? [],
-    repo: p.repo,
-    demo: p.demo,
-    x: coords[i]?.[0] ?? 0.5,
-    y: coords[i]?.[1] ?? 0.5,
-  }));
+  const points = projects.map((p, i) => toPoint(p, coords[i]));
+  // not from half a list, which is what an unanswered GitHub call leaves
+  if (reposAreComplete()) await keepPlaces(points).catch(() => {});
 
   const areas = Array.from(new Set(points.map((p) => p.category)));
   const data: GalaxyData = { points, areas };

@@ -19,7 +19,7 @@ const RULES: [Category, RegExp][] = [
   ["High Performance Machine Learning", /\b(triton|cuda|gpu|quantiz\w*|kv cache|hpc|kernels?|inference (?:opt\w*|profiler)|throughput|shape bucketing|training parallelism|speculative decoding|inference time compute|local llm inference)\b/i],
   ["Causal Inference", /\b(causal|counterfactuals?|treatment effects?|mediation|confound\w*|synthetic control|negative control|target trial)\b/i],
   ["Generative AI", /\b(rag|llms?|gpt\w*|generative|diffusion models?|stable diffusion|dall e|gemini|claude|chatbots?|prompting|retrieval augmented|speculative decoding|text to image)\b/i],
-  ["Computer Vision", /\b(vision|cnn|resnet\w*|vgg\w*|yolo\w*|segmentation|object detection|x ray|ct scan|image (?:datasets?|watermark\w*|classification|analysis)|camera trap|jpeg|histopathology|hand eye calibration)\b/i],
+  ["Computer Vision", /\b(vision|cnn|resnet\w*|vgg\w*|yolo\w*|segmentation|object detection|x ray|ct scan|image (?:datasets?|watermark\w*|classification|analysis|processing)|camera trap|jpeg|histopathology|hand eye calibration)\b/i],
   ["NLP", /\b(nlp|sentiment|language models?|bert|tokeniz\w*|summari[sz]\w*|translation\w*|fake news|bm25|term (?:meaning )?drift|keyword rules|underspecified question|authorship|intent router)\b/i],
   ["Statistical Modeling", /\b(statistic\w*|hypothesis testing|bayesian|regression analysis|confidence intervals?|a\/?b test\w*|randomized|false positive rate|calibration curves|dawid skene|placebo permutation|power analysis|fisher information)\b/i],
   ["Predictive Analysis", /\b(forecast\w*|prediction|predictor|predicting|churn|risk scoring|time series)\b/i],
@@ -29,6 +29,7 @@ const RULES: [Category, RegExp][] = [
   ["Databases", /\b(databases?|postgresql|mongodb|chromadb|mysql)\b/i],
   ["Data & Cloud", /\b(cloud computing|data engineering|databricks|apache spark|aws|google cloud)\b/i],
   ["Web Development", /\b(web development|web app|react(?:\.js)?|next\.js|fastapi|tailwind|chrome extension|llm gateway)\b/i],
+  ["Software Engineering", /\b(software engineering|(?:java|c) programming|operating systems?|cpu schedul\w*|compilers?)\b/i],
 ];
 
 export function categorize(text: string): Category {
@@ -41,9 +42,9 @@ export function areasIn(text: string): Category[] {
   return RULES.filter(([, re]) => re.test(input)).map(([c]) => c);
 }
 
-export function categorizeAll(text: string, max = 3): Category[] {
+export function categorizeAll(text: string, max = 3, otherwise: Category = "Machine Learning"): Category[] {
   const hits = areasIn(text);
-  return hits.length ? hits.slice(0, max) : ["Machine Learning"];
+  return hits.length ? hits.slice(0, max) : [otherwise];
 }
 
 const DOMAIN_RULES: [Domain, RegExp][] = [
@@ -85,6 +86,13 @@ export const reviewedAreas: Partial<Record<string, Category[]>> = {
   "bank-complaint-refund-queue": ["Predictive Analysis", "Machine Learning", "Generative AI"],
   "nyc-rental-building-record-check": ["Data & Cloud", "Generative AI"],
   "scanner-invariant-histopathology": ["Computer Vision", "Deep Learning"],
+  "ocean-co2-data-valuation": ["Machine Learning"],
+  "resume-screening-and-ranking": ["Machine Learning"],
+  "crisis-signal-ai-aided-emergency-detection-and-triage": ["Machine Learning"],
+  "validation-set-early-stopping-cost": ["Machine Learning"],
+  "failed-training-run-diagnosis": ["Machine Learning"],
+  "data-ordering-vs-shuffling-test": ["Machine Learning"],
+  "exercise-form-feedback": ["Machine Learning"],
 };
 
 /** How often a text uses the words of each area and domain, most first: for suggesting tags from a readme. */

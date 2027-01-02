@@ -19,7 +19,11 @@ type AI = ReturnType<typeof ai>;
 import { type Category, type Domain } from "@/data/projects";
 import { dot, normalize } from "@/lib/vectors";
 
-export const CATEGORY_PROTOS: Record<Category, string[]> = {
+/** What an article can be about. Software Engineering is for coding projects only:
+ *  her articles on how systems are built go under Data & Cloud. */
+type Topic = Exclude<Category, "Software Engineering">;
+
+export const CATEGORY_PROTOS: Record<Topic, string[]> = {
   "Generative AI": [
     "large language models and RAG retrieval",
     "prompting chatbots and text generation",
@@ -177,7 +181,7 @@ async function ensureProtos(openai: AI) {
   // rebuilt when the embedding provider changes, since the two do not compare
   const via = await embedVia("search");
   if (protoCache && protoCache.via === via) return protoCache;
-  const catKeys = Object.keys(CATEGORY_PROTOS) as Category[];
+  const catKeys = Object.keys(CATEGORY_PROTOS) as Topic[];
   const domKeys = Object.keys(DOMAIN_PROTOS) as Domain[];
   const flat = [
     ...catKeys.flatMap((k) => CATEGORY_PROTOS[k]),

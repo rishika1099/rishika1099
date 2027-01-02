@@ -11,6 +11,7 @@ export type Category =
   | "High Performance Machine Learning"
   | "Cybersecurity"
   | "Internet of Things"
+  | "Software Engineering"
   | "Web Development"
   | "Data & Cloud"
   | "Reinforcement Learning"
@@ -461,6 +462,7 @@ export const categories: Category[] = [
   "High Performance Machine Learning",
   "Cybersecurity",
   "Internet of Things",
+  "Software Engineering",
   "Web Development",
   "Data & Cloud",
   "Reinforcement Learning",
@@ -503,6 +505,7 @@ export const categoryStyle: Record<Category, { emoji: string; color: string }> =
   "Computer Vision": { emoji: "👁️", color: "#cfdcf7" },
   "High Performance Machine Learning": { emoji: "⚡", color: "#e2d6f2" },
   Cybersecurity: { emoji: "🔐", color: "#d4d7dd" },
+  "Software Engineering": { emoji: "🧩", color: "#dbe7c4" },
   "Web Development": { emoji: "🌐", color: "#bfe0e3" },
   "Data & Cloud": { emoji: "☁️", color: "#f8d4bd" },
   "Reinforcement Learning": { emoji: "🎮", color: "#c5ead6" },
