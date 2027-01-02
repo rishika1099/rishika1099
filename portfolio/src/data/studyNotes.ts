@@ -323,6 +323,7 @@ export const studyNotes: Record<string, Notes> = {
       "If a model request stalls for a few seconds, a second copy is sent and the first answer wins.",
       "One command updates the law and re-embeds only the sections that changed. Another brings the old version back.",
       "One setting switches the app between Gemini and OpenAI. Every run logs its time, cost and errors.",
+      "14 automated tests check the code around the models, separately from the tests of its answers.",
     ],
     numbers: [
       "95% intervals for the real cases: 87% to 97% in the top five, and 46% to 66% for first place.",
@@ -332,6 +333,7 @@ export const studyNotes: Record<string, Notes> = {
       "Every cited statute exists in the U.S. Code. An OpenAI model judged 85% of the Gemini-written explanations fully supported.",
       "All 24 tricky inputs were handled correctly: local disputes, vague stories, made-up laws, hidden instructions and facts that rule out the obvious charge.",
       "The model scored 96% balanced accuracy on 272 tax-law questions from LegalBench, a public benchmark. This tests the model's reasoning and not my search.",
+      "On a second public benchmark, from Firecrawl, it ranked the right statute first for all 18 U.S. Code questions. That set is easy: 12 of the 18 already name the section.",
       "Model calls cost $0.053 a case on average. The slowest of 10 timed cases took 36 seconds.",
     ],
     limits: [
