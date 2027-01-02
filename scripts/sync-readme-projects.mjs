@@ -22,7 +22,7 @@ const SECTIONS = [
   { heading: "## 🧬 Deep Learning & Computer Vision", cats: ["Deep Learning", "Computer Vision"] },
   { heading: "## ⚡ High Performance Machine Learning", cats: ["High Performance ML"] },
   { heading: "## 🔐 Cybersecurity & Privacy", cats: ["Cybersecurity"] },
-  { heading: "## 🧠 Machine Learning & Predictive Analytics", cats: ["Machine Learning", "Software Engineering"] },
+  { heading: "## 🧠 Machine Learning & Predictive Analytics", cats: ["Machine Learning", "Data Structures & Algorithms"] },
 ];
 
 // First match wins, so the more specific signals come first. Mirrors the
@@ -43,7 +43,7 @@ const CATEGORY_RULES = [
   ["Statistical Modeling", /\b(statistic|shiny|\beda\b|distribution|hypothesis|bayesian)/i],
   ["Deep Learning", /\b(deep|neural|dnn|lstm|transformer|gan|autoencoder)/i],
   ["Machine Learning", /\b(machine learning|predict|forecast|churn|classif|regression|cluster)/i],
-  ["Software Engineering", /\b((java|c) programming|operating system|cpu schedul|compiler)/i],
+  ["Data Structures & Algorithms", /\b(data structure|(java|c) programming|operating system|cpu schedul|compiler)/i],
 ];
 
 const DOMAIN_RULES = [

@@ -29,8 +29,12 @@ const RULES: [Category, RegExp][] = [
   ["Databases", /\b(databases?|postgresql|mongodb|chromadb|mysql)\b/i],
   ["Data & Cloud", /\b(cloud computing|data engineering|databricks|apache spark|aws|google cloud)\b/i],
   ["Web Development", /\b(web development|web app|react(?:\.js)?|next\.js|fastapi|tailwind|chrome extension|llm gateway)\b/i],
-  ["Software Engineering", /\b(software engineering|(?:java|c) programming|operating systems?|cpu schedul\w*|compilers?)\b/i],
+  ["Data Structures & Algorithms", /\b(data structures?|(?:java|c) programming|linked ?lists?|binary search|operating systems?|cpu schedul\w*|compilers?)\b/i],
 ];
+
+/** Where a repo goes when its words give no area away: Java and C here are coursework in data structures. */
+export const unsaidArea = (language?: string | null): Category =>
+  /^(java|c|c\+\+)$/i.test(language ?? "") ? "Data Structures & Algorithms" : "Machine Learning";
 
 export function categorize(text: string): Category {
   return categorizeAll(text, 1)[0];
@@ -60,7 +64,7 @@ const DOMAIN_RULES: [Domain, RegExp][] = [
   ["Public Sector", /\b(public (?:sector|policy|services?|administration)|government|civic|municipal|nyc open data|cfpb)\b/i],
   ["Accessibility", /\b(accessibility|a11y|assistive technology|screen reader|stutter(?:s|ing|er|ers)?|take your time)\b/i],
   ["Sports", /\b(sports?|fitness|exercise|workouts?|athlet\w*|gym|coaching)\b/i],
-  ["Climate", /\b(climate|carbon emissions|global warming|carbon sink|greenhouse gases)\b/i],
+  ["Climate", /\b(climate\w*|carbon emissions|global warming|carbon sink|greenhouse gases)\b/i],
 ];
 
 export function detectDomains(text: string): Domain[] {

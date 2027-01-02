@@ -15,7 +15,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import PdfThumb from "@/components/PdfThumb";
 import type { Attachment, Entry } from "@/data/about";
-import { DomainChips, TechChips } from "./ProjectChips";
+import { areasBeyond, DomainChips, Tags, TechChips } from "./ProjectChips";
 import { copyToHtml, detailsToHtml, hasDetails as entryHasDetails } from "@/lib/copyRender";
 import { entryNoteKey } from "@/lib/aboutSections";
 import { entryLogo } from "@/lib/placeLogos";
@@ -332,7 +332,7 @@ export default function EntryCard({
   const hasDetails = entryHasDetails(entry.details) || files.length > 0;
   const tagRow = companyTags ? "flex flex-wrap items-center gap-x-2 gap-y-1" : undefined;
   const domains = <DomainChips domains={entry.domains} inline={companyTags} />;
-  const tech = entry.tech && <TechChips categories={entry.tech} inline={companyTags} />;
+  const tech = entry.tech && <TechChips categories={areasBeyond(entry.domains, entry.tech)} inline={companyTags} />;
   // The role and the place start at the card's edge, under the mark. The shelf
   // cards line their rows up with each other, so there they stay beside it.
   const shelf = inlineFiles || Boolean(summary);
@@ -429,8 +429,7 @@ export default function EntryCard({
             html={copyToHtml(filledNote)}
           />
           <div className="mt-auto flex flex-wrap gap-1.5 pt-4">
-            <DomainChips domains={entry.domains} inline />
-            {entry.tech && <TechChips categories={entry.tech} inline />}
+            <Tags domains={entry.domains} tech={entry.tech} />
           </div>
         </div>
       ) : (

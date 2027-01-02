@@ -37,12 +37,16 @@ export function TechChips({ categories, inline }: { categories: Category[]; inli
   );
 }
 
-/** A post's tags: its domains, then the technical areas that don't repeat one. */
-export function PostTags({ domains, tech }: { domains?: Domain[]; tech?: Category[] }) {
+/** The technical areas that don't repeat a domain: Cybersecurity is both. */
+export const areasBeyond = (domains: Domain[] | undefined, tech: Category[] = []) =>
+  [...new Set(tech)].filter((t) => !domains?.includes(t));
+
+/** Everything's tags: its domains, then its technical areas, each name once. */
+export function Tags({ domains, tech }: { domains?: Domain[]; tech?: Category[] }) {
   return (
     <>
       <DomainChips domains={domains} inline />
-      <TechChips categories={[...new Set(tech)].filter((t) => !domains?.some((d) => d === t))} inline />
+      <TechChips categories={areasBeyond(domains, tech)} inline />
     </>
   );
 }

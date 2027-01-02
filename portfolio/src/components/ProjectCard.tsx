@@ -17,7 +17,7 @@ import { EvidenceHtml, EvidenceWords } from "./RecruiterEvidence";
 import { m } from "framer-motion";
 import Link from "next/link";
 import type { Category, Domain, Project } from "@/data/projects";
-import { DomainChips, TechChips } from "./ProjectChips";
+import { Tags } from "./ProjectChips";
 
 // blurbs written in the ink editor are HTML; older ones are plain text
 export const isHtml = (s: string) => /<[a-z][\s\S]*>/i.test(s);
@@ -101,8 +101,7 @@ export function CardBody({
   return (
     <>
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <DomainChips domains={p.domains} inline />
-        <TechChips categories={p.categories} inline />
+        <Tags domains={p.domains} tech={p.categories} />
       </div>
       <Blurb text={blurb} />
       <Links p={p} />

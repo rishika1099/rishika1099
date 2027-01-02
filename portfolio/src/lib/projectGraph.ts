@@ -86,7 +86,7 @@ const ALSO: Record<string, string[]> = {
   "Predictive Analysis": ["predictive", "predictive modeling", "predictive analytics"],
   "Data Visualization": ["visualization"],
   "Web Development": ["web"],
-  "Software Engineering": ["software development"],
+  "Data Structures & Algorithms": ["data structures", "algorithms", "dsa"],
   Robotics: ["robot"],
 };
 

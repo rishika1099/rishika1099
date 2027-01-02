@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArticleIcon } from "./ArticleIcon";
-import { PostTags } from "./ProjectChips";
+import { Tags } from "./ProjectChips";
 import { useFeatureCopy } from "./FeatureCopy";
 import { articleHref } from "@/lib/articleId";
 import { coverThumb } from "@/lib/coverImage";
@@ -59,7 +59,7 @@ export default function ArticleCard({ post, code = false }: { post: Doc; code?: 
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5 px-1 pt-2">
-        <PostTags domains={post.domains} tech={post.tech} />
+        <Tags domains={post.domains} tech={post.tech} />
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-1.5">
         <span className={LINK}>{post.external ? "read on Substack ↗" : "read on →"}</span>

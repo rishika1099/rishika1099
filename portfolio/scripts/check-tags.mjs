@@ -2,7 +2,7 @@
  * Finds projects the site cannot tag, and says what to add.
  *
  * A new repo gets its area and domain from words in its name, description and
- * topics. When none of them match, the site files it under Software Engineering and
+ * topics. When none of them match, the site guesses an area from its language and
  * says nothing, so it is missing from the Work page's filters and from Pebble's
  * lists (src/lib/projectGraph.ts), and no other check notices: they all read
  * the same tags.
@@ -81,7 +81,7 @@ for (const r of repos) {
   const tagged = !!(areasIn(repoText(r)).length || reviewedAreas[s] || overrides[s]?.categories?.length);
   const fresh = Date.now() - Date.parse(r.created_at) < NEW_DAYS * 86_400_000;
   const why = [
-    !tagged && "nothing says what area it is in, so it is filed under Software Engineering",
+    !tagged && "nothing says what area it is in, so its area is only a guess from its language",
     !r.description && "it has no description",
     fresh && !r.topics?.length && "it is new and has no topics",
   ].filter(Boolean);

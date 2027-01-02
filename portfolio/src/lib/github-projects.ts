@@ -1,5 +1,5 @@
 import { byFeaturedOrder, projects as curated, type Project } from "@/data/projects";
-import { categorizeAll, detectDomains, repoText, reviewedAreas, workedOn } from "@/lib/tagRules";
+import { categorizeAll, unsaidArea, detectDomains, repoText, reviewedAreas, workedOn } from "@/lib/tagRules";
 import { getProjectOverrides, repoSlug } from "@/lib/projectOverrides";
 import { pickEmojisLater, readEmojiPicks, type EmojiAsk } from "@/lib/projectEmoji";
 import { guessPixel, pickPixelsLater, readPixelPicks } from "@/lib/projectPixels";
@@ -218,7 +218,7 @@ export async function getAllProjects(): Promise<Project[]> {
     .map((r) => {
       const text = repoText(r);
       const slug = r.name.toLowerCase();
-      const categories = reviewedAreas[slug] ?? categorizeAll(text, 3, "Software Engineering");
+      const categories = reviewedAreas[slug] ?? categorizeAll(text, 3, unsaidArea(r.language));
       // The declaration is a multilingual test corpus, not the project domain.
       const domains = slug === "tokenizer-cost-across-languages" ? [] : detectDomains(text);
       const tags = (r.topics?.length ? r.topics.slice(0, 4) : [r.language])

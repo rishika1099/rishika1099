@@ -19,9 +19,9 @@ type AI = ReturnType<typeof ai>;
 import { type Category, type Domain } from "@/data/projects";
 import { dot, normalize } from "@/lib/vectors";
 
-/** What an article can be about. Software Engineering is for coding projects only:
+/** What an article can be about. Data Structures & Algorithms is for coding projects only:
  *  her articles on how systems are built go under Data & Cloud. */
-type Topic = Exclude<Category, "Software Engineering">;
+type Topic = Exclude<Category, "Data Structures & Algorithms">;
 
 export const CATEGORY_PROTOS: Record<Topic, string[]> = {
   "Generative AI": [
