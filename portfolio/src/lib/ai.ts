@@ -131,10 +131,24 @@ async function accessToken(): Promise<string> {
 let downUntil = 0;
 const DOWN_MS = 5 * 60 * 1000;
 
+// OpenAI can't stand in while its account is out of credit, so Gemini keeps
+// being tried for as long as that lasts.
+let spentUntil = 0;
+const SPENT_MS = 30 * 60 * 1000;
+
 /** Whether calls go to Gemini right now. */
-export const geminiOn = () => !!project() && !!creds() && Date.now() >= downUntil;
+export const geminiOn = () =>
+  !!project() && !!creds() && (Date.now() >= downUntil || Date.now() < spentUntil);
+
+// One slow answer says little: a server put to sleep mid-call wakes to find it
+// timed out. Two failures in a row mean Gemini really is down.
+let failures = 0;
 
 function markDown(err: unknown) {
+  if (++failures < 2) {
+    console.warn("a gemini call failed:", String(err).slice(0, 200));
+    return;
+  }
   downUntil = Date.now() + DOWN_MS;
   console.warn("gemini unavailable, using openai for a few minutes:", String(err).slice(0, 200));
 }
@@ -158,6 +172,7 @@ async function vertexFetch(url: string, body: unknown, timeoutMs = 25000): Promi
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) throw new HttpError(res.status, `vertex ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  failures = 0;
   return res;
 }
 
@@ -325,6 +340,17 @@ async function geminiEmbed(input: string[]): Promise<number[][]> {
 let openai: OpenAI | null = null;
 const oa = () => (openai ??= new OpenAI());
 
+/** A call to OpenAI, noting when the account has run out of credit. */
+async function viaOpenAI<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (e) {
+    if (e instanceof OpenAI.APIError && (e.type === "insufficient_quota" || e.code === "insufficient_quota" || e.code === "credit_balance_exhausted"))
+      spentUntil = Date.now() + SPENT_MS;
+    throw e;
+  }
+}
+
 type Create = {
   (p: ChatCompletionCreateParamsStreaming): Promise<AsyncIterable<ChatCompletionChunk>>;
   (p: ChatCompletionCreateParamsNonStreaming): Promise<ChatCompletion>;
@@ -332,21 +358,29 @@ type Create = {
 
 function chatFor(feature?: AiFeature): Create {
   return (async (p: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming) => {
-    if (geminiOn() && (await providerFor(feature)) === "gemini") {
+    const wanted = (await providerFor(feature)) === "gemini";
+    const gemini = async () => {
+      if (!p.stream) return geminiChat(p);
+      // only the opening request can fall back: once words reach the
+      // visitor, switching provider mid-answer would garble it
+      const model = FAST();
+      const res = await vertexFetch(`${modelUrl(model, "streamGenerateContent")}?alt=sse`, geminiBody(p));
+      return geminiStream(res, model);
+    };
+    if (wanted && geminiOn()) {
       try {
-        if (p.stream) {
-          // only the opening request can fall back: once words reach the
-          // visitor, switching provider mid-answer would garble it
-          const model = FAST();
-          const res = await vertexFetch(`${modelUrl(model, "streamGenerateContent")}?alt=sse`, geminiBody(p));
-          return geminiStream(res, model);
-        }
-        return await geminiChat(p);
+        return await gemini();
       } catch (e) {
         markDown(e);
       }
     }
-    return p.stream ? oa().chat.completions.create(p) : oa().chat.completions.create(p);
+    try {
+      return await viaOpenAI(async () => (p.stream ? oa().chat.completions.create(p) : oa().chat.completions.create(p)));
+    } catch (e) {
+      // no credit there: one more try at the one she chose
+      if (wanted && geminiOn()) return gemini();
+      throw e;
+    }
   }) as Create;
 }
 
@@ -372,9 +406,11 @@ function embedFor(feature?: AiFeature) {
       }
     }
     // search has a model of its own to turn to, so it doesn't wait for a second try
-    const res = await oa().embeddings.create(
-      { model: "text-embedding-3-small", input },
-      feature === "search" ? { maxRetries: 0, timeout: 15_000 } : undefined,
+    const res = await viaOpenAI(async () =>
+      oa().embeddings.create(
+        { model: "text-embedding-3-small", input },
+        feature === "search" ? { maxRetries: 0, timeout: 15_000 } : undefined,
+      ),
     );
     return { data: res.data.map((d) => ({ embedding: d.embedding })) };
   };

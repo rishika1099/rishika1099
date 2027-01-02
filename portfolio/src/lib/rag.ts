@@ -221,7 +221,19 @@ function completeList(chunks: Chunk[], { size, complete }: ProjectGraph): string
 }
 
 // Retrieve the top-k chunks for a question and build the prompt context + sources.
+// A failed lookup gets three more tries. Two failures rest Gemini, the next try goes
+// to OpenAI, and if that has no credit the last one goes back to Gemini (lib/ai.ts).
 async function retrieve(openai: AI, question: string, k: number, history: Turn[] = []) {
+  for (let left = 3; ; left--) {
+    try {
+      return await retrieveOnce(openai, question, k, history);
+    } catch (err) {
+      if (!left) throw err;
+    }
+  }
+}
+
+async function retrieveOnce(openai: AI, question: string, k: number, history: Turn[]) {
   const via = await embedVia("chat");
   const [{ chunks, vectors, corpus, known: words, graph, readmeIndex }, q] = await Promise.all([
     getCorpus(openai, via),

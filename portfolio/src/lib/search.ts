@@ -118,7 +118,8 @@ async function gather(projects: Project[]) {
 async function seenByOwn(phrase?: string): Promise<Seen> {
   const projects = await getAllProjects();
   const { words, vectors } = await gather(projects);
-  const asked = phrase && vectors.some(Boolean) ? (await embedHere([phrase]))[0] : null;
+  // until every project has been read, words alone: one with no vector could never be found
+  const asked = phrase && vectors.every(Boolean) ? (await embedHere([phrase]))[0] : null;
   return { projects, vectors, asked, scale: (cos) => cos, min: OWN_MIN, words: phrase ? wordMatch(phrase, words) : undefined };
 }
 
